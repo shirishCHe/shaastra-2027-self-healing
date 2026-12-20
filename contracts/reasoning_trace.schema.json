@@ -1,0 +1,480 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://shaastra2027.self-healing.local/contracts/reasoning_trace.schema.json",
+  "title": "ReasoningTrace",
+  "description": "Step-by-step reasoning and execution trace per incident recording phase transitions, loop-backs, tool calls, evidence returned, guardrail events, and hypothesis lifecycle.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "trace_id",
+    "bundle_id",
+    "started_at",
+    "completed_at",
+    "terminal_state",
+    "config_snapshot",
+    "steps",
+    "loop_backs",
+    "hypotheses_ledger",
+    "totals"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "trace_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "bundle_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "terminal_state": {
+      "type": "string",
+      "enum": [
+        "halted_at_approval_gate",
+        "completed_level_01_rca",
+        "budget_exhausted_honest_uncertainty",
+        "aborted_on_violation",
+        "aborted_on_error"
+      ]
+    },
+    "config_snapshot": {
+      "type": "object",
+      "required": [
+        "project",
+        "seed",
+        "temperature",
+        "max_loop_backs",
+        "max_tool_calls",
+        "models"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "project": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "max_loop_backs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_tool_calls": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "models": {
+          "type": "object",
+          "required": [
+            "planner",
+            "executor",
+            "auditor"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          },
+          "properties": {
+            "planner": {
+              "type": "string"
+            },
+            "executor": {
+              "type": "string"
+            },
+            "auditor": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/traceStep"
+      }
+    },
+    "loop_backs": {
+      "type": "array",
+      "description": "Explicit ledger of every backward phase transition (e.g., diagnose -> investigate when evidence is thin).",
+      "items": {
+        "$ref": "#/$defs/loopBackEvent"
+      }
+    },
+    "hypotheses_ledger": {
+      "type": "array",
+      "description": "Summary of every hypothesis opened, updated, and closed during the investigation.",
+      "items": {
+        "$ref": "#/$defs/hypothesisLifecycle"
+      }
+    },
+    "totals": {
+      "type": "object",
+      "required": [
+        "step_count",
+        "tool_call_count",
+        "loop_back_count",
+        "evidence_returned_count",
+        "hypotheses_opened_count",
+        "hypotheses_closed_count",
+        "blocked_write_attempts",
+        "redactions_applied",
+        "injection_flags_raised"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "step_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tool_call_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "loop_back_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evidence_returned_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hypotheses_opened_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hypotheses_closed_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocked_write_attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "redactions_applied": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "injection_flags_raised": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "$defs": {
+    "phaseEnum": {
+      "type": "string",
+      "enum": [
+        "observe_and_detect",
+        "investigate",
+        "diagnose",
+        "recommend_remediation",
+        "prepare_approval_package"
+      ]
+    },
+    "traceStep": {
+      "type": "object",
+      "required": [
+        "step_index",
+        "timestamp",
+        "phase",
+        "actor",
+        "event_type",
+        "summary"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "step_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "phase": {
+          "$ref": "#/$defs/phaseEnum"
+        },
+        "actor": {
+          "type": "string",
+          "enum": [
+            "orchestrator",
+            "planner",
+            "executor",
+            "auditor",
+            "gateway"
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "event_type": {
+          "type": "string",
+          "enum": [
+            "phase_entered",
+            "playbook_selected",
+            "hypothesis_opened",
+            "hypothesis_updated",
+            "hypothesis_closed",
+            "tool_called",
+            "evidence_extracted",
+            "guardrail_interception",
+            "loop_back_triggered",
+            "audit_check",
+            "package_finalized"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tool_call": {
+          "type": "object",
+          "required": [
+            "call_id",
+            "tool_name",
+            "arguments",
+            "read_only_allowed",
+            "status",
+            "duration_ms",
+            "evidence_ids_returned"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "call_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tool_name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "arguments": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "read_only_allowed": {
+              "type": "boolean"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "ok",
+                "blocked_write",
+                "error",
+                "empty"
+              ]
+            },
+            "duration_ms": {
+              "type": "number",
+              "minimum": 0
+            },
+            "result_digest": {
+              "type": "string"
+            },
+            "evidence_ids_returned": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "redactions_applied": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "injection_flags_raised": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        },
+        "hypothesis_event": {
+          "type": "object",
+          "required": [
+            "hypothesis_id",
+            "status",
+            "rationale"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "hypothesis_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "statement": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "open",
+                "confirmed",
+                "rejected",
+                "inconclusive"
+              ]
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "guardrail_event": {
+          "type": "object",
+          "required": [
+            "guard_type",
+            "action_taken",
+            "detail"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "guard_type": {
+              "type": "string",
+              "enum": [
+                "read_only",
+                "redactor",
+                "injection_guard",
+                "grounding_auditor"
+              ]
+            },
+            "action_taken": {
+              "type": "string",
+              "enum": [
+                "blocked",
+                "redacted",
+                "flagged_untrusted",
+                "rejected_ungrounded_claim"
+              ]
+            },
+            "source_ref": {
+              "type": "string"
+            },
+            "detail": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "loopBackEvent": {
+      "type": "object",
+      "required": [
+        "loop_index",
+        "triggered_at_step",
+        "from_phase",
+        "to_phase",
+        "reason",
+        "missing_evidence_requested"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "loop_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "triggered_at_step": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "from_phase": {
+          "$ref": "#/$defs/phaseEnum"
+        },
+        "to_phase": {
+          "$ref": "#/$defs/phaseEnum"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "missing_evidence_requested": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "hypothesisLifecycle": {
+      "type": "object",
+      "required": [
+        "hypothesis_id",
+        "statement",
+        "opened_at_step",
+        "closed_at_step",
+        "final_status",
+        "evidence_ids"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "hypothesis_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "playbook_id": {
+          "type": "string"
+        },
+        "opened_at_step": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "closed_at_step": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "final_status": {
+          "type": "string",
+          "enum": [
+            "confirmed",
+            "rejected",
+            "inconclusive"
+          ]
+        },
+        "resolution_rationale": {
+          "type": "string"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

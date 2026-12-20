@@ -1,0 +1,750 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://shaastra2027.self-healing.local/contracts/incident_bundle.schema.json",
+  "title": "IncidentBundle",
+  "description": "Generic, platform-agnostic contract for an incoming abnormal signal and multi-source telemetry bundle ingested by the Incident Intelligence Agent.",
+  "type": "object",
+  "required": [
+    "bundle_id",
+    "trigger_signal"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "default": "1.0.0",
+      "description": "Semantic version of the incident bundle contract."
+    },
+    "bundle_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Opaque unique identifier for this incident bundle."
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 UTC timestamp when the bundle snapshot was assembled."
+    },
+    "environment": {
+      "type": "string",
+      "description": "Deployment environment label (e.g., production, staging)."
+    },
+    "trigger_signal": {
+      "$ref": "#/$defs/triggerSignal"
+    },
+    "alerts": {
+      "type": "array",
+      "description": "Candidate alerts observed near the trigger window for correlation and grouping.",
+      "items": {
+        "$ref": "#/$defs/alertItem"
+      },
+      "default": []
+    },
+    "logs": {
+      "type": "array",
+      "description": "Log records or pointers to read-only log streams across platform components (untrusted data).",
+      "items": {
+        "$ref": "#/$defs/logEntry"
+      },
+      "default": []
+    },
+    "metrics": {
+      "type": "array",
+      "description": "Time-series metric observations, baselines, and anomaly summaries.",
+      "items": {
+        "$ref": "#/$defs/metricSeries"
+      },
+      "default": []
+    },
+    "execution_history": {
+      "type": "array",
+      "description": "Pipeline, job, query, or service run history and metadata.",
+      "items": {
+        "$ref": "#/$defs/executionRun"
+      },
+      "default": []
+    },
+    "change_history": {
+      "type": "array",
+      "description": "Recent commits, deployments, configuration edits, schema updates, or permission changes (untrusted text in messages/diffs).",
+      "items": {
+        "$ref": "#/$defs/changeRecord"
+      },
+      "default": []
+    },
+    "configs_and_code": {
+      "type": "array",
+      "description": "Read-only repository files, SQL transformations, orchestration DAGs, or service configurations.",
+      "items": {
+        "$ref": "#/$defs/codeOrConfigArtifact"
+      },
+      "default": []
+    },
+    "lineage": {
+      "$ref": "#/$defs/dependencyGraph",
+      "description": "Upstream and downstream dependency graph for blast-radius and root-origin tracing."
+    },
+    "source_data_profiles": {
+      "type": "array",
+      "description": "Schema snapshots, data-contract assertions, statistics, or sample records (untrusted data).",
+      "items": {
+        "$ref": "#/$defs/dataProfile"
+      },
+      "default": []
+    },
+    "tickets": {
+      "type": "array",
+      "description": "Human-reported tickets, annotations, or chat messages associated with the window (untrusted data).",
+      "items": {
+        "$ref": "#/$defs/ticketItem"
+      },
+      "default": []
+    },
+    "past_incidents": {
+      "type": "array",
+      "description": "Historical incident summaries available for structural pattern correlation.",
+      "items": {
+        "$ref": "#/$defs/pastIncident"
+      },
+      "default": []
+    },
+    "workspace_mounts": {
+      "type": "object",
+      "description": "Optional relative or local read-only directory/file paths bundled alongside the JSON manifest.",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Extensible platform metadata.",
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "triggerSignal": {
+      "type": "object",
+      "required": [
+        "signal_id",
+        "timestamp",
+        "signal_type",
+        "summary"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "signal_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "signal_type": {
+          "type": "string",
+          "enum": [
+            "alert",
+            "metric_anomaly",
+            "log_pattern",
+            "sla_breach",
+            "freshness_breach",
+            "data_quality_check",
+            "pipeline_failure",
+            "ticket",
+            "other"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "description": "Monitoring, orchestration, or alerting system emitting the signal."
+        },
+        "component": {
+          "type": "string",
+          "description": "Component where the symptom was first reported (often downstream of the root cause)."
+        },
+        "severity_hint": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "raw_payload": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "alertItem": {
+      "type": "object",
+      "required": [
+        "alert_id",
+        "timestamp",
+        "title"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "alert_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source": {
+          "type": "string"
+        },
+        "component": {
+          "type": "string"
+        },
+        "severity": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "firing",
+            "resolved",
+            "acknowledged",
+            "suppressed",
+            "unknown"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "sla_breached": {
+          "type": "boolean"
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "logEntry": {
+      "type": "object",
+      "required": [
+        "log_id",
+        "timestamp",
+        "message"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "log_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "component": {
+          "type": "string"
+        },
+        "service": {
+          "type": "string"
+        },
+        "level": {
+          "type": "string",
+          "enum": [
+            "TRACE",
+            "DEBUG",
+            "INFO",
+            "WARN",
+            "WARNING",
+            "ERROR",
+            "CRITICAL",
+            "FATAL",
+            "UNKNOWN"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "run_id": {
+          "type": "string"
+        },
+        "trace_id": {
+          "type": "string"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "metricSeries": {
+      "type": "object",
+      "required": [
+        "metric_id",
+        "name",
+        "datapoints"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "metric_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "component": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "baseline": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "expected_min": {
+              "type": "number"
+            },
+            "expected_max": {
+              "type": "number"
+            },
+            "rolling_mean": {
+              "type": "number"
+            },
+            "rolling_stddev": {
+              "type": "number"
+            }
+          }
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "datapoints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "timestamp",
+              "value"
+            ],
+            "properties": {
+              "timestamp": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    "executionRun": {
+      "type": "object",
+      "required": [
+        "run_id",
+        "component",
+        "status",
+        "started_at"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pipeline_or_job": {
+          "type": "string"
+        },
+        "component": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "succeeded",
+            "failed",
+            "running",
+            "stalled",
+            "cancelled",
+            "skipped",
+            "retrying",
+            "degraded",
+            "unknown"
+          ]
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ended_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "duration_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rows_processed": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "error_summary": {
+          "type": "string"
+        },
+        "version_or_revision": {
+          "type": "string"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "changeRecord": {
+      "type": "object",
+      "required": [
+        "change_id",
+        "timestamp",
+        "change_type",
+        "summary"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "change_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "change_type": {
+          "type": "string",
+          "enum": [
+            "commit",
+            "deployment",
+            "configuration",
+            "schema",
+            "infrastructure",
+            "permission",
+            "dependency_upgrade",
+            "feature_flag",
+            "other"
+          ]
+        },
+        "component": {
+          "type": "string"
+        },
+        "repository": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "files_changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "diff_excerpt": {
+          "type": "string"
+        },
+        "uri": {
+          "type": "string"
+        }
+      }
+    },
+    "codeOrConfigArtifact": {
+      "type": "object",
+      "required": [
+        "artifact_id",
+        "path"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "artifact_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "repository": {
+          "type": "string"
+        },
+        "component": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string"
+        },
+        "language_or_format": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        },
+        "uri": {
+          "type": "string"
+        }
+      }
+    },
+    "dependencyGraph": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "object",
+            "required": [
+              "component_id",
+              "component_type"
+            ],
+            "additionalProperties": true,
+            "properties": {
+              "component_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "component_type": {
+                "type": "string",
+                "enum": [
+                  "source",
+                  "ingestion",
+                  "pipeline",
+                  "dataset",
+                  "transformation",
+                  "service",
+                  "api",
+                  "infrastructure",
+                  "dashboard",
+                  "application",
+                  "other"
+                ]
+              },
+              "owner": {
+                "type": "string"
+              },
+              "sla_tier": {
+                "type": "string"
+              },
+              "business_criticality": {
+                "type": "string"
+              },
+              "metadata": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "object",
+            "required": [
+              "upstream",
+              "downstream"
+            ],
+            "additionalProperties": true,
+            "properties": {
+              "upstream": {
+                "type": "string",
+                "minLength": 1
+              },
+              "downstream": {
+                "type": "string",
+                "minLength": 1
+              },
+              "relationship": {
+                "type": "string",
+                "default": "feeds_into"
+              }
+            }
+          }
+        }
+      }
+    },
+    "dataProfile": {
+      "type": "object",
+      "required": [
+        "profile_id",
+        "dataset"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dataset": {
+          "type": "string",
+          "minLength": 1
+        },
+        "captured_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "row_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "schema_fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "data_type"
+            ],
+            "additionalProperties": true,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "data_type": {
+                "type": "string"
+              },
+              "nullable": {
+                "type": "boolean"
+              },
+              "null_fraction": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        },
+        "contract_violations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sample_records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "ticketItem": {
+      "type": "object",
+      "required": [
+        "ticket_id",
+        "created_at",
+        "title",
+        "body"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "ticket_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reporter": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        }
+      }
+    },
+    "pastIncident": {
+      "type": "object",
+      "required": [
+        "incident_id",
+        "summary"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "incident_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "failure_class": {
+          "type": "string"
+        },
+        "affected_components": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "summary": {
+          "type": "string"
+        },
+        "root_cause_summary": {
+          "type": "string"
+        },
+        "remediation_summary": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
