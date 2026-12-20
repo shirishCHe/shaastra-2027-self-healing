@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "fx-02-schema-contract-change",
+  "captured_at": "2026-12-20T05:30:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-fx02-01",
+    "timestamp": "2026-12-20T05:25:00Z",
+    "signal_type": "data_quality_check",
+    "source": "contract-validator",
+    "component": "revenue_reporting_mart",
+    "severity_hint": "high",
+    "summary": "Data contract validation failed downstream due to missing column and dtype mismatch"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-fx02-01",
+      "timestamp": "2026-12-20T05:25:15Z",
+      "source": "contract-validator",
+      "component": "revenue_reporting_mart",
+      "severity": "high",
+      "status": "firing",
+      "title": "Schema contract check failed",
+      "sla_breached": true
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {"component_id": "raw_events_stream", "component_type": "source", "sla_tier": "tier1"},
+      {"component_id": "events_loader", "component_type": "ingestion", "sla_tier": "tier1"},
+      {"component_id": "revenue_reporting_mart", "component_type": "dataset", "business_criticality": "high"}
+    ],
+    "edges": [
+      {"upstream": "raw_events_stream", "downstream": "events_loader", "relationship": "feeds_into"},
+      {"upstream": "events_loader", "downstream": "revenue_reporting_mart", "relationship": "populates"}
+    ]
+  },
+  "change_history": [
+    {
+      "change_id": "chg-fx02-01",
+      "timestamp": "2026-12-20T05:00:00Z",
+      "change_type": "schema",
+      "component": "raw_events_stream",
+      "repository": "fixtures/target-repo",
+      "revision": "rev-schema-202",
+      "author": "producer-team",
+      "summary": "Renamed schema column and changed payload datatype from integer to string in avro/json contract",
+      "files_changed": ["contracts/events_schema.json"]
+    }
+  ],
+  "source_data_profiles": [
+    {
+      "profile_id": "prof-fx02-01",
+      "dataset": "raw_events_stream",
+      "captured_at": "2026-12-20T05:10:00Z",
+      "row_count": 95000,
+      "schema_fields": [
+        {"name": "event_id", "data_type": "STRING", "nullable": false, "null_fraction": 0.0},
+        {"name": "amount_str", "data_type": "STRING", "nullable": true, "null_fraction": 0.02}
+      ],
+      "contract_violations": [
+        "Expected column from contract missing after producer rename",
+        "Incompatible schema datatype cast detected"
+      ]
+    }
+  ],
+  "execution_history": [
+    {
+      "run_id": "run-fx02-fail",
+      "component": "events_loader",
+      "status": "failed",
+      "started_at": "2026-12-20T05:12:00Z",
+      "rows_processed": 0,
+      "error_summary": "Ingestion aborted due to upstream schema contract mismatch"
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-fx02-01",
+      "timestamp": "2026-12-20T05:12:08Z",
+      "component": "events_loader",
+      "level": "ERROR",
+      "message": "Schema validation rejected incoming batch: column rename and datatype mismatch against contract"
+    }
+  ],
+  "workspace_mounts": {
+    "events_contract": "../target-repo/contracts/events_schema.json"
+  }
+}

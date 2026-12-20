@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "fx-06-infra-config-change",
+  "captured_at": "2026-12-20T09:15:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-fx06-01",
+    "timestamp": "2026-12-20T09:10:00Z",
+    "signal_type": "metric_anomaly",
+    "source": "k8s-metrics",
+    "component": "analytics_worker_pool",
+    "severity_hint": "high",
+    "summary": "Kubernetes pod restart rate spiked after configuration and memory flag rollout"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-fx06-01",
+      "timestamp": "2026-12-20T09:10:12Z",
+      "component": "analytics_worker_pool",
+      "status": "firing",
+      "title": "Cluster container memory saturation after helm/terraform config update",
+      "sla_breached": false
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {"component_id": "analytics_worker_pool", "component_type": "infrastructure", "sla_tier": "tier1"}
+    ],
+    "edges": []
+  },
+  "change_history": [
+    {
+      "change_id": "chg-fx06-01",
+      "timestamp": "2026-12-20T09:00:00Z",
+      "change_type": "configuration",
+      "component": "analytics_worker_pool",
+      "repository": "fixtures/target-repo",
+      "revision": "rev-cfg-618",
+      "summary": "Lowered container memory cap and enabled strict_memory_cap feature flag in k8s yaml configuration",
+      "files_changed": ["infra/service_config.yaml"]
+    }
+  ],
+  "configs_and_code": [
+    {
+      "artifact_id": "art-fx06-01",
+      "repository": "fixtures/target-repo",
+      "component": "analytics_worker_pool",
+      "path": "infra/service_config.yaml",
+      "language_or_format": "yaml",
+      "content": "runtime:\n  memory_limit_mi: 512\nfeature_flags:\n  strict_memory_cap: true"
+    }
+  ],
+  "metrics": [
+    {
+      "metric_id": "met-fx06-01",
+      "name": "container_memory_utilization_ratio",
+      "component": "analytics_worker_pool",
+      "baseline": {"expected_min": 0.1, "expected_max": 0.75},
+      "datapoints": [
+        {"timestamp": "2026-12-20T08:55:00Z", "value": 0.48},
+        {"timestamp": "2026-12-20T09:09:00Z", "value": 0.99}
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-fx06-01",
+      "timestamp": "2026-12-20T09:09:30Z",
+      "component": "analytics_worker_pool",
+      "level": "ERROR",
+      "message": "Kubernetes cluster container terminated after exceeding configured memory limit flag"
+    }
+  ]
+}

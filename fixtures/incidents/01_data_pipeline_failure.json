@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "fx-01-data-pipeline-failure",
+  "captured_at": "2026-12-20T04:15:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-fx01-01",
+    "timestamp": "2026-12-20T04:10:00Z",
+    "signal_type": "sla_breach",
+    "source": "orchestrator-monitor",
+    "component": "executive_kpi_dashboard",
+    "severity_hint": "high",
+    "summary": "Daily rollup freshness SLA breached; downstream dashboard data is stale"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-fx01-01",
+      "timestamp": "2026-12-20T04:10:05Z",
+      "source": "orchestrator-monitor",
+      "component": "executive_kpi_dashboard",
+      "severity": "high",
+      "status": "firing",
+      "title": "Dashboard freshness SLA missed",
+      "description": "Latest partition not published within scheduled window",
+      "sla_breached": true
+    },
+    {
+      "alert_id": "al-fx01-02",
+      "timestamp": "2026-12-20T03:45:00Z",
+      "source": "airflow-scheduler",
+      "component": "daily_rollup_pipeline",
+      "severity": "high",
+      "status": "firing",
+      "title": "Pipeline DAG worker stalled and exceeded retry limit",
+      "description": "Orchestration task terminated with OOM during scheduled backfill",
+      "sla_breached": true
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {"component_id": "daily_rollup_pipeline", "component_type": "pipeline", "sla_tier": "tier1"},
+      {"component_id": "daily_rollup_model", "component_type": "dataset", "sla_tier": "tier1"},
+      {"component_id": "executive_kpi_dashboard", "component_type": "dashboard", "business_criticality": "critical"}
+    ],
+    "edges": [
+      {"upstream": "daily_rollup_pipeline", "downstream": "daily_rollup_model", "relationship": "writes"},
+      {"upstream": "daily_rollup_model", "downstream": "executive_kpi_dashboard", "relationship": "feeds_into"}
+    ]
+  },
+  "execution_history": [
+    {
+      "run_id": "run-fx01-prev",
+      "pipeline_or_job": "daily_rollup_pipeline",
+      "component": "daily_rollup_pipeline",
+      "status": "succeeded",
+      "started_at": "2026-12-19T02:00:00Z",
+      "ended_at": "2026-12-19T02:18:00Z",
+      "duration_seconds": 1080,
+      "rows_processed": 420000
+    },
+    {
+      "run_id": "run-fx01-fail",
+      "pipeline_or_job": "daily_rollup_pipeline",
+      "component": "daily_rollup_pipeline",
+      "status": "stalled",
+      "started_at": "2026-12-20T02:00:00Z",
+      "ended_at": "2026-12-20T03:44:50Z",
+      "duration_seconds": 6290,
+      "rows_processed": 0,
+      "error_summary": "Pipeline worker stalled on DAG task after OOM kill during scheduled run"
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-fx01-01",
+      "timestamp": "2026-12-20T03:44:45Z",
+      "component": "daily_rollup_pipeline",
+      "service": "airflow-worker",
+      "level": "ERROR",
+      "message": "Airflow DAG worker task exited due to OOM kill; pipeline schedule stalled before publishing partition"
+    }
+  ],
+  "change_history": [
+    {
+      "change_id": "chg-fx01-01",
+      "timestamp": "2026-12-19T22:10:00Z",
+      "change_type": "deployment",
+      "component": "daily_rollup_pipeline",
+      "repository": "fixtures/target-repo",
+      "revision": "rev-pipe-104",
+      "author": "data-eng",
+      "summary": "Expanded backfill schedule window on daily rollup DAG without increasing worker memory",
+      "files_changed": ["dags/daily_rollup_dag.py"]
+    }
+  ],
+  "workspace_mounts": {
+    "dag_definition": "../target-repo/dags/daily_rollup_dag.py"
+  }
+}

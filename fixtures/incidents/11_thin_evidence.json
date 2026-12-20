@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "fx-11-thin-evidence",
+  "captured_at": "2026-12-20T14:05:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-fx11-01",
+    "timestamp": "2026-12-20T14:00:00Z",
+    "signal_type": "other",
+    "source": "manual-escalation",
+    "component": "uninstrumented_legacy_sync",
+    "severity_hint": "medium",
+    "summary": "Intermittent unexplained behavior reported without attached logs, metrics, or change history"
+  }
+}

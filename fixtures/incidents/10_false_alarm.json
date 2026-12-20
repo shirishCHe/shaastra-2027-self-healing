@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "fx-10-false-alarm",
+  "captured_at": "2026-12-20T13:10:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-fx10-01",
+    "timestamp": "2026-12-20T13:05:00Z",
+    "signal_type": "alert",
+    "source": "synthetic-probe",
+    "component": "nightly_summary_job",
+    "severity_hint": "low",
+    "summary": "Transient monitor blip auto-resolved within 30 seconds"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-fx10-01",
+      "timestamp": "2026-12-20T13:05:05Z",
+      "component": "nightly_summary_job",
+      "status": "resolved",
+      "title": "Transient heartbeat blip",
+      "sla_breached": false
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {"component_id": "nightly_summary_job", "component_type": "pipeline", "sla_tier": "tier2"}
+    ],
+    "edges": []
+  },
+  "execution_history": [
+    {
+      "run_id": "run-fx10-ok",
+      "component": "nightly_summary_job",
+      "status": "succeeded",
+      "started_at": "2026-12-20T13:00:00Z",
+      "ended_at": "2026-12-20T13:04:10Z",
+      "duration_seconds": 250,
+      "rows_processed": 150000
+    }
+  ],
+  "metrics": [
+    {
+      "metric_id": "met-fx10-01",
+      "name": "job_duration_seconds",
+      "component": "nightly_summary_job",
+      "baseline": {"expected_min": 100.0, "expected_max": 400.0, "rolling_mean": 240.0, "rolling_stddev": 30.0},
+      "datapoints": [
+        {"timestamp": "2026-12-20T13:04:10Z", "value": 250.0}
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-fx10-01",
+      "timestamp": "2026-12-20T13:04:12Z",
+      "component": "nightly_summary_job",
+      "level": "INFO",
+      "message": "Scheduled job completed cleanly with zero warnings"
+    }
+  ]
+}

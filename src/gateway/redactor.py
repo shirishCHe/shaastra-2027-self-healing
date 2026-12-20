@@ -436,12 +436,17 @@ class SecretAndPiiRedactor:
 
         current = text
         for rule in self._rules:
+            protected_spans = [m.span() for m in _INLINE_REDACTED_SPAN_RE.finditer(current)]
 
-            def _make_sub(active_rule: _PatternRule) -> Callable[[re.Match[str]], str]:
+            def _make_sub(
+                active_rule: _PatternRule,
+                spans: list[tuple[int, int]],
+            ) -> Callable[[re.Match[str]], str]:
                 def _sub(match: re.Match[str]) -> str:
                     full = match.group(0)
-                    # Skip spans that already contain a redaction token when no custom group replacer is used.
-                    if active_rule.custom_replacer is None and _INLINE_REDACTED_SPAN_RE.search(full):
+                    # Never match across or inside an already-redacted [REDACTED:...] placeholder.
+                    m_start, m_end = match.span()
+                    if any(m_start < p_end and m_end > p_start for p_start, p_end in spans):
                         return full
                     if active_rule.validator is not None and not active_rule.validator(match):
                         return full
@@ -479,7 +484,7 @@ class SecretAndPiiRedactor:
 
                 return _sub
 
-            current = rule.pattern.sub(_make_sub(rule), current)
+            current = rule.pattern.sub(_make_sub(rule, protected_spans), current)
 
         return current
 

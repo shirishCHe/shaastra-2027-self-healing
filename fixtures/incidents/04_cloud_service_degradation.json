@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "fx-04-cloud-service-degradation",
+  "captured_at": "2026-12-20T07:20:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-fx04-01",
+    "timestamp": "2026-12-20T07:15:00Z",
+    "signal_type": "metric_anomaly",
+    "source": "cloud-monitoring",
+    "component": "bi_serving_layer",
+    "severity_hint": "high",
+    "summary": "Managed GCP BigQuery slot utilization and regional service latency degraded sharply"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-fx04-01",
+      "timestamp": "2026-12-20T07:15:10Z",
+      "component": "gcp_warehouse_reservation",
+      "status": "firing",
+      "title": "GCP cloud service slot quota saturation in region",
+      "sla_breached": true
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {"component_id": "gcp_warehouse_reservation", "component_type": "infrastructure", "sla_tier": "tier0"},
+      {"component_id": "bi_serving_layer", "component_type": "service", "business_criticality": "critical"}
+    ],
+    "edges": [
+      {"upstream": "gcp_warehouse_reservation", "downstream": "bi_serving_layer", "relationship": "backs"}
+    ]
+  },
+  "metrics": [
+    {
+      "metric_id": "met-fx04-01",
+      "name": "gcp_bigquery_slot_queue_seconds",
+      "component": "gcp_warehouse_reservation",
+      "unit": "seconds",
+      "baseline": {"expected_min": 0.0, "expected_max": 15.0, "rolling_mean": 4.2, "rolling_stddev": 2.1},
+      "datapoints": [
+        {"timestamp": "2026-12-20T07:05:00Z", "value": 5.1},
+        {"timestamp": "2026-12-20T07:14:00Z", "value": 182.4}
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-fx04-01",
+      "timestamp": "2026-12-20T07:14:22Z",
+      "component": "gcp_warehouse_reservation",
+      "level": "ERROR",
+      "message": "GCP cloud service degradation in region: BigQuery slot quota exhausted causing job queueing"
+    }
+  ],
+  "change_history": [
+    {
+      "change_id": "chg-fx04-01",
+      "timestamp": "2026-12-20T07:00:00Z",
+      "change_type": "infrastructure",
+      "component": "gcp_warehouse_reservation",
+      "repository": "fixtures/target-repo",
+      "revision": "rev-cloud-411",
+      "summary": "Adjusted GCP regional slot reservation baseline in cloud service config",
+      "files_changed": ["infra/service_config.yaml"]
+    }
+  ],
+  "workspace_mounts": {
+    "service_config": "../target-repo/infra/service_config.yaml"
+  }
+}

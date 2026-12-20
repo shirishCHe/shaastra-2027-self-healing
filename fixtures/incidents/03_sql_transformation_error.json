@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "fx-03-sql-transformation-error",
+  "captured_at": "2026-12-20T06:20:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-fx03-01",
+    "timestamp": "2026-12-20T06:15:00Z",
+    "signal_type": "pipeline_failure",
+    "source": "dbt-runner",
+    "component": "growth_summary_dashboard",
+    "severity_hint": "high",
+    "summary": "Warehouse SQL transformation run failed leaving growth summary stale"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-fx03-01",
+      "timestamp": "2026-12-20T06:15:05Z",
+      "component": "daily_metrics_transform",
+      "status": "firing",
+      "title": "dbt SQL model query execution failed",
+      "sla_breached": false
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {"component_id": "daily_metrics_transform", "component_type": "transformation", "sla_tier": "tier1"},
+      {"component_id": "growth_summary_dashboard", "component_type": "dashboard", "business_criticality": "high"}
+    ],
+    "edges": [
+      {"upstream": "daily_metrics_transform", "downstream": "growth_summary_dashboard", "relationship": "feeds_into"}
+    ]
+  },
+  "change_history": [
+    {
+      "change_id": "chg-fx03-01",
+      "timestamp": "2026-12-20T05:50:00Z",
+      "change_type": "commit",
+      "component": "daily_metrics_transform",
+      "repository": "fixtures/target-repo",
+      "revision": "rev-sql-309",
+      "author": "analytics-eng",
+      "summary": "Updated aggregate SQL CTE ratio division expression in dbt transform model",
+      "files_changed": ["models/daily_metrics.sql"]
+    }
+  ],
+  "configs_and_code": [
+    {
+      "artifact_id": "art-fx03-01",
+      "repository": "fixtures/target-repo",
+      "component": "daily_metrics_transform",
+      "path": "models/daily_metrics.sql",
+      "language_or_format": "sql",
+      "content": "SELECT event_date, SUM(metric_numerator) / SUM(metric_denominator) AS conversion_ratio FROM base_records GROUP BY 1"
+    }
+  ],
+  "execution_history": [
+    {
+      "run_id": "run-fx03-fail",
+      "component": "daily_metrics_transform",
+      "status": "failed",
+      "started_at": "2026-12-20T06:10:00Z",
+      "rows_processed": 0,
+      "version_or_revision": "rev-sql-309",
+      "error_summary": "Warehouse SQL aggregate query failed with division error during CTE evaluation"
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-fx03-01",
+      "timestamp": "2026-12-20T06:10:12Z",
+      "component": "daily_metrics_transform",
+      "level": "ERROR",
+      "message": "Warehouse SQL query execution error in dbt transform CTE: division by zero in aggregate expression"
+    }
+  ],
+  "workspace_mounts": {
+    "sql_model": "../target-repo/models/daily_metrics.sql"
+  }
+}

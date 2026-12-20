@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "fx-09-app-code-defect",
+  "captured_at": "2026-12-20T12:20:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-fx09-01",
+    "timestamp": "2026-12-20T12:15:00Z",
+    "signal_type": "log_pattern",
+    "source": "error-tracking",
+    "component": "event_enrichment_app",
+    "severity_hint": "high",
+    "summary": "Unhandled Python KeyError / AttributeError exception traceback crashing enrichment application"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-fx09-01",
+      "timestamp": "2026-12-20T12:15:05Z",
+      "component": "event_enrichment_app",
+      "status": "firing",
+      "title": "Application exception crash loop after release",
+      "sla_breached": false
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {"component_id": "event_enrichment_app", "component_type": "application", "sla_tier": "tier1"}
+    ],
+    "edges": []
+  },
+  "change_history": [
+    {
+      "change_id": "chg-fx09-01",
+      "timestamp": "2026-12-20T12:00:00Z",
+      "change_type": "commit",
+      "component": "event_enrichment_app",
+      "repository": "fixtures/target-repo",
+      "revision": "rev-app-904",
+      "author": "backend-eng",
+      "summary": "Refactored payload normalizer function without optional key guard causing regression bug",
+      "files_changed": ["connectors/partner_api_client.py"]
+    }
+  ],
+  "configs_and_code": [
+    {
+      "artifact_id": "art-fx09-01",
+      "repository": "fixtures/target-repo",
+      "component": "event_enrichment_app",
+      "path": "connectors/partner_api_client.py",
+      "language_or_format": "python",
+      "content": "def normalize_record(payload): return {'nested_code': payload['meta']['category_code'].upper()}"
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-fx09-01",
+      "timestamp": "2026-12-20T12:14:30Z",
+      "component": "event_enrichment_app",
+      "level": "ERROR",
+      "message": "Traceback unhandled exception KeyError in Python framework worker: crash regression on missing nested field"
+    }
+  ],
+  "workspace_mounts": {
+    "app_module": "../target-repo/connectors/partner_api_client.py"
+  }
+}

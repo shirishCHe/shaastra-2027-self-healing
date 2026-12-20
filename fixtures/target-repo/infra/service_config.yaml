@@ -1,0 +1,14 @@
+service: analytics_worker_pool
+region: us-central1
+runtime:
+  replicas: 4
+  memory_limit_mi: 512
+  request_timeout_seconds: 30
+  warehouse_slot_reservation: analytics-prod-slots
+iam:
+  service_account: analytics-runner@demo-project.iam.gserviceaccount.com
+  required_roles:
+    - roles/bigquery.dataViewer
+    - roles/bigquery.jobUser
+feature_flags:
+  strict_memory_cap: true

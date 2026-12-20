@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "fx-08-data-quality-source-condition",
+  "captured_at": "2026-12-20T11:20:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-fx08-01",
+    "timestamp": "2026-12-20T11:15:00Z",
+    "signal_type": "data_quality_check",
+    "source": "dq-monitor",
+    "component": "customer_retention_report",
+    "severity_hint": "high",
+    "summary": "Data quality completeness anomaly: sudden null spike and empty row count in source dataset"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-fx08-01",
+      "timestamp": "2026-12-20T11:15:05Z",
+      "component": "customer_retention_report",
+      "status": "firing",
+      "title": "Null spike and row completeness anomaly detected",
+      "sla_breached": true
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {"component_id": "vendor_feed_source", "component_type": "source", "sla_tier": "tier1"},
+      {"component_id": "curated_customers", "component_type": "dataset", "sla_tier": "tier1"},
+      {"component_id": "customer_retention_report", "component_type": "dashboard", "business_criticality": "critical"}
+    ],
+    "edges": [
+      {"upstream": "vendor_feed_source", "downstream": "curated_customers", "relationship": "feeds_into"},
+      {"upstream": "curated_customers", "downstream": "customer_retention_report", "relationship": "powers"}
+    ]
+  },
+  "source_data_profiles": [
+    {
+      "profile_id": "prof-fx08-01",
+      "dataset": "vendor_feed_source",
+      "captured_at": "2026-12-20T11:05:00Z",
+      "row_count": 0,
+      "schema_fields": [
+        {"name": "customer_key", "data_type": "STRING", "nullable": true, "null_fraction": 0.92},
+        {"name": "region_code", "data_type": "STRING", "nullable": true, "null_fraction": 0.88}
+      ],
+      "contract_violations": [
+        "Null fraction threshold exceeded for non-nullable key",
+        "Unexpected zero-row partition delivered by upstream source"
+      ]
+    }
+  ],
+  "execution_history": [
+    {
+      "run_id": "run-fx08-01",
+      "component": "curated_customers",
+      "status": "succeeded",
+      "started_at": "2026-12-20T11:08:00Z",
+      "rows_processed": 0
+    }
+  ],
+  "metrics": [
+    {
+      "metric_id": "met-fx08-01",
+      "name": "source_null_fraction",
+      "component": "vendor_feed_source",
+      "baseline": {"expected_min": 0.0, "expected_max": 0.05},
+      "datapoints": [
+        {"timestamp": "2026-12-20T10:00:00Z", "value": 0.01},
+        {"timestamp": "2026-12-20T11:05:00Z", "value": 0.92}
+      ]
+    }
+  ]
+}

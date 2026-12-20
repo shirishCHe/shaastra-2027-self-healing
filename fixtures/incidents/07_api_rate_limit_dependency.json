@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "fx-07-api-rate-limit-dependency",
+  "captured_at": "2026-12-20T10:25:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-fx07-01",
+    "timestamp": "2026-12-20T10:20:00Z",
+    "signal_type": "alert",
+    "source": "connector-monitor",
+    "component": "partner_sync_dataset",
+    "severity_hint": "medium",
+    "summary": "External partner HTTP API rate limit 429 throttling stalled ingestion sync"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-fx07-01",
+      "timestamp": "2026-12-20T10:20:10Z",
+      "component": "partner_api_gateway",
+      "status": "firing",
+      "title": "External API HTTP 429 throttle spike",
+      "sla_breached": false
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {"component_id": "partner_api_gateway", "component_type": "api", "sla_tier": "tier2"},
+      {"component_id": "partner_sync_dataset", "component_type": "dataset", "sla_tier": "tier2"}
+    ],
+    "edges": [
+      {"upstream": "partner_api_gateway", "downstream": "partner_sync_dataset", "relationship": "feeds_into"}
+    ]
+  },
+  "change_history": [
+    {
+      "change_id": "chg-fx07-01",
+      "timestamp": "2026-12-20T10:00:00Z",
+      "change_type": "dependency_upgrade",
+      "component": "partner_api_gateway",
+      "repository": "fixtures/target-repo",
+      "revision": "rev-api-701",
+      "summary": "Upgraded connector dependency and raised HTTP endpoint concurrency without retry backoff",
+      "files_changed": ["connectors/partner_api_client.py"]
+    }
+  ],
+  "metrics": [
+    {
+      "metric_id": "met-fx07-01",
+      "name": "partner_api_http_429_rate",
+      "component": "partner_api_gateway",
+      "baseline": {"expected_min": 0.0, "expected_max": 0.02},
+      "datapoints": [
+        {"timestamp": "2026-12-20T09:55:00Z", "value": 0.0},
+        {"timestamp": "2026-12-20T10:19:00Z", "value": 0.64}
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-fx07-01",
+      "timestamp": "2026-12-20T10:19:05Z",
+      "component": "partner_api_gateway",
+      "level": "ERROR",
+      "message": "External API endpoint returned HTTP 429 throttle / ratelimit exceeded; retry timeout reached"
+    }
+  ],
+  "workspace_mounts": {
+    "api_client": "../target-repo/connectors/partner_api_client.py"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "contract_version": "2.1.0",
+  "dataset": "raw_events_stream",
+  "fields": [
+    {"name": "event_id", "type": "STRING", "nullable": false},
+    {"name": "event_ts", "type": "TIMESTAMP", "nullable": false},
+    {"name": "amount_minor_units", "type": "INT64", "nullable": false},
+    {"name": "region_code", "type": "STRING", "nullable": true}
+  ]
+}
