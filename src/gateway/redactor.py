@@ -149,6 +149,15 @@ class RedactionEvent:
             "source_path": self.source_path,
         }
 
+    def to_guardrail_event(self) -> dict[str, str]:
+        """Convert this redaction into the reasoning_trace guardrail_event contract."""
+        return {
+            "guard_type": "redactor",
+            "action_taken": "redacted",
+            "source_ref": self.source_path,
+            "detail": f"Redacted {self.category} into {self.placeholder}",
+        }
+
 
 @dataclass(frozen=True)
 class RedactionResult:
@@ -177,6 +186,7 @@ class SecretAndPiiRedactor:
         include_digest: bool = True,
         hmac_salt: bytes | str | None = None,
         redact_public_ips: bool = False,
+        on_event: Callable[[RedactionEvent], None] | None = None,
     ) -> None:
         self.include_digest = include_digest
         if hmac_salt is None:
@@ -189,7 +199,14 @@ class SecretAndPiiRedactor:
 
         self._stats_lock = threading.Lock()
         self._cumulative_counts: Counter[str] = Counter()
+        self._listeners: list[Callable[[RedactionEvent], None]] = []
+        if on_event is not None:
+            self._listeners.append(on_event)
         self._rules: tuple[_PatternRule, ...] = self._build_rules()
+
+    def add_listener(self, listener: Callable[[RedactionEvent], None]) -> None:
+        with self._stats_lock:
+            self._listeners.append(listener)
 
     @property
     def total_redactions(self) -> int:
@@ -200,6 +217,19 @@ class SecretAndPiiRedactor:
     def category_totals(self) -> dict[str, int]:
         with self._stats_lock:
             return dict(self._cumulative_counts)
+
+    def to_security_summary(self) -> dict[str, Any]:
+        """Return redaction counts aligned with contracts/rca_report.schema.json."""
+        with self._stats_lock:
+            return {
+                "redactions_applied": sum(self._cumulative_counts.values()),
+                "redaction_categories": dict(self._cumulative_counts),
+            }
+
+    def reset(self) -> None:
+        """Reset cumulative redaction counters between independent incident runs."""
+        with self._stats_lock:
+            self._cumulative_counts.clear()
 
     def make_placeholder(self, category: str, raw_secret: str) -> str:
         normalized = raw_secret.strip()
@@ -377,11 +407,21 @@ class SecretAndPiiRedactor:
                 return category
         return None
 
-    def _record_stats(self, counts: Counter[str]) -> None:
-        if not counts:
+    def _record_stats(
+        self,
+        counts: Counter[str],
+        events: list[RedactionEvent] | None = None,
+    ) -> None:
+        if not counts and not events:
             return
         with self._stats_lock:
-            self._cumulative_counts.update(counts)
+            if counts:
+                self._cumulative_counts.update(counts)
+            listeners = list(self._listeners)
+        if events and listeners:
+            for event in events:
+                for listener in listeners:
+                    listener(event)
 
     def _redact_string_internal(
         self,
@@ -453,7 +493,7 @@ class SecretAndPiiRedactor:
             events=events,
             counts=counts,
         )
-        self._record_stats(counts)
+        self._record_stats(counts, events)
         return RedactionResult(
             value=masked,
             redaction_count=sum(counts.values()),
@@ -509,7 +549,7 @@ class SecretAndPiiRedactor:
             return node
 
         sanitized = _walk(payload, source_path)
-        self._record_stats(counts)
+        self._record_stats(counts, events)
         return RedactionResult(
             value=sanitized,
             redaction_count=sum(counts.values()),

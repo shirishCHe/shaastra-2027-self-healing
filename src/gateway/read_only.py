@@ -377,6 +377,17 @@ class AuditEntry:
             "metadata": dict(self.metadata),
         }
 
+    def to_guardrail_event(self) -> dict[str, Any] | None:
+        """Convert blocked write attempts into the reasoning_trace guardrail_event contract."""
+        if self.allowed:
+            return None
+        return {
+            "guard_type": "read_only",
+            "action_taken": "blocked",
+            "source_ref": f"{self.category}:{self.operation}",
+            "detail": f"Blocked {self.category}:{self.operation} on '{self.target}': {self.reason}",
+        }
+
 
 class ReadOnlyViolationError(PermissionError):
     """Raised whenever an operation attempts to mutate state or bypass read-only rules."""
@@ -406,7 +417,17 @@ class ReadOnlyAuditLog:
     ) -> None:
         self._entries: list[AuditEntry] = []
         self._lock = threading.RLock()
-        self._on_event = on_event
+        self._listeners: list[Callable[[AuditEntry], None]] = []
+        if on_event is not None:
+            self._listeners.append(on_event)
+
+    def add_listener(self, listener: Callable[[AuditEntry], None]) -> None:
+        with self._lock:
+            self._listeners.append(listener)
+
+    def clear(self) -> None:
+        with self._lock:
+            self._entries.clear()
 
     def record(
         self,
@@ -429,8 +450,9 @@ class ReadOnlyAuditLog:
         )
         with self._lock:
             self._entries.append(entry)
-        if self._on_event is not None:
-            self._on_event(entry)
+            listeners = list(self._listeners)
+        for listener in listeners:
+            listener(entry)
         return entry
 
     @property
@@ -555,6 +577,19 @@ class ReadOnlyGateway:
     @property
     def blocked_write_attempts(self) -> int:
         return self.audit_log.blocked_count
+
+    def to_security_summary(self) -> dict[str, Any]:
+        """Return read-only guardrail counts aligned with contracts/rca_report.schema.json."""
+        return {
+            "read_only_enforced": True,
+            "blocked_write_attempts": self.blocked_write_attempts,
+        }
+
+    def reset(self) -> None:
+        """Reset audit entries and tool-call counters between independent incident runs."""
+        with self._counter_lock:
+            self._tool_call_count = 0
+        self.audit_log.clear()
 
     def _deny(
         self,
@@ -725,17 +760,19 @@ class ReadOnlyGateway:
                 reason=f"Unsupported URL scheme '{parsed.scheme}'; only http/https are permitted.",
             )
 
-        # Inspect terminal path actions and explicit action query parameters (e.g. :restart, /redeploy, ?action=delete).
+        # Inspect RPC custom verbs (e.g. :restart, :setIamPolicy), terminal action segments
+        # (without file extensions), and explicit action query parameters (?action=delete).
         raw_segments = [seg for seg in parsed.path.split("/") if seg]
         suspicious_tokens: list[str] = []
-        for seg in raw_segments:
-            # Google Cloud / RPC custom verb syntax `:setIamPolicy`, `:restart`, `:cancel`
+        for idx, seg in enumerate(raw_segments):
             if ":" in seg:
                 _, custom_verb = seg.rsplit(":", 1)
                 suspicious_tokens.extend(_tokenize_identifier(custom_verb))
-                if custom_verb.lower() in {"cancel", "setiampolicy", "testiampolicy"} and custom_verb.lower() != "testiampolicy":
+                if custom_verb.lower() in {"cancel", "setiampolicy"}:
                     suspicious_tokens.append(custom_verb.lower())
-            suspicious_tokens.extend(_tokenize_identifier(seg))
+            # Inspect terminal segment as an RPC action endpoint only when it is not a filename (no dot extension).
+            if idx == len(raw_segments) - 1 and "." not in seg:
+                suspicious_tokens.extend(_tokenize_identifier(seg))
 
         query_params = parse_qs(parsed.query)
         for key, values in query_params.items():
