@@ -1,0 +1,9 @@
+﻿project: shaastra-2027-level1
+seed: 42
+temperature: 0.0
+max_loop_backs: 2
+max_tool_calls: 25
+models:
+  planner: gemini-neon
+  executor: gemini-hydrogen
+  auditor: gemini-carbon
