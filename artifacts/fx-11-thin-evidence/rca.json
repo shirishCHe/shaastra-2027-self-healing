@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "rca-286ae01af934",
+  "bundle_id": "fx-11-thin-evidence",
+  "generated_at": "2026-12-20T18:00:00+00:00",
+  "outcome_stage": "level_01_rca",
+  "detection": {
+    "is_real_incident": true,
+    "classification_rationale": "Treated as candidate real incident pending corroboration (trigger signal active with no refuting healthy baseline).",
+    "grouped_signal_ids": [
+      "sig-fx11-01"
+    ],
+    "failure_class": "unseen_or_composite_failure",
+    "custom_failure_subclass": null,
+    "failure_domain": "general_platform",
+    "severity": "medium",
+    "severity_justification": {
+      "business_impact": "Operational degradation localized to 1 platform component(s).",
+      "sla_breach": false,
+      "sla_details": "No explicit SLA breach recorded in bundle.",
+      "downstream_spread_summary": "1 component(s) directly impacted (uninstrumented_legacy_sync); 0 downstream component(s) at risk (none)."
+    },
+    "first_affected_component": "uninstrumented_legacy_sync",
+    "symptom_component": "uninstrumented_legacy_sync"
+  },
+  "investigation": {
+    "selected_playbooks": [
+      "pb_generic_fallback"
+    ],
+    "hypotheses_evaluated": [
+      {
+        "hypothesis_id": "H-01",
+        "statement": "An unseen or multi-factor fault originating near 'uninstrumented_legacy_sync' propagated across dependencies to manifest on 'uninstrumented_legacy_sync'.",
+        "candidate_failure_class": "unseen_or_composite_failure",
+        "status": "inconclusive",
+        "supporting_evidence_ids": [],
+        "refuting_evidence_ids": [],
+        "conclusion": "Insufficient retrieved evidence to confirm or refute this hypothesis."
+      }
+    ],
+    "timeline": [
+      {
+        "timestamp": "2026-12-20T14:00:00Z",
+        "component": "uninstrumented_legacy_sync",
+        "event_type": "alert_fired",
+        "summary": "[other] component=uninstrumented_legacy_sync: Intermittent unexplained behavior reported without attached logs, metrics, or change history",
+        "evidence_ids": [
+          "EV-0001"
+        ]
+      }
+    ],
+    "dependency_and_blast_radius": {
+      "upstream_origins": [],
+      "impacted_components": [
+        "uninstrumented_legacy_sync"
+      ],
+      "downstream_at_risk": []
+    },
+    "loop_back_count": 1
+  },
+  "diagnosis": {
+    "what_went_wrong": "Incident classified as 'unseen_or_composite_failure' originating on 'uninstrumented_legacy_sync' and manifesting as a symptom on 'uninstrumented_legacy_sync'.",
+    "where": {
+      "component": "uninstrumented_legacy_sync",
+      "service_or_pipeline": "uninstrumented_legacy_sync",
+      "repository": null,
+      "file_or_resource": null,
+      "revision_or_change_id": null
+    },
+    "why": "Evidence retrieved so far is limited to the trigger signal (EV-0001); underlying cause requires additional upstream telemetry.",
+    "symptom_vs_cause": {
+      "observed_symptom": "[uninstrumented_legacy_sync] [other] component=uninstrumented_legacy_sync: Intermittent unexplained behavior reported without attached logs, metrics, or change history",
+      "underlying_root_cause": "[uninstrumented_legacy_sync] Undetermined due to thin upstream evidence"
+    },
+    "causal_chain": [
+      {
+        "step": 1,
+        "component": "uninstrumented_legacy_sync",
+        "claim": "Downstream symptom surfaced on 'uninstrumented_legacy_sync': [other] component=uninstrumented_legacy_sync: Intermittent unexplained behavior reported without attached logs, metrics, or change history",
+        "evidence_ids": [
+          "EV-0001"
+        ]
+      }
+    ],
+    "confidence": {
+      "score": 0.18,
+      "level": "insufficient_evidence",
+      "justification": "Calibrated from 0 retrieved substantive evidence item(s) across 0 source type(s) (trigger_only); root-component corroboration=no."
+    },
+    "uncertainty": {
+      "is_evidence_sufficient": false,
+      "missing_evidence": [
+        "Error/runtime logs for 'uninstrumented_legacy_sync' were not present in the bundle.",
+        "Recent deployment, commit, schema, config, or permission change history was absent.",
+        "Read-only repository code or configuration artifacts were unavailable.",
+        "Neither execution run history nor metric baseline series were available."
+      ],
+      "assumptions": [
+        "All retrieved telemetry timestamps are synchronized to UTC.",
+        "External systems were inspected strictly read-only; no runtime probes or restarts were performed."
+      ]
+    }
+  },
+  "evidence_citations": [
+    {
+      "evidence_id": "EV-0001",
+      "source_type": "trigger_signal",
+      "source_ref": "signal:sig-fx11-01",
+      "timestamp": "2026-12-20T14:00:00Z",
+      "excerpt": "[other] component=uninstrumented_legacy_sync: Intermittent unexplained behavior reported without attached logs, metrics, or change history",
+      "content_sha256": "fd0b737adaa78d6a4ff41a3a4557d1d9b12e71b708987755aa856e8cab4cd4a1",
+      "contains_untrusted_injection": false
+    }
+  ],
+  "security_and_guardrails": {
+    "read_only_enforced": true,
+    "blocked_write_attempts": 0,
+    "redactions_applied": 0,
+    "redaction_categories": {},
+    "untrusted_injection_flags": []
+  },
+  "approval_gate": {
+    "gate_required": true,
+    "status": "awaiting_human_decision",
+    "allowed_decisions": [
+      "approve",
+      "reject",
+      "request_more_investigation"
+    ],
+    "changes_applied": false,
+    "reviewer_notes": null
+  },
+  "run_metadata": {
+    "project": "shaastra-2027-level1",
+    "seed": 42,
+    "temperature": 0.0,
+    "models": {
+      "planner": "gemini-neon",
+      "executor": "gemini-hydrogen",
+      "auditor": "gemini-carbon"
+    },
+    "trace_ref": "trace.json",
+    "usage_ledger_ref": "usage_summary.json"
+  }
+}

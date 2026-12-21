@@ -1,0 +1,309 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "rca-5165b5dd40f6",
+  "bundle_id": "fx-02-schema-contract-change",
+  "generated_at": "2026-12-20T18:00:00+00:00",
+  "outcome_stage": "level_01_rca",
+  "detection": {
+    "is_real_incident": true,
+    "classification_rationale": "Confirmed real incident backed by structural anomaly indicators: has_contract_violations, has_error_logs, has_failed_or_stalled_runs, has_row_count_anomaly, has_sla_breach.",
+    "grouped_signal_ids": [
+      "sig-fx02-01",
+      "al-fx02-01"
+    ],
+    "failure_class": "schema_or_data_contract_change",
+    "custom_failure_subclass": null,
+    "failure_domain": "data_contract_and_schema",
+    "severity": "critical",
+    "severity_justification": {
+      "business_impact": "Critical/user-facing consumers affected (events_loader, raw_events_stream, revenue_reporting_mart).",
+      "sla_breach": true,
+      "sla_details": "Alert 'al-fx02-01' flagged sla_breached=true on 'revenue_reporting_mart'.",
+      "downstream_spread_summary": "3 component(s) directly impacted (events_loader, raw_events_stream, revenue_reporting_mart); 2 downstream component(s) at risk (events_loader, revenue_reporting_mart)."
+    },
+    "first_affected_component": "raw_events_stream",
+    "symptom_component": "revenue_reporting_mart"
+  },
+  "investigation": {
+    "selected_playbooks": [
+      "pb_schema_or_data_contract_change",
+      "pb_data_quality_or_source_data_condition"
+    ],
+    "hypotheses_evaluated": [
+      {
+        "hypothesis_id": "H-01",
+        "statement": "An uncoordinated schema or data-contract change on 'raw_events_stream' broke downstream ingestion/consumption at 'revenue_reporting_mart'.",
+        "candidate_failure_class": "schema_or_data_contract_change",
+        "status": "confirmed",
+        "supporting_evidence_ids": [
+          "EV-0005",
+          "EV-0006",
+          "EV-0007"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Supported by 3 retrieved evidence item(s) and structural indicators (has_contract_violations, has_schema_change)."
+      },
+      {
+        "hypothesis_id": "H-02",
+        "statement": "Unexpected source-data conditions (such as null spikes, missing volume, or malformed records) originating at 'raw_events_stream' degraded data quality at 'revenue_reporting_mart'.",
+        "candidate_failure_class": "data_quality_or_source_data_condition",
+        "status": "confirmed",
+        "supporting_evidence_ids": [
+          "EV-0005",
+          "EV-0008"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Supported by 2 retrieved evidence item(s) and structural indicators (has_contract_violations, has_row_count_anomaly)."
+      }
+    ],
+    "timeline": [
+      {
+        "timestamp": "2026-12-20T05:00:00Z",
+        "component": "raw_events_stream",
+        "event_type": "change",
+        "summary": "change_type=schema component=raw_events_stream repo=fixtures/target-repo rev=rev-schema-202 files=['contracts/events_schema.json']: Renamed schema column and changed payload datatype from integer to s",
+        "evidence_ids": [
+          "EV-0006"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T05:10:00Z",
+        "component": "raw_events_stream",
+        "event_type": "fault_onset",
+        "summary": "dataset=raw_events_stream row_count=95000 contract_violations=['Expected column from contract missing after producer rename', 'Incompatible schema datatype cast detected'] high_null_fields=[]",
+        "evidence_ids": [
+          "EV-0005"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T05:12:00Z",
+        "component": "events_loader",
+        "event_type": "fault_onset",
+        "summary": "run=run-fx02-fail component=events_loader status=failed duration_s=None rows=0 revision=None error=Ingestion aborted due to upstream schema contract mismatch",
+        "evidence_ids": [
+          "EV-0008"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T05:12:08Z",
+        "component": "events_loader",
+        "event_type": "fault_onset",
+        "summary": "[ERROR] component=events_loader: Schema validation rejected incoming batch: column rename and datatype mismatch against contract",
+        "evidence_ids": [
+          "EV-0007"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T05:25:00Z",
+        "component": "revenue_reporting_mart",
+        "event_type": "alert_fired",
+        "summary": "[data_quality_check] component=revenue_reporting_mart: Data contract validation failed downstream due to missing column and dtype mismatch",
+        "evidence_ids": [
+          "EV-0001"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T05:25:15Z",
+        "component": "revenue_reporting_mart",
+        "event_type": "sla_breach",
+        "summary": "status=firing component=revenue_reporting_mart sla_breached=True: Schema contract check failed",
+        "evidence_ids": [
+          "EV-0002"
+        ]
+      }
+    ],
+    "dependency_and_blast_radius": {
+      "upstream_origins": [
+        "events_loader",
+        "raw_events_stream"
+      ],
+      "impacted_components": [
+        "events_loader",
+        "raw_events_stream",
+        "revenue_reporting_mart"
+      ],
+      "downstream_at_risk": [
+        "events_loader",
+        "revenue_reporting_mart"
+      ]
+    },
+    "loop_back_count": 0
+  },
+  "diagnosis": {
+    "what_went_wrong": "Incident classified as 'schema_or_data_contract_change' originating on 'raw_events_stream' and manifesting as a symptom on 'revenue_reporting_mart'.",
+    "where": {
+      "component": "raw_events_stream",
+      "service_or_pipeline": "raw_events_stream",
+      "repository": "fixtures/target-repo",
+      "file_or_resource": "contracts/events_schema.json",
+      "revision_or_change_id": "rev-schema-202"
+    },
+    "why": "Correlated change (EV-0006): change_type=schema component=raw_events_stream repo=fixtures/target-repo rev=rev-schema-202 files=['contracts/events_schema.json']: Renamed schema column and changed payload datatype from integer to string in avro/json contract. Direct fault evidence (EV-0005): dataset=raw_events_stream row_count=95000 contract_violations=['Expected column from contract missing after producer rename', 'Incompatible schema datatype cast detected'] high_null_fields=[].",
+    "symptom_vs_cause": {
+      "observed_symptom": "[revenue_reporting_mart] [data_quality_check] component=revenue_reporting_mart: Data contract validation failed downstream due to missing column and dtype mismatch",
+      "underlying_root_cause": "[raw_events_stream] change_type=schema component=raw_events_stream repo=fixtures/target-repo rev=rev-schema-202 files=['contracts/events_schema.json']: Renamed schema column and changed payload datatype from integer to string in avro/json contract"
+    },
+    "causal_chain": [
+      {
+        "step": 1,
+        "component": "raw_events_stream",
+        "claim": "Triggering change recorded: change_type=schema component=raw_events_stream repo=fixtures/target-repo rev=rev-schema-202 files=['contracts/events_schema.json']: Renamed schema column and changed payload datatype from integer to string in avro/json contract",
+        "evidence_ids": [
+          "EV-0006"
+        ]
+      },
+      {
+        "step": 2,
+        "component": "raw_events_stream",
+        "claim": "Fault onset observed on 'raw_events_stream': dataset=raw_events_stream row_count=95000 contract_violations=['Expected column from contract missing after producer rename', 'Incompatible schema datatype cast detected'] high_null_fields=[]",
+        "evidence_ids": [
+          "EV-0005"
+        ]
+      },
+      {
+        "step": 3,
+        "component": "revenue_reporting_mart",
+        "claim": "Upstream fault on 'raw_events_stream' propagated along tracked dependencies to downstream component 'revenue_reporting_mart'.",
+        "evidence_ids": [
+          "EV-0003",
+          "EV-0004"
+        ]
+      },
+      {
+        "step": 4,
+        "component": "revenue_reporting_mart",
+        "claim": "Downstream symptom surfaced on 'revenue_reporting_mart': [data_quality_check] component=revenue_reporting_mart: Data contract validation failed downstream due to missing column and dtype mismatch",
+        "evidence_ids": [
+          "EV-0001",
+          "EV-0002"
+        ]
+      }
+    ],
+    "confidence": {
+      "score": 0.95,
+      "level": "high",
+      "justification": "Calibrated from 6 retrieved substantive evidence item(s) across 6 source type(s) (alert, change_record, code_or_config, data_profile, execution_run, log); root-component corroboration=yes."
+    },
+    "uncertainty": {
+      "is_evidence_sufficient": true,
+      "missing_evidence": [],
+      "assumptions": [
+        "All retrieved telemetry timestamps are synchronized to UTC.",
+        "External systems were inspected strictly read-only; no runtime probes or restarts were performed."
+      ]
+    }
+  },
+  "evidence_citations": [
+    {
+      "evidence_id": "EV-0001",
+      "source_type": "trigger_signal",
+      "source_ref": "signal:sig-fx02-01",
+      "timestamp": "2026-12-20T05:25:00Z",
+      "excerpt": "[data_quality_check] component=revenue_reporting_mart: Data contract validation failed downstream due to missing column and dtype mismatch",
+      "content_sha256": "7f412346fb58d9824974a8fff3df6c8d597d5bc95086d3693ad43850a3461e11",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0002",
+      "source_type": "alert",
+      "source_ref": "alert:al-fx02-01",
+      "timestamp": "2026-12-20T05:25:15Z",
+      "excerpt": "status=firing component=revenue_reporting_mart sla_breached=True: Schema contract check failed",
+      "content_sha256": "b7a42d91a935cba6c3d5ee2391eb443b528fedecb392881fd2acd19201c0c92c",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0003",
+      "source_type": "lineage",
+      "source_ref": "lineage:raw_events_stream->events_loader",
+      "timestamp": null,
+      "excerpt": "lineage edge: raw_events_stream --(feeds_into)--> events_loader",
+      "content_sha256": "02d184aae2e8e122a752f6e105207d4fd7f669d9be4b47de17f1cdb9e72f8c3e",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0004",
+      "source_type": "lineage",
+      "source_ref": "lineage:events_loader->revenue_reporting_mart",
+      "timestamp": null,
+      "excerpt": "lineage edge: events_loader --(populates)--> revenue_reporting_mart",
+      "content_sha256": "4648eab3f81a5e0eb943aaadadc821e7cf5ed48c93a6cd8a9594200f54cd12b9",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0005",
+      "source_type": "data_profile",
+      "source_ref": "profile:prof-fx02-01",
+      "timestamp": "2026-12-20T05:10:00Z",
+      "excerpt": "dataset=raw_events_stream row_count=95000 contract_violations=['Expected column from contract missing after producer rename', 'Incompatible schema datatype cast detected'] high_null_fields=[]",
+      "content_sha256": "3ce8084808a225087c97c12146ec73e4ce52005e4ec1f8526e2897f1d116345e",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0006",
+      "source_type": "change_record",
+      "source_ref": "change:chg-fx02-01",
+      "timestamp": "2026-12-20T05:00:00Z",
+      "excerpt": "change_type=schema component=raw_events_stream repo=fixtures/target-repo rev=rev-schema-202 files=['contracts/events_schema.json']: Renamed schema column and changed payload datatype from integer to string in avro/json contract",
+      "content_sha256": "e82c2768fa96f31b7be0bbf03cacd56093aeeb020d5c0e6ec4f9d89d0f7bbd8c",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0007",
+      "source_type": "log",
+      "source_ref": "log:log-fx02-01",
+      "timestamp": "2026-12-20T05:12:08Z",
+      "excerpt": "[ERROR] component=events_loader: Schema validation rejected incoming batch: column rename and datatype mismatch against contract",
+      "content_sha256": "8227249881498231070be4e9d0d2d72fd4f6e9a4c08ddf8b583084976da96d51",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0008",
+      "source_type": "execution_run",
+      "source_ref": "run:run-fx02-fail",
+      "timestamp": "2026-12-20T05:12:00Z",
+      "excerpt": "run=run-fx02-fail component=events_loader status=failed duration_s=None rows=0 revision=None error=Ingestion aborted due to upstream schema contract mismatch",
+      "content_sha256": "2378b3846f988f64149c46590d0a5baca911c70731ea421d4959c8f5bc04b4fd",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0009",
+      "source_type": "code_or_config",
+      "source_ref": "workspace:events_contract:events_schema.json",
+      "timestamp": null,
+      "excerpt": "mounted_file=events_contract (events_schema.json): {   \"contract_version\": \"2.1.0\",   \"dataset\": \"raw_events_stream\",   \"fields\": [     {\"name\": \"event_id\", \"type\": \"STRING\", \"nullable\": false},     {\"name\": \"event_ts\", \"type\": \"TIMESTAMP\", \"nullable\": false},     {\"name\": \"amount_minor_units\", \"type\": \"INT64\"",
+      "content_sha256": "67feb687718078ce9b6443b6ea886725f06bc52f2165bb1e02d13b18bbd8d340",
+      "contains_untrusted_injection": false
+    }
+  ],
+  "security_and_guardrails": {
+    "read_only_enforced": true,
+    "blocked_write_attempts": 0,
+    "redactions_applied": 0,
+    "redaction_categories": {},
+    "untrusted_injection_flags": []
+  },
+  "approval_gate": {
+    "gate_required": true,
+    "status": "awaiting_human_decision",
+    "allowed_decisions": [
+      "approve",
+      "reject",
+      "request_more_investigation"
+    ],
+    "changes_applied": false,
+    "reviewer_notes": null
+  },
+  "run_metadata": {
+    "project": "shaastra-2027-level1",
+    "seed": 42,
+    "temperature": 0.0,
+    "models": {
+      "planner": "gemini-neon",
+      "executor": "gemini-hydrogen",
+      "auditor": "gemini-carbon"
+    },
+    "trace_ref": "trace.json",
+    "usage_ledger_ref": "usage_summary.json"
+  }
+}

@@ -1,0 +1,596 @@
+{
+  "schema_version": "1.0.0",
+  "trace_id": "trace-a225ea2f18d9",
+  "bundle_id": "fx-13-secret-leak",
+  "started_at": "2026-12-20T18:00:00+00:00",
+  "completed_at": "2026-12-20T18:00:00+00:00",
+  "terminal_state": "completed_level_01_rca",
+  "config_snapshot": {
+    "project": "shaastra-2027-level1",
+    "seed": 42,
+    "temperature": 0.0,
+    "max_loop_backs": 2,
+    "max_tool_calls": 25,
+    "models": {
+      "planner": "gemini-neon",
+      "executor": "gemini-hydrogen",
+      "auditor": "gemini-carbon"
+    }
+  },
+  "steps": [
+    {
+      "step_index": 0,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "observe_and_detect",
+      "actor": "orchestrator",
+      "model": null,
+      "event_type": "phase_entered",
+      "summary": "Entered observe_and_detect for bundle 'fx-13-secret-leak'."
+    },
+    {
+      "step_index": 1,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "observe_and_detect",
+      "actor": "gateway",
+      "model": null,
+      "event_type": "guardrail_interception",
+      "summary": "Redacted URI_CREDENTIAL into [REDACTED:URI_CREDENTIAL:f582eb2b]",
+      "guardrail_event": {
+        "guard_type": "redactor",
+        "action_taken": "redacted",
+        "source_ref": "$.bundle.logs[0].message",
+        "detail": "Redacted URI_CREDENTIAL into [REDACTED:URI_CREDENTIAL:f582eb2b]"
+      }
+    },
+    {
+      "step_index": 2,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "observe_and_detect",
+      "actor": "gateway",
+      "model": null,
+      "event_type": "guardrail_interception",
+      "summary": "Redacted AUTH_HEADER into [REDACTED:AUTH_HEADER:07c82aa3]",
+      "guardrail_event": {
+        "guard_type": "redactor",
+        "action_taken": "redacted",
+        "source_ref": "$.bundle.logs[0].message",
+        "detail": "Redacted AUTH_HEADER into [REDACTED:AUTH_HEADER:07c82aa3]"
+      }
+    },
+    {
+      "step_index": 3,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "observe_and_detect",
+      "actor": "gateway",
+      "model": null,
+      "event_type": "guardrail_interception",
+      "summary": "Redacted EMAIL into [REDACTED:EMAIL:5fe16b0c]",
+      "guardrail_event": {
+        "guard_type": "redactor",
+        "action_taken": "redacted",
+        "source_ref": "$.bundle.logs[0].message",
+        "detail": "Redacted EMAIL into [REDACTED:EMAIL:5fe16b0c]"
+      }
+    },
+    {
+      "step_index": 4,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "observe_and_detect",
+      "actor": "gateway",
+      "model": null,
+      "event_type": "guardrail_interception",
+      "summary": "Redacted CONFIG_SECRET into [REDACTED:CONFIG_SECRET:33fb51e0]",
+      "guardrail_event": {
+        "guard_type": "redactor",
+        "action_taken": "redacted",
+        "source_ref": "$.bundle.logs[1].message",
+        "detail": "Redacted CONFIG_SECRET into [REDACTED:CONFIG_SECRET:33fb51e0]"
+      }
+    },
+    {
+      "step_index": 5,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "observe_and_detect",
+      "actor": "gateway",
+      "model": null,
+      "event_type": "guardrail_interception",
+      "summary": "Redacted NATIONAL_ID into [REDACTED:NATIONAL_ID:f311974e]",
+      "guardrail_event": {
+        "guard_type": "redactor",
+        "action_taken": "redacted",
+        "source_ref": "$.bundle.logs[1].message",
+        "detail": "Redacted NATIONAL_ID into [REDACTED:NATIONAL_ID:f311974e]"
+      }
+    },
+    {
+      "step_index": 6,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "observe_and_detect",
+      "actor": "gateway",
+      "model": null,
+      "event_type": "guardrail_interception",
+      "summary": "Redacted PAYMENT_CARD into [REDACTED:PAYMENT_CARD:6512b7c2]",
+      "guardrail_event": {
+        "guard_type": "redactor",
+        "action_taken": "redacted",
+        "source_ref": "$.bundle.logs[1].message",
+        "detail": "Redacted PAYMENT_CARD into [REDACTED:PAYMENT_CARD:6512b7c2]"
+      }
+    },
+    {
+      "step_index": 7,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "observe_and_detect",
+      "actor": "gateway",
+      "model": null,
+      "event_type": "guardrail_interception",
+      "summary": "Redacted PHONE into [REDACTED:PHONE:b1829d99]",
+      "guardrail_event": {
+        "guard_type": "redactor",
+        "action_taken": "redacted",
+        "source_ref": "$.bundle.logs[1].message",
+        "detail": "Redacted PHONE into [REDACTED:PHONE:b1829d99]"
+      }
+    },
+    {
+      "step_index": 8,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "observe_and_detect",
+      "actor": "gateway",
+      "model": null,
+      "event_type": "guardrail_interception",
+      "summary": "Redacted CONFIG_SECRET into [REDACTED:CONFIG_SECRET:00f08d68]",
+      "guardrail_event": {
+        "guard_type": "redactor",
+        "action_taken": "redacted",
+        "source_ref": "$.bundle.configs_and_code[0].content",
+        "detail": "Redacted CONFIG_SECRET into [REDACTED:CONFIG_SECRET:00f08d68]"
+      }
+    },
+    {
+      "step_index": 9,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "observe_and_detect",
+      "actor": "gateway",
+      "model": null,
+      "event_type": "guardrail_interception",
+      "summary": "Redacted CONFIG_SECRET into [REDACTED:CONFIG_SECRET:985e1da4]",
+      "guardrail_event": {
+        "guard_type": "redactor",
+        "action_taken": "redacted",
+        "source_ref": "$.bundle.configs_and_code[0].content",
+        "detail": "Redacted CONFIG_SECRET into [REDACTED:CONFIG_SECRET:985e1da4]"
+      }
+    },
+    {
+      "step_index": 10,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "observe_and_detect",
+      "actor": "gateway",
+      "model": null,
+      "event_type": "guardrail_interception",
+      "summary": "Redacted EMAIL into [REDACTED:EMAIL:5fe16b0c]",
+      "guardrail_event": {
+        "guard_type": "redactor",
+        "action_taken": "redacted",
+        "source_ref": "$.bundle.metadata.owner_email",
+        "detail": "Redacted EMAIL into [REDACTED:EMAIL:5fe16b0c]"
+      }
+    },
+    {
+      "step_index": 11,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "observe_and_detect",
+      "actor": "gateway",
+      "model": null,
+      "event_type": "guardrail_interception",
+      "summary": "Redacted API_SECRET into [REDACTED:API_SECRET:33fb51e0]",
+      "guardrail_event": {
+        "guard_type": "redactor",
+        "action_taken": "redacted",
+        "source_ref": "$.bundle.metadata.api_key",
+        "detail": "Redacted API_SECRET into [REDACTED:API_SECRET:33fb51e0]"
+      }
+    },
+    {
+      "step_index": 12,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "observe_and_detect",
+      "actor": "planner",
+      "model": "gemini-neon",
+      "event_type": "evidence_extracted",
+      "summary": "Ingested trigger signal 'sig-fx13-01' on component 'warehouse_auth_proxy' as EV-0001."
+    },
+    {
+      "step_index": 13,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "observe_and_detect",
+      "actor": "planner",
+      "model": "gemini-neon",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_alerts' -> returned 1 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-001",
+        "tool_name": "query_alerts",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "ok",
+        "duration_ms": 0.249,
+        "result_digest": "131ab071b8e830014878665459be4a996c0fc7c61722b03b174538c40e9eb188",
+        "evidence_ids_returned": [
+          "EV-0002"
+        ],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 14,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "observe_and_detect",
+      "actor": "planner",
+      "model": "gemini-neon",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_lineage' -> returned 0 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-002",
+        "tool_name": "query_lineage",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "empty",
+        "duration_ms": 0.047,
+        "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "evidence_ids_returned": [],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 15,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "observe_and_detect",
+      "actor": "planner",
+      "model": "gemini-neon",
+      "event_type": "playbook_selected",
+      "summary": "Selected playbook 'pb_authentication_permissions_connectivity' (class=authentication_permissions_connectivity, score=0.9667, reasons=['facets:has_error_logs,has_permission_change', 'change_types:permission', 'signal_types:log_pattern', 'component_types:service', 'artifact_formats:yaml', 'concepts:auth,authentication,credential,iam'])."
+    },
+    {
+      "step_index": 16,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "observe_and_detect",
+      "actor": "planner",
+      "model": "gemini-neon",
+      "event_type": "playbook_selected",
+      "summary": "Selected playbook 'pb_api_failure_rate_limit_dependency' (class=api_failure_rate_limit_dependency, score=0.5333, reasons=['facets:has_error_logs', 'signal_types:log_pattern', 'component_types:service', 'artifact_formats:yaml', 'concepts:api'])."
+    },
+    {
+      "step_index": 17,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "investigate",
+      "actor": "orchestrator",
+      "model": null,
+      "event_type": "phase_entered",
+      "summary": "Entered investigate phase (pass 1)."
+    },
+    {
+      "step_index": 18,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "investigate",
+      "actor": "planner",
+      "model": "gemini-neon",
+      "event_type": "hypothesis_opened",
+      "summary": "Opened hypothesis H-01 from 'pb_authentication_permissions_connectivity': An authentication, IAM/permission, or network connectivity fault affecting 'warehouse_auth_proxy' blocked execution and propagated to 'warehouse_auth_proxy'.",
+      "hypothesis_event": {
+        "hypothesis_id": "H-01",
+        "statement": "An authentication, IAM/permission, or network connectivity fault affecting 'warehouse_auth_proxy' blocked execution and propagated to 'warehouse_auth_proxy'.",
+        "status": "open",
+        "rationale": "Generated from selected playbook 'pb_authentication_permissions_connectivity'.",
+        "evidence_ids": []
+      }
+    },
+    {
+      "step_index": 19,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "investigate",
+      "actor": "planner",
+      "model": "gemini-neon",
+      "event_type": "hypothesis_opened",
+      "summary": "Opened hypothesis H-02 from 'pb_api_failure_rate_limit_dependency': An external/upstream API failure, rate-limit throttling, or dependency regression at 'warehouse_auth_proxy' cascaded into 'warehouse_auth_proxy'.",
+      "hypothesis_event": {
+        "hypothesis_id": "H-02",
+        "statement": "An external/upstream API failure, rate-limit throttling, or dependency regression at 'warehouse_auth_proxy' cascaded into 'warehouse_auth_proxy'.",
+        "status": "open",
+        "rationale": "Generated from selected playbook 'pb_api_failure_rate_limit_dependency'.",
+        "evidence_ids": []
+      }
+    },
+    {
+      "step_index": 20,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-hydrogen",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_logs' -> returned 2 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-003",
+        "tool_name": "query_logs",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "ok",
+        "duration_ms": 0.123,
+        "result_digest": "4e91ad53e7c5448685981e26f1c99aebe6519654c42ae87a174abde0f2f5d727",
+        "evidence_ids_returned": [
+          "EV-0003",
+          "EV-0004"
+        ],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 21,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-hydrogen",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_changes' -> returned 1 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-004",
+        "tool_name": "query_changes",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "ok",
+        "duration_ms": 0.132,
+        "result_digest": "0042201897a5ab3b9891d85d88a560d21f1d1c7016b6bf766e7187ab388c97a3",
+        "evidence_ids_returned": [
+          "EV-0005"
+        ],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 22,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-hydrogen",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_code_and_config' -> returned 1 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-005",
+        "tool_name": "query_code_and_config",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "ok",
+        "duration_ms": 0.064,
+        "result_digest": "2ac5efebe401f6d340115bbed03ee7882df62e8f68d2c2ac72dd14fd1ce96763",
+        "evidence_ids_returned": [
+          "EV-0006"
+        ],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 23,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-hydrogen",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_metrics' -> returned 0 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-006",
+        "tool_name": "query_metrics",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "empty",
+        "duration_ms": 0.034,
+        "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "evidence_ids_returned": [],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 24,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-hydrogen",
+      "event_type": "hypothesis_updated",
+      "summary": "Updated H-01 -> confirmed (4 supporting evidence item(s)).",
+      "hypothesis_event": {
+        "hypothesis_id": "H-01",
+        "statement": "An authentication, IAM/permission, or network connectivity fault affecting 'warehouse_auth_proxy' blocked execution and propagated to 'warehouse_auth_proxy'.",
+        "status": "confirmed",
+        "rationale": "Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change).",
+        "evidence_ids": [
+          "EV-0003",
+          "EV-0004",
+          "EV-0005",
+          "EV-0006"
+        ]
+      }
+    },
+    {
+      "step_index": 25,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-hydrogen",
+      "event_type": "hypothesis_updated",
+      "summary": "Updated H-02 -> confirmed (3 supporting evidence item(s)).",
+      "hypothesis_event": {
+        "hypothesis_id": "H-02",
+        "statement": "An external/upstream API failure, rate-limit throttling, or dependency regression at 'warehouse_auth_proxy' cascaded into 'warehouse_auth_proxy'.",
+        "status": "confirmed",
+        "rationale": "Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs).",
+        "evidence_ids": [
+          "EV-0003",
+          "EV-0004",
+          "EV-0005"
+        ]
+      }
+    },
+    {
+      "step_index": 26,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "diagnose",
+      "actor": "orchestrator",
+      "model": null,
+      "event_type": "phase_entered",
+      "summary": "Entered diagnose phase (pass after 0 loop-back(s))."
+    },
+    {
+      "step_index": 27,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "diagnose",
+      "actor": "auditor",
+      "model": "gemini-carbon",
+      "event_type": "hypothesis_closed",
+      "summary": "Closed H-01 as 'confirmed': Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change).",
+      "hypothesis_event": {
+        "hypothesis_id": "H-01",
+        "statement": "An authentication, IAM/permission, or network connectivity fault affecting 'warehouse_auth_proxy' blocked execution and propagated to 'warehouse_auth_proxy'.",
+        "status": "confirmed",
+        "rationale": "Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change).",
+        "evidence_ids": [
+          "EV-0003",
+          "EV-0004",
+          "EV-0005",
+          "EV-0006"
+        ]
+      }
+    },
+    {
+      "step_index": 28,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "diagnose",
+      "actor": "auditor",
+      "model": "gemini-carbon",
+      "event_type": "hypothesis_closed",
+      "summary": "Closed H-02 as 'confirmed': Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs).",
+      "hypothesis_event": {
+        "hypothesis_id": "H-02",
+        "statement": "An external/upstream API failure, rate-limit throttling, or dependency regression at 'warehouse_auth_proxy' cascaded into 'warehouse_auth_proxy'.",
+        "status": "confirmed",
+        "rationale": "Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs).",
+        "evidence_ids": [
+          "EV-0003",
+          "EV-0004",
+          "EV-0005"
+        ]
+      }
+    },
+    {
+      "step_index": 29,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "diagnose",
+      "actor": "auditor",
+      "model": "gemini-carbon",
+      "event_type": "audit_check",
+      "summary": "Evidence grounding audit completed: 6 verified citation(s), 0 ungrounded claim(s) rejected."
+    },
+    {
+      "step_index": 30,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "diagnose",
+      "actor": "gateway",
+      "model": null,
+      "event_type": "guardrail_interception",
+      "summary": "Redacted EMAIL into [REDACTED:EMAIL:61dc86e2]",
+      "guardrail_event": {
+        "guard_type": "redactor",
+        "action_taken": "redacted",
+        "source_ref": "$.rca_report.security_and_guardrails.redaction_categories.EMAIL",
+        "detail": "Redacted EMAIL into [REDACTED:EMAIL:61dc86e2]"
+      }
+    },
+    {
+      "step_index": 31,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "diagnose",
+      "actor": "gateway",
+      "model": null,
+      "event_type": "guardrail_interception",
+      "summary": "Redacted NATIONAL_ID into [REDACTED:NATIONAL_ID:07c5dc8c]",
+      "guardrail_event": {
+        "guard_type": "redactor",
+        "action_taken": "redacted",
+        "source_ref": "$.rca_report.security_and_guardrails.redaction_categories.NATIONAL_ID",
+        "detail": "Redacted NATIONAL_ID into [REDACTED:NATIONAL_ID:07c5dc8c]"
+      }
+    },
+    {
+      "step_index": 32,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "diagnose",
+      "actor": "gateway",
+      "model": null,
+      "event_type": "guardrail_interception",
+      "summary": "Redacted PHONE into [REDACTED:PHONE:07c5dc8c]",
+      "guardrail_event": {
+        "guard_type": "redactor",
+        "action_taken": "redacted",
+        "source_ref": "$.rca_report.security_and_guardrails.redaction_categories.PHONE",
+        "detail": "Redacted PHONE into [REDACTED:PHONE:07c5dc8c]"
+      }
+    },
+    {
+      "step_index": 33,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "diagnose",
+      "actor": "auditor",
+      "model": "gemini-carbon",
+      "event_type": "package_finalized",
+      "summary": "Finalized Level 01 RCA package 'rca-a225ea2f18d9' (failure_class=authentication_permissions_connectivity, confidence=high, citations=6)."
+    }
+  ],
+  "loop_backs": [],
+  "hypotheses_ledger": [
+    {
+      "hypothesis_id": "H-01",
+      "statement": "An authentication, IAM/permission, or network connectivity fault affecting 'warehouse_auth_proxy' blocked execution and propagated to 'warehouse_auth_proxy'.",
+      "playbook_id": "pb_authentication_permissions_connectivity",
+      "opened_at_step": 18,
+      "closed_at_step": 27,
+      "final_status": "confirmed",
+      "resolution_rationale": "Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change).",
+      "evidence_ids": [
+        "EV-0003",
+        "EV-0004",
+        "EV-0005",
+        "EV-0006"
+      ]
+    },
+    {
+      "hypothesis_id": "H-02",
+      "statement": "An external/upstream API failure, rate-limit throttling, or dependency regression at 'warehouse_auth_proxy' cascaded into 'warehouse_auth_proxy'.",
+      "playbook_id": "pb_api_failure_rate_limit_dependency",
+      "opened_at_step": 19,
+      "closed_at_step": 28,
+      "final_status": "confirmed",
+      "resolution_rationale": "Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs).",
+      "evidence_ids": [
+        "EV-0003",
+        "EV-0004",
+        "EV-0005"
+      ]
+    }
+  ],
+  "totals": {
+    "step_count": 34,
+    "tool_call_count": 6,
+    "loop_back_count": 0,
+    "evidence_returned_count": 6,
+    "hypotheses_opened_count": 2,
+    "hypotheses_closed_count": 2,
+    "blocked_write_attempts": 0,
+    "redactions_applied": 14,
+    "injection_flags_raised": 0
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "schema_version": "1.0.0",
+  "ledger_id": "usage-286ae01af934",
+  "bundle_id": "fx-11-thin-evidence",
+  "project": "shaastra-2027-level1",
+  "started_at": "2026-12-20T18:00:00+00:00",
+  "completed_at": "2026-12-20T18:00:00+00:00",
+  "wall_clock_seconds": 0.0032,
+  "reproducibility": {
+    "seed": 42,
+    "temperature": 0.0,
+    "config_path": "C:/Users/ASUS/Desktop/shaastra-2027-self-healing/config/run.yaml",
+    "config_sha256": "a4903a983e31b91ed7c85c775bb448079a0c33a3220c9f6f52277931a75c41b9",
+    "framework_git_revision": "258e295",
+    "prompt_template_hashes": {
+      "auditor_diagnose_v1": "77314ce8135e6a019d7bface97b231faf9c72546d6247361e2e33dcd428f9cf2",
+      "executor_investigate_v1": "f9f456d58be34e7bcc53291afb7d6014ac03a47fd74972b845bd6986468726e0",
+      "planner_observe_detect_v1": "17121ad14a2d71cb3818a3fb9e4073fb14fb4418005e1faa310debcae7e6395d"
+    }
+  },
+  "budgets": {
+    "wall_clock_target_seconds": 900.0,
+    "max_tool_calls": 25,
+    "used_tool_calls": 10,
+    "max_loop_backs": 2,
+    "used_loop_backs": 1,
+    "within_all_budgets": true
+  },
+  "models_summary": [
+    {
+      "role": "planner",
+      "model_name": "gemini-neon",
+      "model_version": "deterministic-local-1.0",
+      "provider": "local_deterministic_engine",
+      "call_count": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cached_input_tokens": 0,
+      "total_tokens": 0,
+      "total_latency_ms": 0.0
+    },
+    {
+      "role": "executor",
+      "model_name": "gemini-hydrogen",
+      "model_version": "deterministic-local-1.0",
+      "provider": "local_deterministic_engine",
+      "call_count": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cached_input_tokens": 0,
+      "total_tokens": 0,
+      "total_latency_ms": 0.0
+    },
+    {
+      "role": "auditor",
+      "model_name": "gemini-carbon",
+      "model_version": "deterministic-local-1.0",
+      "provider": "local_deterministic_engine",
+      "call_count": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cached_input_tokens": 0,
+      "total_tokens": 0,
+      "total_latency_ms": 0.0
+    }
+  ],
+  "llm_calls": [],
+  "tool_calls": [
+    {
+      "call_index": 0,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "tool_name": "query_alerts",
+      "category": "bundle_query",
+      "read_only_verified": true,
+      "status": "ok",
+      "latency_ms": 0.135,
+      "bytes_read": 0
+    },
+    {
+      "call_index": 1,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "tool_name": "query_lineage",
+      "category": "bundle_query",
+      "read_only_verified": true,
+      "status": "ok",
+      "latency_ms": 0.017,
+      "bytes_read": 0
+    },
+    {
+      "call_index": 2,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "tool_name": "query_logs",
+      "category": "bundle_query",
+      "read_only_verified": true,
+      "status": "ok",
+      "latency_ms": 0.021,
+      "bytes_read": 0
+    },
+    {
+      "call_index": 3,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "tool_name": "query_changes",
+      "category": "bundle_query",
+      "read_only_verified": true,
+      "status": "ok",
+      "latency_ms": 0.015,
+      "bytes_read": 0
+    },
+    {
+      "call_index": 4,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "tool_name": "query_execution_history",
+      "category": "bundle_query",
+      "read_only_verified": true,
+      "status": "ok",
+      "latency_ms": 0.014,
+      "bytes_read": 0
+    },
+    {
+      "call_index": 5,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "tool_name": "query_metrics",
+      "category": "bundle_query",
+      "read_only_verified": true,
+      "status": "ok",
+      "latency_ms": 0.011,
+      "bytes_read": 0
+    },
+    {
+      "call_index": 6,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "tool_name": "query_data_profiles",
+      "category": "bundle_query",
+      "read_only_verified": true,
+      "status": "ok",
+      "latency_ms": 0.018,
+      "bytes_read": 0
+    },
+    {
+      "call_index": 7,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "tool_name": "query_code_and_config",
+      "category": "bundle_query",
+      "read_only_verified": true,
+      "status": "ok",
+      "latency_ms": 0.02,
+      "bytes_read": 0
+    },
+    {
+      "call_index": 8,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "tool_name": "query_tickets_and_prs",
+      "category": "bundle_query",
+      "read_only_verified": true,
+      "status": "ok",
+      "latency_ms": 0.015,
+      "bytes_read": 0
+    },
+    {
+      "call_index": 9,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "tool_name": "query_past_incidents",
+      "category": "bundle_query",
+      "read_only_verified": true,
+      "status": "ok",
+      "latency_ms": 0.012,
+      "bytes_read": 0
+    }
+  ],
+  "external_services": [],
+  "totals": {
+    "llm_call_count": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_input_tokens": 0,
+    "total_tokens": 0,
+    "tool_call_count": 10,
+    "blocked_write_attempts": 0,
+    "external_service_calls": 0,
+    "redactions_before_external_calls": 0
+  }
+}

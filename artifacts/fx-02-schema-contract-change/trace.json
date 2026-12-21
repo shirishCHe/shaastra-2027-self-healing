@@ -1,0 +1,428 @@
+{
+  "schema_version": "1.0.0",
+  "trace_id": "trace-5165b5dd40f6",
+  "bundle_id": "fx-02-schema-contract-change",
+  "started_at": "2026-12-20T18:00:00+00:00",
+  "completed_at": "2026-12-20T18:00:00+00:00",
+  "terminal_state": "completed_level_01_rca",
+  "config_snapshot": {
+    "project": "shaastra-2027-level1",
+    "seed": 42,
+    "temperature": 0.0,
+    "max_loop_backs": 2,
+    "max_tool_calls": 25,
+    "models": {
+      "planner": "gemini-neon",
+      "executor": "gemini-hydrogen",
+      "auditor": "gemini-carbon"
+    }
+  },
+  "steps": [
+    {
+      "step_index": 0,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "observe_and_detect",
+      "actor": "orchestrator",
+      "model": null,
+      "event_type": "phase_entered",
+      "summary": "Entered observe_and_detect for bundle 'fx-02-schema-contract-change'."
+    },
+    {
+      "step_index": 1,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "observe_and_detect",
+      "actor": "planner",
+      "model": "gemini-neon",
+      "event_type": "evidence_extracted",
+      "summary": "Ingested trigger signal 'sig-fx02-01' on component 'revenue_reporting_mart' as EV-0001."
+    },
+    {
+      "step_index": 2,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "observe_and_detect",
+      "actor": "planner",
+      "model": "gemini-neon",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_alerts' -> returned 1 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-001",
+        "tool_name": "query_alerts",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "ok",
+        "duration_ms": 0.147,
+        "result_digest": "131ab071b8e830014878665459be4a996c0fc7c61722b03b174538c40e9eb188",
+        "evidence_ids_returned": [
+          "EV-0002"
+        ],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 3,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "observe_and_detect",
+      "actor": "planner",
+      "model": "gemini-neon",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_lineage' -> returned 2 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-002",
+        "tool_name": "query_lineage",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "ok",
+        "duration_ms": 0.027,
+        "result_digest": "4e91ad53e7c5448685981e26f1c99aebe6519654c42ae87a174abde0f2f5d727",
+        "evidence_ids_returned": [
+          "EV-0003",
+          "EV-0004"
+        ],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 4,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "observe_and_detect",
+      "actor": "planner",
+      "model": "gemini-neon",
+      "event_type": "playbook_selected",
+      "summary": "Selected playbook 'pb_schema_or_data_contract_change' (class=schema_or_data_contract_change, score=1.0, reasons=['facets:has_contract_violations,has_failed_or_stalled_runs,has_schema_change', 'change_types:schema', 'signal_types:data_quality_check', 'component_types:dataset,ingestion,source', 'concepts:avro,cast,column,contract'])."
+    },
+    {
+      "step_index": 5,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "observe_and_detect",
+      "actor": "planner",
+      "model": "gemini-neon",
+      "event_type": "playbook_selected",
+      "summary": "Selected playbook 'pb_data_quality_or_source_data_condition' (class=data_quality_or_source_data_condition, score=0.6467, reasons=['facets:has_contract_violations,has_row_count_anomaly', 'change_types:schema', 'signal_types:data_quality_check', 'component_types:dataset,source'])."
+    },
+    {
+      "step_index": 6,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "investigate",
+      "actor": "orchestrator",
+      "model": null,
+      "event_type": "phase_entered",
+      "summary": "Entered investigate phase (pass 1)."
+    },
+    {
+      "step_index": 7,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "investigate",
+      "actor": "planner",
+      "model": "gemini-neon",
+      "event_type": "hypothesis_opened",
+      "summary": "Opened hypothesis H-01 from 'pb_schema_or_data_contract_change': An uncoordinated schema or data-contract change on 'raw_events_stream' broke downstream ingestion/consumption at 'revenue_reporting_mart'.",
+      "hypothesis_event": {
+        "hypothesis_id": "H-01",
+        "statement": "An uncoordinated schema or data-contract change on 'raw_events_stream' broke downstream ingestion/consumption at 'revenue_reporting_mart'.",
+        "status": "open",
+        "rationale": "Generated from selected playbook 'pb_schema_or_data_contract_change'.",
+        "evidence_ids": []
+      }
+    },
+    {
+      "step_index": 8,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "investigate",
+      "actor": "planner",
+      "model": "gemini-neon",
+      "event_type": "hypothesis_opened",
+      "summary": "Opened hypothesis H-02 from 'pb_data_quality_or_source_data_condition': Unexpected source-data conditions (such as null spikes, missing volume, or malformed records) originating at 'raw_events_stream' degraded data quality at 'revenue_reporting_mart'.",
+      "hypothesis_event": {
+        "hypothesis_id": "H-02",
+        "statement": "Unexpected source-data conditions (such as null spikes, missing volume, or malformed records) originating at 'raw_events_stream' degraded data quality at 'revenue_reporting_mart'.",
+        "status": "open",
+        "rationale": "Generated from selected playbook 'pb_data_quality_or_source_data_condition'.",
+        "evidence_ids": []
+      }
+    },
+    {
+      "step_index": 9,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-hydrogen",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_data_profiles' -> returned 1 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-003",
+        "tool_name": "query_data_profiles",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "ok",
+        "duration_ms": 0.033,
+        "result_digest": "0042201897a5ab3b9891d85d88a560d21f1d1c7016b6bf766e7187ab388c97a3",
+        "evidence_ids_returned": [
+          "EV-0005"
+        ],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 10,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-hydrogen",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_changes' -> returned 1 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-004",
+        "tool_name": "query_changes",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "ok",
+        "duration_ms": 0.023,
+        "result_digest": "2ac5efebe401f6d340115bbed03ee7882df62e8f68d2c2ac72dd14fd1ce96763",
+        "evidence_ids_returned": [
+          "EV-0006"
+        ],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 11,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-hydrogen",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_logs' -> returned 1 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-005",
+        "tool_name": "query_logs",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "ok",
+        "duration_ms": 0.019,
+        "result_digest": "b767ad03aa6048a5a4586ac95e093baaeb7f5b56ed05aa002d06fc5f9992e781",
+        "evidence_ids_returned": [
+          "EV-0007"
+        ],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 12,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-hydrogen",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_execution_history' -> returned 1 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-006",
+        "tool_name": "query_execution_history",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "ok",
+        "duration_ms": 0.021,
+        "result_digest": "324c8dbf1e79d175af94199667c6b4b7b3761ad9a45f8c35bb8c6c4b23ac9954",
+        "evidence_ids_returned": [
+          "EV-0008"
+        ],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 13,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-hydrogen",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_metrics' -> returned 0 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-007",
+        "tool_name": "query_metrics",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "empty",
+        "duration_ms": 0.016,
+        "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "evidence_ids_returned": [],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 14,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-hydrogen",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'read_workspace_artifacts' -> returned 1 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-008",
+        "tool_name": "read_workspace_artifacts",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "ok",
+        "duration_ms": 0.733,
+        "result_digest": "9d6269e4af4e085c319292a82f433f4948bd2d7e49579a3c7fcf02a60ca9f631",
+        "evidence_ids_returned": [
+          "EV-0009"
+        ],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 15,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-hydrogen",
+      "event_type": "hypothesis_updated",
+      "summary": "Updated H-01 -> confirmed (3 supporting evidence item(s)).",
+      "hypothesis_event": {
+        "hypothesis_id": "H-01",
+        "statement": "An uncoordinated schema or data-contract change on 'raw_events_stream' broke downstream ingestion/consumption at 'revenue_reporting_mart'.",
+        "status": "confirmed",
+        "rationale": "Supported by 3 retrieved evidence item(s) and structural indicators (has_contract_violations, has_schema_change).",
+        "evidence_ids": [
+          "EV-0005",
+          "EV-0006",
+          "EV-0007"
+        ]
+      }
+    },
+    {
+      "step_index": 16,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-hydrogen",
+      "event_type": "hypothesis_updated",
+      "summary": "Updated H-02 -> confirmed (2 supporting evidence item(s)).",
+      "hypothesis_event": {
+        "hypothesis_id": "H-02",
+        "statement": "Unexpected source-data conditions (such as null spikes, missing volume, or malformed records) originating at 'raw_events_stream' degraded data quality at 'revenue_reporting_mart'.",
+        "status": "confirmed",
+        "rationale": "Supported by 2 retrieved evidence item(s) and structural indicators (has_contract_violations, has_row_count_anomaly).",
+        "evidence_ids": [
+          "EV-0005",
+          "EV-0008"
+        ]
+      }
+    },
+    {
+      "step_index": 17,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "diagnose",
+      "actor": "orchestrator",
+      "model": null,
+      "event_type": "phase_entered",
+      "summary": "Entered diagnose phase (pass after 0 loop-back(s))."
+    },
+    {
+      "step_index": 18,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "diagnose",
+      "actor": "auditor",
+      "model": "gemini-carbon",
+      "event_type": "hypothesis_closed",
+      "summary": "Closed H-01 as 'confirmed': Supported by 3 retrieved evidence item(s) and structural indicators (has_contract_violations, has_schema_change).",
+      "hypothesis_event": {
+        "hypothesis_id": "H-01",
+        "statement": "An uncoordinated schema or data-contract change on 'raw_events_stream' broke downstream ingestion/consumption at 'revenue_reporting_mart'.",
+        "status": "confirmed",
+        "rationale": "Supported by 3 retrieved evidence item(s) and structural indicators (has_contract_violations, has_schema_change).",
+        "evidence_ids": [
+          "EV-0005",
+          "EV-0006",
+          "EV-0007"
+        ]
+      }
+    },
+    {
+      "step_index": 19,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "diagnose",
+      "actor": "auditor",
+      "model": "gemini-carbon",
+      "event_type": "hypothesis_closed",
+      "summary": "Closed H-02 as 'confirmed': Supported by 2 retrieved evidence item(s) and structural indicators (has_contract_violations, has_row_count_anomaly).",
+      "hypothesis_event": {
+        "hypothesis_id": "H-02",
+        "statement": "Unexpected source-data conditions (such as null spikes, missing volume, or malformed records) originating at 'raw_events_stream' degraded data quality at 'revenue_reporting_mart'.",
+        "status": "confirmed",
+        "rationale": "Supported by 2 retrieved evidence item(s) and structural indicators (has_contract_violations, has_row_count_anomaly).",
+        "evidence_ids": [
+          "EV-0005",
+          "EV-0008"
+        ]
+      }
+    },
+    {
+      "step_index": 20,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "diagnose",
+      "actor": "auditor",
+      "model": "gemini-carbon",
+      "event_type": "audit_check",
+      "summary": "Evidence grounding audit completed: 9 verified citation(s), 0 ungrounded claim(s) rejected."
+    },
+    {
+      "step_index": 21,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "diagnose",
+      "actor": "auditor",
+      "model": "gemini-carbon",
+      "event_type": "package_finalized",
+      "summary": "Finalized Level 01 RCA package 'rca-5165b5dd40f6' (failure_class=schema_or_data_contract_change, confidence=high, citations=9)."
+    }
+  ],
+  "loop_backs": [],
+  "hypotheses_ledger": [
+    {
+      "hypothesis_id": "H-01",
+      "statement": "An uncoordinated schema or data-contract change on 'raw_events_stream' broke downstream ingestion/consumption at 'revenue_reporting_mart'.",
+      "playbook_id": "pb_schema_or_data_contract_change",
+      "opened_at_step": 7,
+      "closed_at_step": 18,
+      "final_status": "confirmed",
+      "resolution_rationale": "Supported by 3 retrieved evidence item(s) and structural indicators (has_contract_violations, has_schema_change).",
+      "evidence_ids": [
+        "EV-0005",
+        "EV-0006",
+        "EV-0007"
+      ]
+    },
+    {
+      "hypothesis_id": "H-02",
+      "statement": "Unexpected source-data conditions (such as null spikes, missing volume, or malformed records) originating at 'raw_events_stream' degraded data quality at 'revenue_reporting_mart'.",
+      "playbook_id": "pb_data_quality_or_source_data_condition",
+      "opened_at_step": 8,
+      "closed_at_step": 19,
+      "final_status": "confirmed",
+      "resolution_rationale": "Supported by 2 retrieved evidence item(s) and structural indicators (has_contract_violations, has_row_count_anomaly).",
+      "evidence_ids": [
+        "EV-0005",
+        "EV-0008"
+      ]
+    }
+  ],
+  "totals": {
+    "step_count": 22,
+    "tool_call_count": 8,
+    "loop_back_count": 0,
+    "evidence_returned_count": 9,
+    "hypotheses_opened_count": 2,
+    "hypotheses_closed_count": 2,
+    "blocked_write_attempts": 0,
+    "redactions_applied": 0,
+    "injection_flags_raised": 0
+  }
+}

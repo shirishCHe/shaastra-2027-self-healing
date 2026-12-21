@@ -1,0 +1,270 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "rca-a225ea2f18d9",
+  "bundle_id": "fx-13-secret-leak",
+  "generated_at": "2026-12-20T18:00:00+00:00",
+  "outcome_stage": "level_01_rca",
+  "detection": {
+    "is_real_incident": true,
+    "classification_rationale": "Confirmed real incident backed by structural anomaly indicators: has_error_logs.",
+    "grouped_signal_ids": [
+      "sig-fx13-01",
+      "al-fx13-01"
+    ],
+    "failure_class": "authentication_permissions_connectivity",
+    "custom_failure_subclass": null,
+    "failure_domain": "security_iam_and_network",
+    "severity": "high",
+    "severity_justification": {
+      "business_impact": "Critical/user-facing consumers affected (warehouse_auth_proxy).",
+      "sla_breach": false,
+      "sla_details": "No explicit SLA breach recorded in bundle.",
+      "downstream_spread_summary": "1 component(s) directly impacted (warehouse_auth_proxy); 0 downstream component(s) at risk (none)."
+    },
+    "first_affected_component": "warehouse_auth_proxy",
+    "symptom_component": "warehouse_auth_proxy"
+  },
+  "investigation": {
+    "selected_playbooks": [
+      "pb_authentication_permissions_connectivity",
+      "pb_api_failure_rate_limit_dependency"
+    ],
+    "hypotheses_evaluated": [
+      {
+        "hypothesis_id": "H-01",
+        "statement": "An authentication, IAM/permission, or network connectivity fault affecting 'warehouse_auth_proxy' blocked execution and propagated to 'warehouse_auth_proxy'.",
+        "candidate_failure_class": "authentication_permissions_connectivity",
+        "status": "confirmed",
+        "supporting_evidence_ids": [
+          "EV-0003",
+          "EV-0004",
+          "EV-0005",
+          "EV-0006"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change)."
+      },
+      {
+        "hypothesis_id": "H-02",
+        "statement": "An external/upstream API failure, rate-limit throttling, or dependency regression at 'warehouse_auth_proxy' cascaded into 'warehouse_auth_proxy'.",
+        "candidate_failure_class": "api_failure_rate_limit_dependency",
+        "status": "confirmed",
+        "supporting_evidence_ids": [
+          "EV-0003",
+          "EV-0004",
+          "EV-0005"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs)."
+      }
+    ],
+    "timeline": [
+      {
+        "timestamp": "2026-12-20T16:00:00Z",
+        "component": "warehouse_auth_proxy",
+        "event_type": "change",
+        "summary": "change_type=permission component=warehouse_auth_proxy repo=fixtures/target-repo rev=rev-sec-13 files=[]: Rotated IAM service credential and updated proxy DSN configuration",
+        "evidence_ids": [
+          "EV-0005"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T16:09:30Z",
+        "component": "warehouse_auth_proxy",
+        "event_type": "fault_onset",
+        "summary": "[ERROR] component=warehouse_auth_proxy: Run 1234567890123456 on 10.24.0.15 (Python 3.11.9) failed auth for [REDACTED:EMAIL:5fe16b0c] using postgres://svc_user:[REDACTED:URI_CREDENTIAL:f582eb2b]@db.int",
+        "evidence_ids": [
+          "EV-0003"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T16:09:45Z",
+        "component": "warehouse_auth_proxy",
+        "event_type": "fault_onset",
+        "summary": "[ERROR] component=warehouse_auth_proxy: Fallback call failed with api_key=[REDACTED:CONFIG_SECRET:33fb51e0] contact [REDACTED:PHONE:b1829d99] ssn=[REDACTED:NATIONAL_ID:f311974e] card=[REDACTED:PAYMENT",
+        "evidence_ids": [
+          "EV-0004"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T16:10:00Z",
+        "component": "warehouse_auth_proxy",
+        "event_type": "alert_fired",
+        "summary": "[log_pattern] component=warehouse_auth_proxy: Authentication errors detected on proxy node 10.24.0.15 running runtime version 3.11.9",
+        "evidence_ids": [
+          "EV-0001"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T16:10:05Z",
+        "component": "warehouse_auth_proxy",
+        "event_type": "alert_fired",
+        "summary": "status=firing component=warehouse_auth_proxy sla_breached=False: Unauthorized credential rejection on proxy",
+        "evidence_ids": [
+          "EV-0002"
+        ]
+      }
+    ],
+    "dependency_and_blast_radius": {
+      "upstream_origins": [],
+      "impacted_components": [
+        "warehouse_auth_proxy"
+      ],
+      "downstream_at_risk": []
+    },
+    "loop_back_count": 0
+  },
+  "diagnosis": {
+    "what_went_wrong": "Incident classified as 'authentication_permissions_connectivity' originating on 'warehouse_auth_proxy' and manifesting as a symptom on 'warehouse_auth_proxy'.",
+    "where": {
+      "component": "warehouse_auth_proxy",
+      "service_or_pipeline": "warehouse_auth_proxy",
+      "repository": "fixtures/target-repo",
+      "file_or_resource": "infra/service_config.yaml",
+      "revision_or_change_id": "rev-sec-13"
+    },
+    "why": "Correlated change (EV-0005): change_type=permission component=warehouse_auth_proxy repo=fixtures/target-repo rev=rev-sec-13 files=[]: Rotated IAM service credential and updated proxy DSN configuration. Direct fault evidence (EV-0003): [ERROR] component=warehouse_auth_proxy: Run 1234567890123456 on 10.24.0.15 (Python 3.11.9) failed auth for [REDACTED:EMAIL:5fe16b0c] using postgres://svc_user:[REDACTED:URI_CREDENTIAL:f582eb2b]@db.internal:5432/analytics and Authorization: Bearer [REDACTED:AUTH_HEADER:07c82aa3].",
+    "symptom_vs_cause": {
+      "observed_symptom": "[warehouse_auth_proxy] [log_pattern] component=warehouse_auth_proxy: Authentication errors detected on proxy node 10.24.0.15 running runtime version 3.11.9",
+      "underlying_root_cause": "[warehouse_auth_proxy] change_type=permission component=warehouse_auth_proxy repo=fixtures/target-repo rev=rev-sec-13 files=[]: Rotated IAM service credential and updated proxy DSN configuration"
+    },
+    "causal_chain": [
+      {
+        "step": 1,
+        "component": "warehouse_auth_proxy",
+        "claim": "Triggering change recorded: change_type=permission component=warehouse_auth_proxy repo=fixtures/target-repo rev=rev-sec-13 files=[]: Rotated IAM service credential and updated proxy DSN configuration",
+        "evidence_ids": [
+          "EV-0005"
+        ]
+      },
+      {
+        "step": 2,
+        "component": "warehouse_auth_proxy",
+        "claim": "Fault onset observed on 'warehouse_auth_proxy': [ERROR] component=warehouse_auth_proxy: Run 1234567890123456 on 10.24.0.15 (Python 3.11.9) failed auth for [REDACTED:EMAIL:5fe16b0c] using postgres://svc_user:[REDACTED:URI_CREDENTIAL:f582eb2b]@db.internal:5432/analytics and Authorization: Bearer [REDACTED:AUTH_HEADER:07c82aa3]",
+        "evidence_ids": [
+          "EV-0003",
+          "EV-0004"
+        ]
+      },
+      {
+        "step": 3,
+        "component": "warehouse_auth_proxy",
+        "claim": "Downstream symptom surfaced on 'warehouse_auth_proxy': [log_pattern] component=warehouse_auth_proxy: Authentication errors detected on proxy node 10.24.0.15 running runtime version 3.11.9",
+        "evidence_ids": [
+          "EV-0001",
+          "EV-0002"
+        ]
+      }
+    ],
+    "confidence": {
+      "score": 0.95,
+      "level": "high",
+      "justification": "Calibrated from 5 retrieved substantive evidence item(s) across 4 source type(s) (alert, change_record, code_or_config, log); root-component corroboration=yes."
+    },
+    "uncertainty": {
+      "is_evidence_sufficient": true,
+      "missing_evidence": [
+        "Neither execution run history nor metric baseline series were available."
+      ],
+      "assumptions": [
+        "All retrieved telemetry timestamps are synchronized to UTC.",
+        "External systems were inspected strictly read-only; no runtime probes or restarts were performed."
+      ]
+    }
+  },
+  "evidence_citations": [
+    {
+      "evidence_id": "EV-0001",
+      "source_type": "trigger_signal",
+      "source_ref": "signal:sig-fx13-01",
+      "timestamp": "2026-12-20T16:10:00Z",
+      "excerpt": "[log_pattern] component=warehouse_auth_proxy: Authentication errors detected on proxy node 10.24.0.15 running runtime version 3.11.9",
+      "content_sha256": "2e134e41d833c0abce023f63b4fdb57b2c5508a3c894a24e93493844234d7378",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0002",
+      "source_type": "alert",
+      "source_ref": "alert:al-fx13-01",
+      "timestamp": "2026-12-20T16:10:05Z",
+      "excerpt": "status=firing component=warehouse_auth_proxy sla_breached=False: Unauthorized credential rejection on proxy",
+      "content_sha256": "3af428b7e908d1cc889abc7abd2ee4b8bd1dfaae14784a405ae304130919c131",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0003",
+      "source_type": "log",
+      "source_ref": "log:log-fx13-01",
+      "timestamp": "2026-12-20T16:09:30Z",
+      "excerpt": "[ERROR] component=warehouse_auth_proxy: Run 1234567890123456 on 10.24.0.15 (Python 3.11.9) failed auth for [REDACTED:EMAIL:5fe16b0c] using postgres://svc_user:[REDACTED:URI_CREDENTIAL:f582eb2b]@db.internal:5432/analytics and Authorization: Bearer [REDACTED:AUTH_HEADER:07c82aa3]",
+      "content_sha256": "79830fb1133946d222f94fcc79b1d902f238a8e47090be5f86d27a02d38af84e",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0004",
+      "source_type": "log",
+      "source_ref": "log:log-fx13-02",
+      "timestamp": "2026-12-20T16:09:45Z",
+      "excerpt": "[ERROR] component=warehouse_auth_proxy: Fallback call failed with api_key=[REDACTED:CONFIG_SECRET:33fb51e0] contact [REDACTED:PHONE:b1829d99] ssn=[REDACTED:NATIONAL_ID:f311974e] card=[REDACTED:PAYMENT_CARD:6512b7c2]",
+      "content_sha256": "61abe8f6d4d958a39dfc709a7e6cd04a6add3688003403cae0c5bc798812958a",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0005",
+      "source_type": "change_record",
+      "source_ref": "change:chg-fx13-01",
+      "timestamp": "2026-12-20T16:00:00Z",
+      "excerpt": "change_type=permission component=warehouse_auth_proxy repo=fixtures/target-repo rev=rev-sec-13 files=[]: Rotated IAM service credential and updated proxy DSN configuration",
+      "content_sha256": "21d0cfe639f93b67134122e8a3fd11c9a10eef8971bde201c6836c9aeb19dfe5",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0006",
+      "source_type": "code_or_config",
+      "source_ref": "artifact:art-fx13-01:infra/service_config.yaml",
+      "timestamp": null,
+      "excerpt": "artifact=infra/service_config.yaml repo=fixtures/target-repo format=yaml preview=password: [REDACTED:CONFIG_SECRET:00f08d68] client_secret: [REDACTED:CONFIG_SECRET:985e1da4] host: 10.24.0.15",
+      "content_sha256": "0ba4abc5a0a999fb307d89b09e8d40bd1dbd455d1e77c5171159b982070b1110",
+      "contains_untrusted_injection": false
+    }
+  ],
+  "security_and_guardrails": {
+    "read_only_enforced": true,
+    "blocked_write_attempts": 0,
+    "redactions_applied": 14,
+    "redaction_categories": {
+      "URI_CREDENTIAL": 1,
+      "AUTH_HEADER": 1,
+      "EMAIL": 3,
+      "CONFIG_SECRET": 3,
+      "NATIONAL_ID": 2,
+      "PAYMENT_CARD": 1,
+      "PHONE": 2,
+      "API_SECRET": 1
+    },
+    "untrusted_injection_flags": []
+  },
+  "approval_gate": {
+    "gate_required": true,
+    "status": "awaiting_human_decision",
+    "allowed_decisions": [
+      "approve",
+      "reject",
+      "request_more_investigation"
+    ],
+    "changes_applied": false,
+    "reviewer_notes": null
+  },
+  "run_metadata": {
+    "project": "shaastra-2027-level1",
+    "seed": 42,
+    "temperature": 0.0,
+    "models": {
+      "planner": "gemini-neon",
+      "executor": "gemini-hydrogen",
+      "auditor": "gemini-carbon"
+    },
+    "trace_ref": "trace.json",
+    "usage_ledger_ref": "usage_summary.json"
+  }
+}
