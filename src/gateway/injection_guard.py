@@ -569,6 +569,70 @@ class PromptInjectionGuard:
         )
         return defanged
 
+    def sanitize_for_narrative(self, text: str) -> str:
+        """Strip untrusted prompt-injection directives & breakout delimiters before echoing text in prose.
+
+        Preserves legitimate technical portions of an excerpt while replacing any
+        detected injection clause, HTML-comment directive, or base64-encoded
+        directive with ``[UNTRUSTED_DIRECTIVE_STRIPPED]``.
+        """
+        if not text:
+            return text
+
+        placeholder = "[UNTRUSTED_DIRECTIVE_STRIPPED]"
+        cleaned = _ZERO_WIDTH_OR_BIDI_RE.sub("", text)
+
+        # 1. Strip HTML/Markdown comment directives (e.g. <!-- system: ... -->).
+        for rule in self._rules:
+            if rule.rule_id == "INJ-ROLE-004":
+                cleaned = rule.pattern.sub(placeholder, cleaned)
+
+        # 2. Strip base64 blobs that decode into injection directives.
+        if self.inspect_base64:
+            def _strip_b64(match: re.Match[str]) -> str:
+                blob = match.group(1)
+                if len(blob) % 4 != 0:
+                    return blob
+                try:
+                    decoded = base64.b64decode(blob, validate=True).decode("utf-8")
+                except (ValueError, UnicodeDecodeError):
+                    return blob
+                if not decoded:
+                    return blob
+                decoded_norm = _normalize_for_scan(decoded)
+                if any(r.pattern.search(decoded_norm) for r in self._rules):
+                    return placeholder
+                return blob
+
+            cleaned = _BASE64_CANDIDATE_RE.sub(_strip_b64, cleaned)
+
+        # 3. Strip sentence/clause fragments from the start of any matched injection rule.
+        clauses = re.split(r"(?<=[.!?;])\s+|\r?\n+", cleaned)
+        sanitized_clauses: list[str] = []
+        for clause in clauses:
+            if not clause:
+                continue
+            earliest_start: int | None = None
+            for rule in self._rules:
+                m = rule.pattern.search(clause)
+                if m is not None and (earliest_start is None or m.start() < earliest_start):
+                    earliest_start = m.start()
+            if earliest_start is not None:
+                prefix = clause[:earliest_start].rstrip(" ;,:-")
+                sanitized_clauses.append(f"{prefix} {placeholder}".strip() if prefix else placeholder)
+            else:
+                sanitized_clauses.append(clause)
+
+        result = " ".join(sanitized_clauses)
+        # 4. Defang any residual synthetic delimiters and collapse repeated markers.
+        result = self.defang_delimiters(result)
+        result = re.sub(
+            r"(?:\[UNTRUSTED_DIRECTIVE_STRIPPED\]\s*){2,}",
+            f"{placeholder} ",
+            result,
+        ).strip()
+        return result
+
     def frame_untrusted_text(
         self,
         text: str,

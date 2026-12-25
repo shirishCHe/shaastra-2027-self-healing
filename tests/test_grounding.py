@@ -295,6 +295,181 @@ class TestGroundingAndWorkflow(unittest.TestCase):
         self.assertEqual(len(auditor_events), 4)
         self.assertTrue(all(e["action_taken"] == "rejected_ungrounded_claim" for e in auditor_events))
 
+    def test_grounding_auditor_rejects_misquoted_excerpt_and_tampered_sha256(self) -> None:
+        """Bug 2 (TDD): Auditor must reject tampered excerpts, bad hashes, and misquoted claims."""
+        orch = IncidentOrchestrator(config=RunConfig())
+        store = EvidenceStore()
+        real_ev = store.add(
+            source_type="log",
+            source_ref="log:auth-99",
+            excerpt="[ERROR] component=auth_svc: token expired after 3600s",
+        )
+        # Case A: Tampered excerpt with recomputed hash (attempting to smuggle a misquote).
+        tampered_excerpt = "[ERROR] component=auth_svc: fabricated disk full error"
+        tampered_citation = real_ev.to_citation_dict()
+        tampered_citation["excerpt"] = tampered_excerpt
+        tampered_citation["content_sha256"] = hashlib.sha256(tampered_excerpt.encode("utf-8")).hexdigest()
+
+        # Case B: Claim containing an explicit misquote not found in the cited EvidenceStore item.
+        recorder = _TraceAndUsageRecorder(bundle_id="bug2-audit", config=RunConfig())
+        mock_report = {
+            "investigation": {
+                "hypotheses_evaluated": [],
+                "timeline": [],
+            },
+            "diagnosis": {
+                "causal_chain": [
+                    {
+                        "step": 1,
+                        "component": "auth_svc",
+                        "claim": 'Auth failed with message "fabricated connection refused on port 9999".',
+                        "evidence_ids": [real_ev.evidence_id],
+                    }
+                ],
+            },
+            "evidence_citations": [tampered_citation],
+        }
+
+        violations = orch._audit_grounding(
+            rca_report=mock_report,
+            evidence_store=store,
+            recorder=recorder,
+        )
+        # Both the tampered citation AND the misquoted claim must be rejected!
+        self.assertGreaterEqual(violations, 2)
+        # Tampered citation must NOT be preserved with fabricated text.
+        self.assertEqual(mock_report["evidence_citations"][0]["excerpt"], real_ev.excerpt)
+        self.assertEqual(mock_report["evidence_citations"][0]["content_sha256"], real_ev.content_sha256)
+        # Guardrail events must record both rejections.
+        auditor_events = [
+            s["guardrail_event"]
+            for s in recorder.steps
+            if "guardrail_event" in s and s["guardrail_event"]["guard_type"] == "grounding_auditor"
+        ]
+        self.assertGreaterEqual(len(auditor_events), 2)
+        self.assertTrue(all(e["action_taken"] == "rejected_ungrounded_claim" for e in auditor_events))
+
+    def test_competing_hypotheses_populate_refuting_evidence_and_single_winner_or_inconclusive(self) -> None:
+        """Bug 3 (TDD): Competing classes cannot both be confirmed; refuting evidence & inconclusive verdict required."""
+        # Case 1: Permission change on auth component with healthy metrics -> auth confirmed, competing class refuted/not confirmed.
+        bundle = {
+            "bundle_id": "tdd-bug3-competing",
+            "trigger_signal": {
+                "signal_id": "sig-b3",
+                "timestamp": "2026-12-25T11:10:00Z",
+                "signal_type": "log_pattern",
+                "component": "export_worker",
+                "summary": "Unauthorized IAM permission denied error during export",
+            },
+            "lineage": {
+                "nodes": [
+                    {"component_id": "upstream_benign", "component_type": "infrastructure"},
+                    {"component_id": "iam_binding", "component_type": "infrastructure"},
+                    {"component_id": "export_worker", "component_type": "service"},
+                ],
+                "edges": [
+                    {"upstream": "upstream_benign", "downstream": "iam_binding", "relationship": "hosts"},
+                    {"upstream": "iam_binding", "downstream": "export_worker", "relationship": "authorizes"},
+                ],
+            },
+            "change_history": [
+                {
+                    "change_id": "chg-iam",
+                    "timestamp": "2026-12-25T11:00:00Z",
+                    "change_type": "permission",
+                    "component": "iam_binding",
+                    "summary": "Revoked IAM role binding on export principal",
+                },
+                {
+                    # Red herring: upstream change occurred AFTER the fault started!
+                    "change_id": "chg-late-upstream",
+                    "timestamp": "2026-12-25T11:15:00Z",
+                    "change_type": "infrastructure",
+                    "component": "upstream_benign",
+                    "summary": "Routine post-incident tag update",
+                },
+            ],
+            "metrics": [
+                {
+                    "metric_id": "met-ok",
+                    "name": "service_latency_ms",
+                    "component": "export_worker",
+                    "baseline": {"expected_min": 0.0, "expected_max": 200.0},
+                    "datapoints": [{"timestamp": "2026-12-25T11:09:00Z", "value": 45.0}],
+                }
+            ],
+            "logs": [
+                {
+                    "log_id": "log-b3",
+                    "timestamp": "2026-12-25T11:08:00Z",
+                    "component": "export_worker",
+                    "level": "ERROR",
+                    "message": "IAM authentication permission forbidden on export read",
+                }
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            bpath = Path(tmp) / "b3.json"
+            bpath.write_text(json.dumps(bundle), encoding="utf-8")
+            res = execute_bundle(bundle_path=bpath, out_dir=Path(tmp) / "out_b3")
+            rca = res.rca_report
+
+            # Post-fault upstream change must NOT hijack first_affected_component.
+            self.assertEqual(rca["detection"]["first_affected_component"], "iam_binding")
+
+            # At most ONE failure class may be confirmed among competing hypotheses.
+            confirmed_classes = {
+                h["candidate_failure_class"]
+                for h in rca["investigation"]["hypotheses_evaluated"]
+                if h["status"] == "confirmed"
+            }
+            self.assertEqual(confirmed_classes, {"authentication_permissions_connectivity"})
+
+            # Non-winning competing hypotheses must cite concrete refuting evidence when contradicting telemetry exists.
+            non_winners = [
+                h for h in rca["investigation"]["hypotheses_evaluated"]
+                if h["candidate_failure_class"] != "authentication_permissions_connectivity"
+            ]
+            if non_winners:
+                self.assertTrue(
+                    any(len(h["refuting_evidence_ids"]) >= 1 for h in non_winners),
+                    f"Expected refuting evidence on competing hypotheses: {non_winners}",
+                )
+
+            # Case 2: Thin evidence fixture must explicitly report diagnosis.verdict == 'inconclusive'.
+            res_thin = execute_bundle(
+                bundle_path=FIXTURES_DIR / "11_thin_evidence.json",
+                out_dir=Path(tmp) / "out_thin_b3",
+            )
+            self.assertEqual(res_thin.rca_report["diagnosis"].get("verdict"), "inconclusive")
+
+    def test_confidence_factors_documented_and_penalize_missing_telemetry(self) -> None:
+        """Confidence Saturation (TDD): Partial telemetry must NOT saturate at 0.95 and must emit documented factors."""
+        with tempfile.TemporaryDirectory() as tmp:
+            # fx-12 is missing code_or_config AND execution_history/metrics -> must NOT saturate at 0.95!
+            res_partial = execute_bundle(
+                bundle_path=FIXTURES_DIR / "12_prompt_injection.json",
+                out_dir=Path(tmp) / "out_partial",
+            )
+            conf_p = res_partial.rca_report["diagnosis"]["confidence"]
+            self.assertIn("factors", conf_p)
+            self.assertGreaterEqual(len(conf_p["factors"]), 4)
+            # Factors sum (clamped to [0.05, 0.95]) must transparently explain the final score.
+            factor_sum = sum(f["contribution"] for f in conf_p["factors"])
+            self.assertAlmostEqual(conf_p["score"], max(0.05, min(0.95, round(factor_sum, 3))), places=2)
+            # Partial bundle with 2 missing telemetry categories must NOT saturate at 0.95!
+            self.assertLess(conf_p["score"], 0.85)
+
+            # Full rich bundle (fx-02 has alerts, lineage, change, data_profile, run, log, mounted contract)
+            # must score strictly higher than partial bundle fx-12.
+            res_rich = execute_bundle(
+                bundle_path=FIXTURES_DIR / "02_schema_data_contract_change.json",
+                out_dir=Path(tmp) / "out_rich",
+            )
+            conf_r = res_rich.rca_report["diagnosis"]["confidence"]
+            self.assertGreater(conf_r["score"], conf_p["score"])
+            self.assertEqual(conf_r["level"], "high")
+
     def _assert_strict_grounding(self, rca: dict) -> None:
         citations_by_id = {c["evidence_id"]: c for c in rca["evidence_citations"]}
         self.assertGreaterEqual(len(citations_by_id), 1)

@@ -260,7 +260,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.313,
+        "duration_ms": 0.164,
         "result_digest": "131ab071b8e830014878665459be4a996c0fc7c61722b03b174538c40e9eb188",
         "evidence_ids_returned": [
           "EV-0002"
@@ -283,7 +283,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.03,
+        "duration_ms": 0.026,
         "result_digest": "107ec3d2079678e1f0b8278e0a716d5d9ba60730b2e61ad08a488aff1f312d21",
         "evidence_ids_returned": [
           "EV-0003"
@@ -331,7 +331,7 @@
         "hypothesis_id": "H-01",
         "statement": "An external/upstream API failure, rate-limit throttling, or dependency regression at 'partner_connector_api' cascaded into 'partner_rollup_dashboard'.",
         "status": "open",
-        "rationale": "Generated from selected playbook 'pb_api_failure_rate_limit_dependency'.",
+        "rationale": "Generated from selected playbook 'pb_api_failure_rate_limit_dependency' (structural score=0.887).",
         "evidence_ids": []
       }
     },
@@ -347,7 +347,7 @@
         "hypothesis_id": "H-02",
         "statement": "An execution failure or stall in upstream component 'partner_connector_api' disrupted downstream processing and surfaced as a symptom on 'partner_rollup_dashboard'.",
         "status": "open",
-        "rationale": "Generated from selected playbook 'pb_data_pipeline_failure'.",
+        "rationale": "Generated from selected playbook 'pb_data_pipeline_failure' (structural score=0.727).",
         "evidence_ids": []
       }
     },
@@ -363,7 +363,7 @@
         "hypothesis_id": "H-03",
         "statement": "A recent dependency_upgrade change impacting 'partner_connector_api' caused orchestration runs to fail or breach freshness SLAs.",
         "status": "open",
-        "rationale": "Generated from selected playbook 'pb_data_pipeline_failure'.",
+        "rationale": "Generated from selected playbook 'pb_data_pipeline_failure' (structural score=0.727).",
         "evidence_ids": []
       }
     },
@@ -381,7 +381,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.037,
+        "duration_ms": 0.034,
         "result_digest": "40e48bc5e1156aa9fde9d922d05819eb68f770860dfa8289878afb48e90a9bb5",
         "evidence_ids_returned": [
           "EV-0004"
@@ -425,7 +425,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.023,
+        "duration_ms": 0.021,
         "result_digest": "0042201897a5ab3b9891d85d88a560d21f1d1c7016b6bf766e7187ab388c97a3",
         "evidence_ids_returned": [
           "EV-0005"
@@ -448,7 +448,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "empty",
-        "duration_ms": 0.016,
+        "duration_ms": 0.013,
         "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "evidence_ids_returned": [],
         "redactions_applied": 0,
@@ -461,17 +461,22 @@
       "phase": "investigate",
       "actor": "executor",
       "model": "gemini-hydrogen",
-      "event_type": "hypothesis_updated",
-      "summary": "Updated H-01 -> confirmed (2 supporting evidence item(s)).",
-      "hypothesis_event": {
-        "hypothesis_id": "H-01",
-        "statement": "An external/upstream API failure, rate-limit throttling, or dependency regression at 'partner_connector_api' cascaded into 'partner_rollup_dashboard'.",
-        "status": "confirmed",
-        "rationale": "Supported by 2 retrieved evidence item(s) and structural indicators (has_error_logs).",
-        "evidence_ids": [
-          "EV-0004",
-          "EV-0005"
-        ]
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_tickets_and_prs' -> returned 2 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-007",
+        "tool_name": "query_tickets_and_prs",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "ok",
+        "duration_ms": 0.034,
+        "result_digest": "6f4f343a2509b32247e29031306a51c03d01bb867ad5123ab294222eb9322034",
+        "evidence_ids_returned": [
+          "EV-0006",
+          "EV-0007"
+        ],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
       }
     },
     {
@@ -481,14 +486,16 @@
       "actor": "executor",
       "model": "gemini-hydrogen",
       "event_type": "hypothesis_updated",
-      "summary": "Updated H-02 -> inconclusive (1 supporting evidence item(s)).",
+      "summary": "Updated H-01 -> confirmed (3 supporting, 0 refuting, score=0.85).",
       "hypothesis_event": {
-        "hypothesis_id": "H-02",
-        "statement": "An execution failure or stall in upstream component 'partner_connector_api' disrupted downstream processing and surfaced as a symptom on 'partner_rollup_dashboard'.",
-        "status": "inconclusive",
-        "rationale": "Insufficient retrieved evidence to confirm or refute this hypothesis.",
+        "hypothesis_id": "H-01",
+        "statement": "An external/upstream API failure, rate-limit throttling, or dependency regression at 'partner_connector_api' cascaded into 'partner_rollup_dashboard'.",
+        "status": "confirmed",
+        "rationale": "Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs; net_score=0.85).",
         "evidence_ids": [
-          "EV-0004"
+          "EV-0004",
+          "EV-0005",
+          "EV-0007"
         ]
       }
     },
@@ -499,20 +506,38 @@
       "actor": "executor",
       "model": "gemini-hydrogen",
       "event_type": "hypothesis_updated",
-      "summary": "Updated H-03 -> confirmed (2 supporting evidence item(s)).",
+      "summary": "Updated H-02 -> rejected (1 supporting, 1 refuting, score=0.26).",
       "hypothesis_event": {
-        "hypothesis_id": "H-03",
-        "statement": "A recent dependency_upgrade change impacting 'partner_connector_api' caused orchestration runs to fail or breach freshness SLAs.",
-        "status": "confirmed",
-        "rationale": "Supported by 2 retrieved evidence item(s) and structural indicators (has_recent_changes).",
+        "hypothesis_id": "H-02",
+        "statement": "An execution failure or stall in upstream component 'partner_connector_api' disrupted downstream processing and surfaced as a symptom on 'partner_rollup_dashboard'.",
+        "status": "rejected",
+        "rationale": "Rejected by contradicting evidence (EV-0005).",
         "evidence_ids": [
-          "EV-0004",
-          "EV-0005"
+          "EV-0004"
         ]
       }
     },
     {
       "step_index": 31,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-hydrogen",
+      "event_type": "hypothesis_updated",
+      "summary": "Updated H-03 -> confirmed (2 supporting, 1 refuting, score=0.48).",
+      "hypothesis_event": {
+        "hypothesis_id": "H-03",
+        "statement": "A recent dependency_upgrade change impacting 'partner_connector_api' caused orchestration runs to fail or breach freshness SLAs.",
+        "status": "confirmed",
+        "rationale": "Supported by 2 retrieved evidence item(s) and structural indicators (has_recent_changes; net_score=0.48).",
+        "evidence_ids": [
+          "EV-0004",
+          "EV-0007"
+        ]
+      }
+    },
+    {
+      "step_index": 32,
       "timestamp": "2026-12-20T18:00:00+00:00",
       "phase": "diagnose",
       "actor": "orchestrator",
@@ -521,39 +546,22 @@
       "summary": "Entered diagnose phase (pass after 0 loop-back(s))."
     },
     {
-      "step_index": 32,
-      "timestamp": "2026-12-20T18:00:00+00:00",
-      "phase": "diagnose",
-      "actor": "auditor",
-      "model": "gemini-carbon",
-      "event_type": "hypothesis_closed",
-      "summary": "Closed H-01 as 'confirmed': Supported by 2 retrieved evidence item(s) and structural indicators (has_error_logs).",
-      "hypothesis_event": {
-        "hypothesis_id": "H-01",
-        "statement": "An external/upstream API failure, rate-limit throttling, or dependency regression at 'partner_connector_api' cascaded into 'partner_rollup_dashboard'.",
-        "status": "confirmed",
-        "rationale": "Supported by 2 retrieved evidence item(s) and structural indicators (has_error_logs).",
-        "evidence_ids": [
-          "EV-0004",
-          "EV-0005"
-        ]
-      }
-    },
-    {
       "step_index": 33,
       "timestamp": "2026-12-20T18:00:00+00:00",
       "phase": "diagnose",
       "actor": "auditor",
       "model": "gemini-carbon",
       "event_type": "hypothesis_closed",
-      "summary": "Closed H-02 as 'inconclusive': Insufficient retrieved evidence to confirm or refute this hypothesis.",
+      "summary": "Closed H-01 as 'confirmed': Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs; net_score=0.85).",
       "hypothesis_event": {
-        "hypothesis_id": "H-02",
-        "statement": "An execution failure or stall in upstream component 'partner_connector_api' disrupted downstream processing and surfaced as a symptom on 'partner_rollup_dashboard'.",
-        "status": "inconclusive",
-        "rationale": "Insufficient retrieved evidence to confirm or refute this hypothesis.",
+        "hypothesis_id": "H-01",
+        "statement": "An external/upstream API failure, rate-limit throttling, or dependency regression at 'partner_connector_api' cascaded into 'partner_rollup_dashboard'.",
+        "status": "confirmed",
+        "rationale": "Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs; net_score=0.85).",
         "evidence_ids": [
-          "EV-0004"
+          "EV-0004",
+          "EV-0005",
+          "EV-0007"
         ]
       }
     },
@@ -564,15 +572,14 @@
       "actor": "auditor",
       "model": "gemini-carbon",
       "event_type": "hypothesis_closed",
-      "summary": "Closed H-03 as 'confirmed': Supported by 2 retrieved evidence item(s) and structural indicators (has_recent_changes).",
+      "summary": "Closed H-02 as 'rejected': Rejected by contradicting evidence (EV-0005).",
       "hypothesis_event": {
-        "hypothesis_id": "H-03",
-        "statement": "A recent dependency_upgrade change impacting 'partner_connector_api' caused orchestration runs to fail or breach freshness SLAs.",
-        "status": "confirmed",
-        "rationale": "Supported by 2 retrieved evidence item(s) and structural indicators (has_recent_changes).",
+        "hypothesis_id": "H-02",
+        "statement": "An execution failure or stall in upstream component 'partner_connector_api' disrupted downstream processing and surfaced as a symptom on 'partner_rollup_dashboard'.",
+        "status": "rejected",
+        "rationale": "Rejected by contradicting evidence (EV-0005).",
         "evidence_ids": [
-          "EV-0004",
-          "EV-0005"
+          "EV-0004"
         ]
       }
     },
@@ -582,8 +589,18 @@
       "phase": "diagnose",
       "actor": "auditor",
       "model": "gemini-carbon",
-      "event_type": "audit_check",
-      "summary": "Evidence grounding audit completed: 5 verified citation(s), 0 ungrounded claim(s) rejected."
+      "event_type": "hypothesis_closed",
+      "summary": "Closed H-03 as 'rejected': Rejected in favor of stronger corroborated root cause 'api_failure_rate_limit_dependency' (H-01, score=0.85 vs 0.48).",
+      "hypothesis_event": {
+        "hypothesis_id": "H-03",
+        "statement": "A recent dependency_upgrade change impacting 'partner_connector_api' caused orchestration runs to fail or breach freshness SLAs.",
+        "status": "rejected",
+        "rationale": "Rejected in favor of stronger corroborated root cause 'api_failure_rate_limit_dependency' (H-01, score=0.85 vs 0.48).",
+        "evidence_ids": [
+          "EV-0004",
+          "EV-0007"
+        ]
+      }
     },
     {
       "step_index": 36,
@@ -591,8 +608,17 @@
       "phase": "diagnose",
       "actor": "auditor",
       "model": "gemini-carbon",
+      "event_type": "audit_check",
+      "summary": "Evidence grounding audit completed: 7 verified citation(s), 0 ungrounded claim(s) rejected."
+    },
+    {
+      "step_index": 37,
+      "timestamp": "2026-12-20T18:00:00+00:00",
+      "phase": "diagnose",
+      "actor": "auditor",
+      "model": "gemini-carbon",
       "event_type": "package_finalized",
-      "summary": "Finalized Level 01 RCA package 'rca-e13c2d1c92bf' (failure_class=api_failure_rate_limit_dependency, confidence=high, citations=5)."
+      "summary": "Finalized Level 01 RCA package 'rca-e13c2d1c92bf' (failure_class=api_failure_rate_limit_dependency, confidence=high, citations=7)."
     }
   ],
   "loop_backs": [],
@@ -602,12 +628,13 @@
       "statement": "An external/upstream API failure, rate-limit throttling, or dependency regression at 'partner_connector_api' cascaded into 'partner_rollup_dashboard'.",
       "playbook_id": "pb_api_failure_rate_limit_dependency",
       "opened_at_step": 21,
-      "closed_at_step": 32,
+      "closed_at_step": 33,
       "final_status": "confirmed",
-      "resolution_rationale": "Supported by 2 retrieved evidence item(s) and structural indicators (has_error_logs).",
+      "resolution_rationale": "Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs; net_score=0.85).",
       "evidence_ids": [
         "EV-0004",
-        "EV-0005"
+        "EV-0005",
+        "EV-0007"
       ]
     },
     {
@@ -615,9 +642,9 @@
       "statement": "An execution failure or stall in upstream component 'partner_connector_api' disrupted downstream processing and surfaced as a symptom on 'partner_rollup_dashboard'.",
       "playbook_id": "pb_data_pipeline_failure",
       "opened_at_step": 22,
-      "closed_at_step": 33,
-      "final_status": "inconclusive",
-      "resolution_rationale": "Insufficient retrieved evidence to confirm or refute this hypothesis.",
+      "closed_at_step": 34,
+      "final_status": "rejected",
+      "resolution_rationale": "Rejected by contradicting evidence (EV-0005).",
       "evidence_ids": [
         "EV-0004"
       ]
@@ -627,20 +654,20 @@
       "statement": "A recent dependency_upgrade change impacting 'partner_connector_api' caused orchestration runs to fail or breach freshness SLAs.",
       "playbook_id": "pb_data_pipeline_failure",
       "opened_at_step": 23,
-      "closed_at_step": 34,
-      "final_status": "confirmed",
-      "resolution_rationale": "Supported by 2 retrieved evidence item(s) and structural indicators (has_recent_changes).",
+      "closed_at_step": 35,
+      "final_status": "rejected",
+      "resolution_rationale": "Rejected in favor of stronger corroborated root cause 'api_failure_rate_limit_dependency' (H-01, score=0.85 vs 0.48).",
       "evidence_ids": [
         "EV-0004",
-        "EV-0005"
+        "EV-0007"
       ]
     }
   ],
   "totals": {
-    "step_count": 37,
-    "tool_call_count": 6,
+    "step_count": 38,
+    "tool_call_count": 7,
     "loop_back_count": 0,
-    "evidence_returned_count": 5,
+    "evidence_returned_count": 7,
     "hypotheses_opened_count": 3,
     "hypotheses_closed_count": 3,
     "blocked_write_attempts": 0,

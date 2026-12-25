@@ -48,11 +48,21 @@ Execution is coordinated by [`IncidentOrchestrator`](file:///c:/Users/ASUS/Deskt
    - **Loop-back #2**: Escalates to `pb_generic_fallback` to sweep all uninspected telemetry domains.
    - Every loop-back is explicitly logged in `trace.json` (`loop_back_triggered` step + `loop_backs[]` with `from_phase`, `to_phase`, `reason`, and `missing_evidence_requested`).
 3. **Anti-fabrication Grounding Audit (`_audit_grounding`)**:
-   - Verifies that 100% of `evidence_id` references across `causal_chain`, `timeline`, and `hypotheses_evaluated` exist in `EvidenceStore` and match `SHA-256(excerpt)`.
-   - Any ungrounded citation is rejected (`guard_type: "grounding_auditor"`, `action_taken: "rejected_ungrounded_claim"`) and caps confidence to `low`.
-4. **Honest Uncertainty Calibration (Rule 8)**:
-   - Scores confidence (`high`, `medium`, `low`, `insufficient_evidence`) strictly from evidence diversity, root-component corroboration, and hypothesis clarity.
-   - When key sources (logs, changes, code/config, metrics/runs) are absent or tool budget is exhausted, sets `is_evidence_sufficient = false`, caps confidence honestly, and enumerates concrete gaps in `uncertainty.missing_evidence`.
+   - Verifies in code (never via LLM) that 100% of `evidence_id` references across `causal_chain`, `timeline`, and `hypotheses_evaluated` exist in `EvidenceStore`, that every citation's `excerpt`, `source_ref`, and `content_sha256` match the immutable `EvidenceStore` record verbatim (rejecting tampered entries instead of overwriting hashes), and that explicit quoted substrings in `causal_chain` appear verbatim in their cited sources.
+   - Any ungrounded citation or misquote is rejected (`guard_type: "grounding_auditor"`, `action_taken: "rejected_ungrounded_claim"`), appends a `-0.30` `grounding_violation_penalty`, caps confidence to `low` (`<= 0.35`), and forces `diagnosis.verdict = "inconclusive"`.
+4. **Honest Uncertainty & Explicit Confidence Factor Model (Rule 8)**:
+   - Every report records `diagnosis.verdict` (`confirmed_root_cause | false_alarm | inconclusive`) and `diagnosis.confidence.factors[]`. For real incidents, `score = clamp(sum(factor.contribution), 0.05, 0.95)`:
+
+   | Factor | Range | Calculation |
+   |---|---|---|
+   | `evidence_breadth` | `0.00 .. +0.30` | `0.30 * min(1.0, distinct_substantive_source_types / 5)` (excluding `trigger_signal` & `lineage`) |
+   | `root_component_corroboration` | `0.00 .. +0.22` | `+0.22` for ≥2 distinct fault/change source types on `first_affected_component`, `+0.14` for 1, `0.00` for none |
+   | `causal_chain_corroboration` | `0.00 .. +0.18` | `+0.18` if both pre-fault `change_record` and `fault_onset` exist, `+0.10` for `fault_onset` only, `0.00` for trigger-only |
+   | `hypothesis_clarity` | `0.00 .. +0.25` | `+0.25` confirmed with margin ≥ 0.12; `+0.18` for margin ≥ 0.04; `+0.10` narrow margin; `+0.05` if inconclusive with evidence |
+   | `missing_telemetry_penalty` | `-0.20 .. 0.00` | `-0.05` per absent core category (`log`, `change_record`, `code_or_config`, `execution_run`/`metric`), preventing `0.95` saturation on partial data |
+   | `fallback_or_budget_penalty` | `-0.27 .. 0.00` | `-0.12` if only `pb_generic_fallback` matched; `-0.15` if `max_tool_calls` budget was exhausted |
+
+   - Verdict & level thresholds: `confirmed` + `score >= 0.78` → `high` (`confirmed_root_cause`); `confirmed` + `score >= 0.50` → `medium` (`confirmed_root_cause`); `score >= 0.25` or unconfirmed → `low` (`inconclusive`); `score < 0.25` → `insufficient_evidence` (`inconclusive`). False alarms compute explicit corroboration factors (`resolved_alert_corroboration`, `healthy_runtime_telemetry`, `zero_error_logs`).
 5. **Final Gate**: Runs `SecurityGateway.finalize_output` redaction across all artifacts, validates against all schemas in `contracts/`, and halts at `approval_gate` (`status: "awaiting_human_decision"`, `changes_applied: false`).
 
 ---

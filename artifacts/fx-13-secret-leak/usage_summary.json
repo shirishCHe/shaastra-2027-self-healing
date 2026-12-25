@@ -5,13 +5,13 @@
   "project": "shaastra-2027-level1",
   "started_at": "2026-12-20T18:00:00+00:00",
   "completed_at": "2026-12-20T18:00:00+00:00",
-  "wall_clock_seconds": 0.0174,
+  "wall_clock_seconds": 0.0083,
   "reproducibility": {
     "seed": 42,
     "temperature": 0.0,
     "config_path": "C:/Users/ASUS/Desktop/shaastra-2027-self-healing/config/run.yaml",
     "config_sha256": "a4903a983e31b91ed7c85c775bb448079a0c33a3220c9f6f52277931a75c41b9",
-    "framework_git_revision": "258e295",
+    "framework_git_revision": "4dd8440",
     "prompt_template_hashes": {
       "auditor_diagnose_v1": "77314ce8135e6a019d7bface97b231faf9c72546d6247361e2e33dcd428f9cf2",
       "executor_investigate_v1": "f9f456d58be34e7bcc53291afb7d6014ac03a47fd74972b845bd6986468726e0",
@@ -73,7 +73,7 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.249,
+      "latency_ms": 0.159,
       "bytes_read": 107
     },
     {
@@ -83,7 +83,7 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.047,
+      "latency_ms": 0.019,
       "bytes_read": 0
     },
     {
@@ -93,7 +93,7 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.123,
+      "latency_ms": 0.033,
       "bytes_read": 493
     },
     {
@@ -103,7 +103,7 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.132,
+      "latency_ms": 0.022,
       "bytes_read": 171
     },
     {
@@ -113,7 +113,7 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.064,
+      "latency_ms": 0.021,
       "bytes_read": 190
     },
     {
@@ -123,7 +123,7 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.034,
+      "latency_ms": 0.015,
       "bytes_read": 0
     }
   ],
@@ -137,6 +137,6 @@
     "tool_call_count": 6,
     "blocked_write_attempts": 0,
     "external_service_calls": 0,
-    "redactions_before_external_calls": 14
+    "redactions_before_external_calls": 11
   }
 }

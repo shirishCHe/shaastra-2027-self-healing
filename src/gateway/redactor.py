@@ -526,7 +526,11 @@ class SecretAndPiiRedactor:
                     child_path = f"{path}.{key_str}"
                     key_category = self._classify_sensitive_key(key_str)
                     if key_category is not None and raw_v is not None and not isinstance(raw_v, bool):
-                        if isinstance(raw_v, (str, int, float)):
+                        should_mask_numeric = (
+                            isinstance(raw_v, (int, float))
+                            and len(re.sub(r"[^0-9]", "", str(raw_v))) >= 6
+                        )
+                        if isinstance(raw_v, str) or should_mask_numeric:
                             str_val = str(raw_v).strip()
                             if str_val.lower() in _NON_SENSITIVE_VALUE_LITERALS:
                                 out[raw_k] = raw_v

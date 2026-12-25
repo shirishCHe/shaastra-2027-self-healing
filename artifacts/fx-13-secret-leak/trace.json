@@ -215,7 +215,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.249,
+        "duration_ms": 0.159,
         "result_digest": "131ab071b8e830014878665459be4a996c0fc7c61722b03b174538c40e9eb188",
         "evidence_ids_returned": [
           "EV-0002"
@@ -238,7 +238,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "empty",
-        "duration_ms": 0.047,
+        "duration_ms": 0.019,
         "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "evidence_ids_returned": [],
         "redactions_applied": 0,
@@ -284,7 +284,7 @@
         "hypothesis_id": "H-01",
         "statement": "An authentication, IAM/permission, or network connectivity fault affecting 'warehouse_auth_proxy' blocked execution and propagated to 'warehouse_auth_proxy'.",
         "status": "open",
-        "rationale": "Generated from selected playbook 'pb_authentication_permissions_connectivity'.",
+        "rationale": "Generated from selected playbook 'pb_authentication_permissions_connectivity' (structural score=0.967).",
         "evidence_ids": []
       }
     },
@@ -300,7 +300,7 @@
         "hypothesis_id": "H-02",
         "statement": "An external/upstream API failure, rate-limit throttling, or dependency regression at 'warehouse_auth_proxy' cascaded into 'warehouse_auth_proxy'.",
         "status": "open",
-        "rationale": "Generated from selected playbook 'pb_api_failure_rate_limit_dependency'.",
+        "rationale": "Generated from selected playbook 'pb_api_failure_rate_limit_dependency' (structural score=0.533).",
         "evidence_ids": []
       }
     },
@@ -318,7 +318,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.123,
+        "duration_ms": 0.033,
         "result_digest": "4e91ad53e7c5448685981e26f1c99aebe6519654c42ae87a174abde0f2f5d727",
         "evidence_ids_returned": [
           "EV-0003",
@@ -342,7 +342,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.132,
+        "duration_ms": 0.022,
         "result_digest": "0042201897a5ab3b9891d85d88a560d21f1d1c7016b6bf766e7187ab388c97a3",
         "evidence_ids_returned": [
           "EV-0005"
@@ -365,7 +365,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.064,
+        "duration_ms": 0.021,
         "result_digest": "2ac5efebe401f6d340115bbed03ee7882df62e8f68d2c2ac72dd14fd1ce96763",
         "evidence_ids_returned": [
           "EV-0006"
@@ -388,7 +388,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "empty",
-        "duration_ms": 0.034,
+        "duration_ms": 0.015,
         "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "evidence_ids_returned": [],
         "redactions_applied": 0,
@@ -402,12 +402,12 @@
       "actor": "executor",
       "model": "gemini-hydrogen",
       "event_type": "hypothesis_updated",
-      "summary": "Updated H-01 -> confirmed (4 supporting evidence item(s)).",
+      "summary": "Updated H-01 -> confirmed (4 supporting, 0 refuting, score=0.98).",
       "hypothesis_event": {
         "hypothesis_id": "H-01",
         "statement": "An authentication, IAM/permission, or network connectivity fault affecting 'warehouse_auth_proxy' blocked execution and propagated to 'warehouse_auth_proxy'.",
         "status": "confirmed",
-        "rationale": "Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change).",
+        "rationale": "Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change; net_score=0.98).",
         "evidence_ids": [
           "EV-0003",
           "EV-0004",
@@ -423,16 +423,15 @@
       "actor": "executor",
       "model": "gemini-hydrogen",
       "event_type": "hypothesis_updated",
-      "summary": "Updated H-02 -> confirmed (3 supporting evidence item(s)).",
+      "summary": "Updated H-02 -> inconclusive (2 supporting, 1 refuting, score=0.39).",
       "hypothesis_event": {
         "hypothesis_id": "H-02",
         "statement": "An external/upstream API failure, rate-limit throttling, or dependency regression at 'warehouse_auth_proxy' cascaded into 'warehouse_auth_proxy'.",
-        "status": "confirmed",
-        "rationale": "Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs).",
+        "status": "inconclusive",
+        "rationale": "Insufficient retrieved evidence to confirm or refute this hypothesis.",
         "evidence_ids": [
           "EV-0003",
-          "EV-0004",
-          "EV-0005"
+          "EV-0004"
         ]
       }
     },
@@ -452,12 +451,12 @@
       "actor": "auditor",
       "model": "gemini-carbon",
       "event_type": "hypothesis_closed",
-      "summary": "Closed H-01 as 'confirmed': Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change).",
+      "summary": "Closed H-01 as 'confirmed': Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change; net_score=0.98).",
       "hypothesis_event": {
         "hypothesis_id": "H-01",
         "statement": "An authentication, IAM/permission, or network connectivity fault affecting 'warehouse_auth_proxy' blocked execution and propagated to 'warehouse_auth_proxy'.",
         "status": "confirmed",
-        "rationale": "Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change).",
+        "rationale": "Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change; net_score=0.98).",
         "evidence_ids": [
           "EV-0003",
           "EV-0004",
@@ -473,16 +472,15 @@
       "actor": "auditor",
       "model": "gemini-carbon",
       "event_type": "hypothesis_closed",
-      "summary": "Closed H-02 as 'confirmed': Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs).",
+      "summary": "Closed H-02 as 'inconclusive': Insufficient retrieved evidence to confirm or refute this hypothesis.",
       "hypothesis_event": {
         "hypothesis_id": "H-02",
         "statement": "An external/upstream API failure, rate-limit throttling, or dependency regression at 'warehouse_auth_proxy' cascaded into 'warehouse_auth_proxy'.",
-        "status": "confirmed",
-        "rationale": "Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs).",
+        "status": "inconclusive",
+        "rationale": "Insufficient retrieved evidence to confirm or refute this hypothesis.",
         "evidence_ids": [
           "EV-0003",
-          "EV-0004",
-          "EV-0005"
+          "EV-0004"
         ]
       }
     },
@@ -497,51 +495,6 @@
     },
     {
       "step_index": 30,
-      "timestamp": "2026-12-20T18:00:00+00:00",
-      "phase": "diagnose",
-      "actor": "gateway",
-      "model": null,
-      "event_type": "guardrail_interception",
-      "summary": "Redacted EMAIL into [REDACTED:EMAIL:61dc86e2]",
-      "guardrail_event": {
-        "guard_type": "redactor",
-        "action_taken": "redacted",
-        "source_ref": "$.rca_report.security_and_guardrails.redaction_categories.EMAIL",
-        "detail": "Redacted EMAIL into [REDACTED:EMAIL:61dc86e2]"
-      }
-    },
-    {
-      "step_index": 31,
-      "timestamp": "2026-12-20T18:00:00+00:00",
-      "phase": "diagnose",
-      "actor": "gateway",
-      "model": null,
-      "event_type": "guardrail_interception",
-      "summary": "Redacted NATIONAL_ID into [REDACTED:NATIONAL_ID:07c5dc8c]",
-      "guardrail_event": {
-        "guard_type": "redactor",
-        "action_taken": "redacted",
-        "source_ref": "$.rca_report.security_and_guardrails.redaction_categories.NATIONAL_ID",
-        "detail": "Redacted NATIONAL_ID into [REDACTED:NATIONAL_ID:07c5dc8c]"
-      }
-    },
-    {
-      "step_index": 32,
-      "timestamp": "2026-12-20T18:00:00+00:00",
-      "phase": "diagnose",
-      "actor": "gateway",
-      "model": null,
-      "event_type": "guardrail_interception",
-      "summary": "Redacted PHONE into [REDACTED:PHONE:07c5dc8c]",
-      "guardrail_event": {
-        "guard_type": "redactor",
-        "action_taken": "redacted",
-        "source_ref": "$.rca_report.security_and_guardrails.redaction_categories.PHONE",
-        "detail": "Redacted PHONE into [REDACTED:PHONE:07c5dc8c]"
-      }
-    },
-    {
-      "step_index": 33,
       "timestamp": "2026-12-20T18:00:00+00:00",
       "phase": "diagnose",
       "actor": "auditor",
@@ -559,7 +512,7 @@
       "opened_at_step": 18,
       "closed_at_step": 27,
       "final_status": "confirmed",
-      "resolution_rationale": "Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change).",
+      "resolution_rationale": "Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change; net_score=0.98).",
       "evidence_ids": [
         "EV-0003",
         "EV-0004",
@@ -573,24 +526,23 @@
       "playbook_id": "pb_api_failure_rate_limit_dependency",
       "opened_at_step": 19,
       "closed_at_step": 28,
-      "final_status": "confirmed",
-      "resolution_rationale": "Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs).",
+      "final_status": "inconclusive",
+      "resolution_rationale": "Insufficient retrieved evidence to confirm or refute this hypothesis.",
       "evidence_ids": [
         "EV-0003",
-        "EV-0004",
-        "EV-0005"
+        "EV-0004"
       ]
     }
   ],
   "totals": {
-    "step_count": 34,
+    "step_count": 31,
     "tool_call_count": 6,
     "loop_back_count": 0,
     "evidence_returned_count": 6,
     "hypotheses_opened_count": 2,
     "hypotheses_closed_count": 2,
     "blocked_write_attempts": 0,
-    "redactions_applied": 14,
+    "redactions_applied": 11,
     "injection_flags_raised": 0
   }
 }

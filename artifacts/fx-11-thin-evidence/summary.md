@@ -5,14 +5,14 @@
 | Field | Value |
 |---|---|
 | **Report ID** | `rca-286ae01af934` (`level_01_rca`) |
-| **Real Incident?** | `True` |
+| **Diagnosis Verdict** | `inconclusive` (Real Incident: `True`) |
 | **Failure Class** | `unseen_or_composite_failure` |
 | **Severity** | `MEDIUM` (SLA breach: `False`) |
 | **First Affected Component** | `uninstrumented_legacy_sync` (symptom on `uninstrumented_legacy_sync`) |
-| **Confidence** | `insufficient_evidence` (`0.18`) — evidence sufficient: `False` |
+| **Confidence** | `insufficient_evidence` (`0.05`) — evidence sufficient: `False` |
 | **Approval Gate** | `awaiting_human_decision` (`changes_applied=False`) |
 
-- **What went wrong:** Incident classified as 'unseen_or_composite_failure' originating on 'uninstrumented_legacy_sync' and manifesting as a symptom on 'uninstrumented_legacy_sync'.
+- **What went wrong:** Inconclusive diagnosis for 'uninstrumented_legacy_sync' (symptom on 'uninstrumented_legacy_sync'): retrieved evidence is insufficient to confirm a root cause.
 - **Where:** component=`uninstrumented_legacy_sync`, repo=`None`, file/resource=`None`, rev=`None`
 - **Why:** Evidence retrieved so far is limited to the trigger signal (EV-0001); underlying cause requires additional upstream telemetry.
 - **Observed Symptom:** [uninstrumented_legacy_sync] [other] component=uninstrumented_legacy_sync: Intermittent unexplained behavior reported without attached logs, metrics, or change history
@@ -30,6 +30,20 @@
   - Neither execution run history nor metric baseline series were available.
 
 <details>
+<summary><strong>Confidence Factors (0.05 / insufficient_evidence)</strong></summary>
+
+| Factor | Contribution | Max | Rationale |
+|---|---:|---:|---|
+| `evidence_breadth` | `+0.000` | `+0.30` | 0 distinct substantive source type(s) retrieved (none). |
+| `root_component_corroboration` | `+0.000` | `+0.22` | No direct fault or pre-fault change evidence retrieved on 'uninstrumented_legacy_sync'. |
+| `causal_chain_corroboration` | `+0.000` | `+0.18` | Only trigger/alert metadata retrieved; no direct fault-onset telemetry. |
+| `hypothesis_clarity` | `+0.000` | `+0.25` | No hypothesis achieved confirmation; competing causes remain inconclusive. |
+| `missing_telemetry_penalty` | `-0.200` | `+0.00` | 4 core telemetry category/categories absent (-0.05 each). |
+| `fallback_or_budget_penalty` | `-0.120` | `+0.00` | generic_fallback only (-0.12) |
+
+</details>
+
+<details>
 <summary><strong>Causal Chain (Evidence-Grounded)</strong></summary>
 
 1. **[uninstrumented_legacy_sync]** Downstream symptom surfaced on 'uninstrumented_legacy_sync': [other] component=uninstrumented_legacy_sync: Intermittent unexplained behavior reported without attached logs, metrics, or change history _(evidence: `EV-0001`)_
@@ -39,7 +53,7 @@
 <details>
 <summary><strong>Hypotheses Evaluated</strong></summary>
 
-- **H-01** (`inconclusive`, class=`unseen_or_composite_failure`): An unseen or multi-factor fault originating near 'uninstrumented_legacy_sync' propagated across dependencies to manifest on 'uninstrumented_legacy_sync'. — Insufficient retrieved evidence to confirm or refute this hypothesis. _(supporting: none)_
+- **H-01** (`inconclusive`, class=`unseen_or_composite_failure`): An unseen or multi-factor fault originating near 'uninstrumented_legacy_sync' propagated across dependencies to manifest on 'uninstrumented_legacy_sync'. — Insufficient retrieved evidence to confirm or refute this hypothesis. _(supporting: none; refuting: none)_
 
 </details>
 

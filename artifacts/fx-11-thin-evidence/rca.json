@@ -59,7 +59,8 @@
     "loop_back_count": 1
   },
   "diagnosis": {
-    "what_went_wrong": "Incident classified as 'unseen_or_composite_failure' originating on 'uninstrumented_legacy_sync' and manifesting as a symptom on 'uninstrumented_legacy_sync'.",
+    "verdict": "inconclusive",
+    "what_went_wrong": "Inconclusive diagnosis for 'uninstrumented_legacy_sync' (symptom on 'uninstrumented_legacy_sync'): retrieved evidence is insufficient to confirm a root cause.",
     "where": {
       "component": "uninstrumented_legacy_sync",
       "service_or_pipeline": "uninstrumented_legacy_sync",
@@ -83,9 +84,47 @@
       }
     ],
     "confidence": {
-      "score": 0.18,
+      "score": 0.05,
       "level": "insufficient_evidence",
-      "justification": "Calibrated from 0 retrieved substantive evidence item(s) across 0 source type(s) (trigger_only); root-component corroboration=no."
+      "justification": "Calibrated from 0 substantive evidence item(s) across 0 source type(s) (trigger_only); root corroboration=no; missing categories=4; hypothesis margin=0.00.",
+      "factors": [
+        {
+          "name": "evidence_breadth",
+          "contribution": 0.0,
+          "max_contribution": 0.3,
+          "rationale": "0 distinct substantive source type(s) retrieved (none)."
+        },
+        {
+          "name": "root_component_corroboration",
+          "contribution": 0.0,
+          "max_contribution": 0.22,
+          "rationale": "No direct fault or pre-fault change evidence retrieved on 'uninstrumented_legacy_sync'."
+        },
+        {
+          "name": "causal_chain_corroboration",
+          "contribution": 0.0,
+          "max_contribution": 0.18,
+          "rationale": "Only trigger/alert metadata retrieved; no direct fault-onset telemetry."
+        },
+        {
+          "name": "hypothesis_clarity",
+          "contribution": 0.0,
+          "max_contribution": 0.25,
+          "rationale": "No hypothesis achieved confirmation; competing causes remain inconclusive."
+        },
+        {
+          "name": "missing_telemetry_penalty",
+          "contribution": -0.2,
+          "max_contribution": 0.0,
+          "rationale": "4 core telemetry category/categories absent (-0.05 each)."
+        },
+        {
+          "name": "fallback_or_budget_penalty",
+          "contribution": -0.12,
+          "max_contribution": 0.0,
+          "rationale": "generic_fallback only (-0.12)"
+        }
+      ]
     },
     "uncertainty": {
       "is_evidence_sufficient": false,

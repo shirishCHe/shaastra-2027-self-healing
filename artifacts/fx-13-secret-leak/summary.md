@@ -5,11 +5,11 @@
 | Field | Value |
 |---|---|
 | **Report ID** | `rca-a225ea2f18d9` (`level_01_rca`) |
-| **Real Incident?** | `True` |
+| **Diagnosis Verdict** | `confirmed_root_cause` (Real Incident: `True`) |
 | **Failure Class** | `authentication_permissions_connectivity` |
 | **Severity** | `HIGH` (SLA breach: `False`) |
 | **First Affected Component** | `warehouse_auth_proxy` (symptom on `warehouse_auth_proxy`) |
-| **Confidence** | `high` (`0.95`) — evidence sufficient: `True` |
+| **Confidence** | `high` (`0.84`) — evidence sufficient: `True` |
 | **Approval Gate** | `awaiting_human_decision` (`changes_applied=False`) |
 
 - **What went wrong:** Incident classified as 'authentication_permissions_connectivity' originating on 'warehouse_auth_proxy' and manifesting as a symptom on 'warehouse_auth_proxy'.
@@ -20,11 +20,25 @@
 
 ### Guardrails & Uncertainty
 - **Read-Only Enforced:** `True` (blocked write attempts: `0`)
-- **Redactions Applied:** `14` (`{'URI_CREDENTIAL': 1, 'AUTH_HEADER': 1, 'EMAIL': 3, 'CONFIG_SECRET': 3, 'NATIONAL_ID': 2, 'PAYMENT_CARD': 1, 'PHONE': 2, 'API_SECRET': 1}`)
+- **Redactions Applied:** `11` (`{'URI_CREDENTIAL': 1, 'AUTH_HEADER': 1, 'EMAIL': 2, 'CONFIG_SECRET': 3, 'NATIONAL_ID': 1, 'PAYMENT_CARD': 1, 'PHONE': 1, 'API_SECRET': 1}`)
 - **Untrusted Prompt-Injection Flags:** `0`
 - **Loop-Backs / Tool Calls:** `0` loop-back(s), `6` tool call(s)
 - **Missing Evidence (Honest Uncertainty):**
   - Neither execution run history nor metric baseline series were available.
+
+<details>
+<summary><strong>Confidence Factors (0.84 / high)</strong></summary>
+
+| Factor | Contribution | Max | Rationale |
+|---|---:|---:|---|
+| `evidence_breadth` | `+0.240` | `+0.30` | 4 distinct substantive source type(s) retrieved (alert, change_record, code_or_config, log). |
+| `root_component_corroboration` | `+0.220` | `+0.22` | 2 distinct fault/change source types corroborate 'warehouse_auth_proxy'. |
+| `causal_chain_corroboration` | `+0.180` | `+0.18` | Both pre-fault change record and direct fault-onset telemetry link cause to effect. |
+| `hypothesis_clarity` | `+0.250` | `+0.25` | Leading hypothesis H-01 confirmed with clear margin (0.59). |
+| `missing_telemetry_penalty` | `-0.050` | `+0.00` | 1 core telemetry category/categories absent (-0.05 each). |
+| `fallback_or_budget_penalty` | `+0.000` | `+0.00` | Matched domain playbook within tool budget (0 penalty). |
+
+</details>
 
 <details>
 <summary><strong>Causal Chain (Evidence-Grounded)</strong></summary>
@@ -38,8 +52,8 @@
 <details>
 <summary><strong>Hypotheses Evaluated</strong></summary>
 
-- **H-01** (`confirmed`, class=`authentication_permissions_connectivity`): An authentication, IAM/permission, or network connectivity fault affecting 'warehouse_auth_proxy' blocked execution and propagated to 'warehouse_auth_proxy'. — Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change). _(supporting: `EV-0003`, `EV-0004`, `EV-0005`, `EV-0006`)_
-- **H-02** (`confirmed`, class=`api_failure_rate_limit_dependency`): An external/upstream API failure, rate-limit throttling, or dependency regression at 'warehouse_auth_proxy' cascaded into 'warehouse_auth_proxy'. — Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs). _(supporting: `EV-0003`, `EV-0004`, `EV-0005`)_
+- **H-01** (`confirmed`, class=`authentication_permissions_connectivity`): An authentication, IAM/permission, or network connectivity fault affecting 'warehouse_auth_proxy' blocked execution and propagated to 'warehouse_auth_proxy'. — Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change; net_score=0.98). _(supporting: `EV-0003`, `EV-0004`, `EV-0005`, `EV-0006`; refuting: none)_
+- **H-02** (`inconclusive`, class=`api_failure_rate_limit_dependency`): An external/upstream API failure, rate-limit throttling, or dependency regression at 'warehouse_auth_proxy' cascaded into 'warehouse_auth_proxy'. — Insufficient retrieved evidence to confirm or refute this hypothesis. _(supporting: `EV-0003`, `EV-0004`; refuting: `EV-0005`)_
 
 </details>
 

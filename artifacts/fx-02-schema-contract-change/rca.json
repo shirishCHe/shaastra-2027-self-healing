@@ -41,19 +41,22 @@
           "EV-0007"
         ],
         "refuting_evidence_ids": [],
-        "conclusion": "Supported by 3 retrieved evidence item(s) and structural indicators (has_contract_violations, has_schema_change)."
+        "conclusion": "Supported by 3 retrieved evidence item(s) and structural indicators (has_contract_violations, has_schema_change; net_score=1.00)."
       },
       {
         "hypothesis_id": "H-02",
         "statement": "Unexpected source-data conditions (such as null spikes, missing volume, or malformed records) originating at 'raw_events_stream' degraded data quality at 'revenue_reporting_mart'.",
         "candidate_failure_class": "data_quality_or_source_data_condition",
-        "status": "confirmed",
+        "status": "rejected",
         "supporting_evidence_ids": [
           "EV-0005",
           "EV-0008"
         ],
-        "refuting_evidence_ids": [],
-        "conclusion": "Supported by 2 retrieved evidence item(s) and structural indicators (has_contract_violations, has_row_count_anomaly)."
+        "refuting_evidence_ids": [
+          "EV-0006",
+          "EV-0007"
+        ],
+        "conclusion": "Rejected in favor of stronger corroborated root cause 'schema_or_data_contract_change' (H-01, score=1.00 vs 0.66)."
       }
     ],
     "timeline": [
@@ -130,6 +133,7 @@
     "loop_back_count": 0
   },
   "diagnosis": {
+    "verdict": "confirmed_root_cause",
     "what_went_wrong": "Incident classified as 'schema_or_data_contract_change' originating on 'raw_events_stream' and manifesting as a symptom on 'revenue_reporting_mart'.",
     "where": {
       "component": "raw_events_stream",
@@ -182,7 +186,45 @@
     "confidence": {
       "score": 0.95,
       "level": "high",
-      "justification": "Calibrated from 6 retrieved substantive evidence item(s) across 6 source type(s) (alert, change_record, code_or_config, data_profile, execution_run, log); root-component corroboration=yes."
+      "justification": "Calibrated from 6 substantive evidence item(s) across 6 source type(s) (alert, change_record, code_or_config, data_profile, execution_run, log); root corroboration=yes; missing categories=0; hypothesis margin=0.34.",
+      "factors": [
+        {
+          "name": "evidence_breadth",
+          "contribution": 0.3,
+          "max_contribution": 0.3,
+          "rationale": "6 distinct substantive source type(s) retrieved (alert, change_record, code_or_config, data_profile, execution_run, log)."
+        },
+        {
+          "name": "root_component_corroboration",
+          "contribution": 0.22,
+          "max_contribution": 0.22,
+          "rationale": "2 distinct fault/change source types corroborate 'raw_events_stream'."
+        },
+        {
+          "name": "causal_chain_corroboration",
+          "contribution": 0.18,
+          "max_contribution": 0.18,
+          "rationale": "Both pre-fault change record and direct fault-onset telemetry link cause to effect."
+        },
+        {
+          "name": "hypothesis_clarity",
+          "contribution": 0.25,
+          "max_contribution": 0.25,
+          "rationale": "Leading hypothesis H-01 confirmed with clear margin (0.34)."
+        },
+        {
+          "name": "missing_telemetry_penalty",
+          "contribution": -0.0,
+          "max_contribution": 0.0,
+          "rationale": "All 4 core telemetry categories present (0 penalty)."
+        },
+        {
+          "name": "fallback_or_budget_penalty",
+          "contribution": 0.0,
+          "max_contribution": 0.0,
+          "rationale": "Matched domain playbook within tool budget (0 penalty)."
+        }
+      ]
     },
     "uncertainty": {
       "is_evidence_sufficient": true,

@@ -50,7 +50,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.147,
+        "duration_ms": 0.216,
         "result_digest": "131ab071b8e830014878665459be4a996c0fc7c61722b03b174538c40e9eb188",
         "evidence_ids_returned": [
           "EV-0002"
@@ -73,7 +73,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.027,
+        "duration_ms": 0.034,
         "result_digest": "4e91ad53e7c5448685981e26f1c99aebe6519654c42ae87a174abde0f2f5d727",
         "evidence_ids_returned": [
           "EV-0003",
@@ -122,7 +122,7 @@
         "hypothesis_id": "H-01",
         "statement": "An uncoordinated schema or data-contract change on 'raw_events_stream' broke downstream ingestion/consumption at 'revenue_reporting_mart'.",
         "status": "open",
-        "rationale": "Generated from selected playbook 'pb_schema_or_data_contract_change'.",
+        "rationale": "Generated from selected playbook 'pb_schema_or_data_contract_change' (structural score=1.000).",
         "evidence_ids": []
       }
     },
@@ -138,7 +138,7 @@
         "hypothesis_id": "H-02",
         "statement": "Unexpected source-data conditions (such as null spikes, missing volume, or malformed records) originating at 'raw_events_stream' degraded data quality at 'revenue_reporting_mart'.",
         "status": "open",
-        "rationale": "Generated from selected playbook 'pb_data_quality_or_source_data_condition'.",
+        "rationale": "Generated from selected playbook 'pb_data_quality_or_source_data_condition' (structural score=0.647).",
         "evidence_ids": []
       }
     },
@@ -156,7 +156,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.033,
+        "duration_ms": 0.04,
         "result_digest": "0042201897a5ab3b9891d85d88a560d21f1d1c7016b6bf766e7187ab388c97a3",
         "evidence_ids_returned": [
           "EV-0005"
@@ -179,7 +179,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.023,
+        "duration_ms": 0.027,
         "result_digest": "2ac5efebe401f6d340115bbed03ee7882df62e8f68d2c2ac72dd14fd1ce96763",
         "evidence_ids_returned": [
           "EV-0006"
@@ -202,7 +202,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.019,
+        "duration_ms": 0.022,
         "result_digest": "b767ad03aa6048a5a4586ac95e093baaeb7f5b56ed05aa002d06fc5f9992e781",
         "evidence_ids_returned": [
           "EV-0007"
@@ -225,7 +225,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.021,
+        "duration_ms": 0.026,
         "result_digest": "324c8dbf1e79d175af94199667c6b4b7b3761ad9a45f8c35bb8c6c4b23ac9954",
         "evidence_ids_returned": [
           "EV-0008"
@@ -248,7 +248,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "empty",
-        "duration_ms": 0.016,
+        "duration_ms": 0.02,
         "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "evidence_ids_returned": [],
         "redactions_applied": 0,
@@ -269,7 +269,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.733,
+        "duration_ms": 1.044,
         "result_digest": "9d6269e4af4e085c319292a82f433f4948bd2d7e49579a3c7fcf02a60ca9f631",
         "evidence_ids_returned": [
           "EV-0009"
@@ -285,12 +285,12 @@
       "actor": "executor",
       "model": "gemini-hydrogen",
       "event_type": "hypothesis_updated",
-      "summary": "Updated H-01 -> confirmed (3 supporting evidence item(s)).",
+      "summary": "Updated H-01 -> confirmed (3 supporting, 0 refuting, score=1.00).",
       "hypothesis_event": {
         "hypothesis_id": "H-01",
         "statement": "An uncoordinated schema or data-contract change on 'raw_events_stream' broke downstream ingestion/consumption at 'revenue_reporting_mart'.",
         "status": "confirmed",
-        "rationale": "Supported by 3 retrieved evidence item(s) and structural indicators (has_contract_violations, has_schema_change).",
+        "rationale": "Supported by 3 retrieved evidence item(s) and structural indicators (has_contract_violations, has_schema_change; net_score=1.00).",
         "evidence_ids": [
           "EV-0005",
           "EV-0006",
@@ -305,12 +305,12 @@
       "actor": "executor",
       "model": "gemini-hydrogen",
       "event_type": "hypothesis_updated",
-      "summary": "Updated H-02 -> confirmed (2 supporting evidence item(s)).",
+      "summary": "Updated H-02 -> confirmed (2 supporting, 0 refuting, score=0.66).",
       "hypothesis_event": {
         "hypothesis_id": "H-02",
         "statement": "Unexpected source-data conditions (such as null spikes, missing volume, or malformed records) originating at 'raw_events_stream' degraded data quality at 'revenue_reporting_mart'.",
         "status": "confirmed",
-        "rationale": "Supported by 2 retrieved evidence item(s) and structural indicators (has_contract_violations, has_row_count_anomaly).",
+        "rationale": "Supported by 2 retrieved evidence item(s) and structural indicators (has_contract_violations, has_row_count_anomaly; net_score=0.66).",
         "evidence_ids": [
           "EV-0005",
           "EV-0008"
@@ -333,12 +333,12 @@
       "actor": "auditor",
       "model": "gemini-carbon",
       "event_type": "hypothesis_closed",
-      "summary": "Closed H-01 as 'confirmed': Supported by 3 retrieved evidence item(s) and structural indicators (has_contract_violations, has_schema_change).",
+      "summary": "Closed H-01 as 'confirmed': Supported by 3 retrieved evidence item(s) and structural indicators (has_contract_violations, has_schema_change; net_score=1.00).",
       "hypothesis_event": {
         "hypothesis_id": "H-01",
         "statement": "An uncoordinated schema or data-contract change on 'raw_events_stream' broke downstream ingestion/consumption at 'revenue_reporting_mart'.",
         "status": "confirmed",
-        "rationale": "Supported by 3 retrieved evidence item(s) and structural indicators (has_contract_violations, has_schema_change).",
+        "rationale": "Supported by 3 retrieved evidence item(s) and structural indicators (has_contract_violations, has_schema_change; net_score=1.00).",
         "evidence_ids": [
           "EV-0005",
           "EV-0006",
@@ -353,12 +353,12 @@
       "actor": "auditor",
       "model": "gemini-carbon",
       "event_type": "hypothesis_closed",
-      "summary": "Closed H-02 as 'confirmed': Supported by 2 retrieved evidence item(s) and structural indicators (has_contract_violations, has_row_count_anomaly).",
+      "summary": "Closed H-02 as 'rejected': Rejected in favor of stronger corroborated root cause 'schema_or_data_contract_change' (H-01, score=1.00 vs 0.66).",
       "hypothesis_event": {
         "hypothesis_id": "H-02",
         "statement": "Unexpected source-data conditions (such as null spikes, missing volume, or malformed records) originating at 'raw_events_stream' degraded data quality at 'revenue_reporting_mart'.",
-        "status": "confirmed",
-        "rationale": "Supported by 2 retrieved evidence item(s) and structural indicators (has_contract_violations, has_row_count_anomaly).",
+        "status": "rejected",
+        "rationale": "Rejected in favor of stronger corroborated root cause 'schema_or_data_contract_change' (H-01, score=1.00 vs 0.66).",
         "evidence_ids": [
           "EV-0005",
           "EV-0008"
@@ -393,7 +393,7 @@
       "opened_at_step": 7,
       "closed_at_step": 18,
       "final_status": "confirmed",
-      "resolution_rationale": "Supported by 3 retrieved evidence item(s) and structural indicators (has_contract_violations, has_schema_change).",
+      "resolution_rationale": "Supported by 3 retrieved evidence item(s) and structural indicators (has_contract_violations, has_schema_change; net_score=1.00).",
       "evidence_ids": [
         "EV-0005",
         "EV-0006",
@@ -406,8 +406,8 @@
       "playbook_id": "pb_data_quality_or_source_data_condition",
       "opened_at_step": 8,
       "closed_at_step": 19,
-      "final_status": "confirmed",
-      "resolution_rationale": "Supported by 2 retrieved evidence item(s) and structural indicators (has_contract_violations, has_row_count_anomaly).",
+      "final_status": "rejected",
+      "resolution_rationale": "Rejected in favor of stronger corroborated root cause 'schema_or_data_contract_change' (H-01, score=1.00 vs 0.66).",
       "evidence_ids": [
         "EV-0005",
         "EV-0008"

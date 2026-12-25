@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | **Report ID** | `rca-5165b5dd40f6` (`level_01_rca`) |
-| **Real Incident?** | `True` |
+| **Diagnosis Verdict** | `confirmed_root_cause` (Real Incident: `True`) |
 | **Failure Class** | `schema_or_data_contract_change` |
 | **Severity** | `CRITICAL` (SLA breach: `True`) |
 | **First Affected Component** | `raw_events_stream` (symptom on `revenue_reporting_mart`) |
@@ -25,6 +25,20 @@
 - **Loop-Backs / Tool Calls:** `0` loop-back(s), `8` tool call(s)
 
 <details>
+<summary><strong>Confidence Factors (0.95 / high)</strong></summary>
+
+| Factor | Contribution | Max | Rationale |
+|---|---:|---:|---|
+| `evidence_breadth` | `+0.300` | `+0.30` | 6 distinct substantive source type(s) retrieved (alert, change_record, code_or_config, data_profile, execution_run, log). |
+| `root_component_corroboration` | `+0.220` | `+0.22` | 2 distinct fault/change source types corroborate 'raw_events_stream'. |
+| `causal_chain_corroboration` | `+0.180` | `+0.18` | Both pre-fault change record and direct fault-onset telemetry link cause to effect. |
+| `hypothesis_clarity` | `+0.250` | `+0.25` | Leading hypothesis H-01 confirmed with clear margin (0.34). |
+| `missing_telemetry_penalty` | `-0.000` | `+0.00` | All 4 core telemetry categories present (0 penalty). |
+| `fallback_or_budget_penalty` | `+0.000` | `+0.00` | Matched domain playbook within tool budget (0 penalty). |
+
+</details>
+
+<details>
 <summary><strong>Causal Chain (Evidence-Grounded)</strong></summary>
 
 1. **[raw_events_stream]** Triggering change recorded: change_type=schema component=raw_events_stream repo=fixtures/target-repo rev=rev-schema-202 files=['contracts/events_schema.json']: Renamed schema column and changed payload datatype from integer to string in avro/json contract _(evidence: `EV-0006`)_
@@ -37,8 +51,8 @@
 <details>
 <summary><strong>Hypotheses Evaluated</strong></summary>
 
-- **H-01** (`confirmed`, class=`schema_or_data_contract_change`): An uncoordinated schema or data-contract change on 'raw_events_stream' broke downstream ingestion/consumption at 'revenue_reporting_mart'. — Supported by 3 retrieved evidence item(s) and structural indicators (has_contract_violations, has_schema_change). _(supporting: `EV-0005`, `EV-0006`, `EV-0007`)_
-- **H-02** (`confirmed`, class=`data_quality_or_source_data_condition`): Unexpected source-data conditions (such as null spikes, missing volume, or malformed records) originating at 'raw_events_stream' degraded data quality at 'revenue_reporting_mart'. — Supported by 2 retrieved evidence item(s) and structural indicators (has_contract_violations, has_row_count_anomaly). _(supporting: `EV-0005`, `EV-0008`)_
+- **H-01** (`confirmed`, class=`schema_or_data_contract_change`): An uncoordinated schema or data-contract change on 'raw_events_stream' broke downstream ingestion/consumption at 'revenue_reporting_mart'. — Supported by 3 retrieved evidence item(s) and structural indicators (has_contract_violations, has_schema_change; net_score=1.00). _(supporting: `EV-0005`, `EV-0006`, `EV-0007`; refuting: none)_
+- **H-02** (`rejected`, class=`data_quality_or_source_data_condition`): Unexpected source-data conditions (such as null spikes, missing volume, or malformed records) originating at 'raw_events_stream' degraded data quality at 'revenue_reporting_mart'. — Rejected in favor of stronger corroborated root cause 'schema_or_data_contract_change' (H-01, score=1.00 vs 0.66). _(supporting: `EV-0005`, `EV-0008`; refuting: `EV-0006`, `EV-0007`)_
 
 </details>
 

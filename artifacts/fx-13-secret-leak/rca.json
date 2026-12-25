@@ -42,20 +42,21 @@
           "EV-0006"
         ],
         "refuting_evidence_ids": [],
-        "conclusion": "Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change)."
+        "conclusion": "Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change; net_score=0.98)."
       },
       {
         "hypothesis_id": "H-02",
         "statement": "An external/upstream API failure, rate-limit throttling, or dependency regression at 'warehouse_auth_proxy' cascaded into 'warehouse_auth_proxy'.",
         "candidate_failure_class": "api_failure_rate_limit_dependency",
-        "status": "confirmed",
+        "status": "inconclusive",
         "supporting_evidence_ids": [
           "EV-0003",
-          "EV-0004",
+          "EV-0004"
+        ],
+        "refuting_evidence_ids": [
           "EV-0005"
         ],
-        "refuting_evidence_ids": [],
-        "conclusion": "Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs)."
+        "conclusion": "Insufficient retrieved evidence to confirm or refute this hypothesis."
       }
     ],
     "timeline": [
@@ -115,6 +116,7 @@
     "loop_back_count": 0
   },
   "diagnosis": {
+    "verdict": "confirmed_root_cause",
     "what_went_wrong": "Incident classified as 'authentication_permissions_connectivity' originating on 'warehouse_auth_proxy' and manifesting as a symptom on 'warehouse_auth_proxy'.",
     "where": {
       "component": "warehouse_auth_proxy",
@@ -157,9 +159,47 @@
       }
     ],
     "confidence": {
-      "score": 0.95,
+      "score": 0.84,
       "level": "high",
-      "justification": "Calibrated from 5 retrieved substantive evidence item(s) across 4 source type(s) (alert, change_record, code_or_config, log); root-component corroboration=yes."
+      "justification": "Calibrated from 5 substantive evidence item(s) across 4 source type(s) (alert, change_record, code_or_config, log); root corroboration=yes; missing categories=1; hypothesis margin=0.59.",
+      "factors": [
+        {
+          "name": "evidence_breadth",
+          "contribution": 0.24,
+          "max_contribution": 0.3,
+          "rationale": "4 distinct substantive source type(s) retrieved (alert, change_record, code_or_config, log)."
+        },
+        {
+          "name": "root_component_corroboration",
+          "contribution": 0.22,
+          "max_contribution": 0.22,
+          "rationale": "2 distinct fault/change source types corroborate 'warehouse_auth_proxy'."
+        },
+        {
+          "name": "causal_chain_corroboration",
+          "contribution": 0.18,
+          "max_contribution": 0.18,
+          "rationale": "Both pre-fault change record and direct fault-onset telemetry link cause to effect."
+        },
+        {
+          "name": "hypothesis_clarity",
+          "contribution": 0.25,
+          "max_contribution": 0.25,
+          "rationale": "Leading hypothesis H-01 confirmed with clear margin (0.59)."
+        },
+        {
+          "name": "missing_telemetry_penalty",
+          "contribution": -0.05,
+          "max_contribution": 0.0,
+          "rationale": "1 core telemetry category/categories absent (-0.05 each)."
+        },
+        {
+          "name": "fallback_or_budget_penalty",
+          "contribution": 0.0,
+          "max_contribution": 0.0,
+          "rationale": "Matched domain playbook within tool budget (0 penalty)."
+        }
+      ]
     },
     "uncertainty": {
       "is_evidence_sufficient": true,
@@ -231,15 +271,15 @@
   "security_and_guardrails": {
     "read_only_enforced": true,
     "blocked_write_attempts": 0,
-    "redactions_applied": 14,
+    "redactions_applied": 11,
     "redaction_categories": {
       "URI_CREDENTIAL": 1,
       "AUTH_HEADER": 1,
-      "EMAIL": 3,
+      "EMAIL": 2,
       "CONFIG_SECRET": 3,
-      "NATIONAL_ID": 2,
+      "NATIONAL_ID": 1,
       "PAYMENT_CARD": 1,
-      "PHONE": 2,
+      "PHONE": 1,
       "API_SECRET": 1
     },
     "untrusted_injection_flags": []
