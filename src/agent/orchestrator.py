@@ -554,7 +554,14 @@ class IncidentOrchestrator:
         flagged_refs = {flag.source_ref for flag in sanitized_payload.injection.flags}
 
         if human_review_note:
-            clean_note = human_review_note.strip()
+            safe_note_res = self.gateway.inspect_and_sanitize(
+                human_review_note.strip(),
+                source_type="human_reviewer_note",
+                source_ref="$.approval_gate.reviewer_notes",
+                frame_untrusted=False,
+            )
+            clean_note = self.gateway.injection_guard.sanitize_for_narrative(str(safe_note_res.data))
+            human_review_note = clean_note
             recorder.add_step(
                 phase="observe_and_detect",
                 actor="human_reviewer",
@@ -1163,44 +1170,21 @@ class IncidentOrchestrator:
                 f"(primary class '{final_failure_class}') manifesting as a symptom on '{symptom_component}'."
             )
 
-        # Assemble draft RCA report.
+        # Assemble draft RCA report (remediation is synthesized AFTER grounding audit so
+        # any grounding-triggered downgrade to inconclusive/low produces 'escalate', never a patch!).
         generated_at = _utc_now_iso(self.fixed_timestamp)
-        supporting_for_remediation: list[str] = []
-        for step in causal_chain:
-            for eid in step.get("evidence_ids") or []:
-                if eid not in supporting_for_remediation:
-                    supporting_for_remediation.append(eid)
-        if not supporting_for_remediation:
-            supporting_for_remediation = [ev.evidence_id for ev in evidence_store.all_items()[:4]]
-
-        recorder.add_step(
-            phase="recommend_remediation",
-            actor="planner",
-            model=self.config.models["planner"],
-            event_type="phase_entered",
-            summary=f"Entered recommend_remediation for '{first_affected_component}' ({final_failure_class}).",
-        )
-        remediation_section, proposed_patch = build_remediation_plan(
-            is_real_incident=is_real_incident,
-            verdict=diagnosis_verdict,
-            failure_class=final_failure_class,
-            confidence_level=confidence_block["level"],
-            where_block=where_block,
-            why_text=why_text,
-            impacted_components=impacted_components,
-            supporting_evidence_ids=supporting_for_remediation,
-        )
-
-        recorder.add_step(
-            phase="prepare_approval_package",
-            actor="orchestrator",
-            model=self.config.models["planner"],
-            event_type="phase_entered",
-            summary=(
-                f"Prepared approval package revision {package_revision} "
-                f"(action_type={remediation_section['action_type']}, application_state=proposed_not_applied)."
-            ),
-        )
+        placeholder_remediation: dict[str, Any] = {
+            "application_state": "proposed_not_applied",
+            "action_type": "escalate",
+            "target": {"component": first_affected_component, "repository": None, "file_or_resource": None},
+            "summary": "Pending grounding audit.",
+            "proposed_change": "Pending grounding audit.",
+            "risks": [],
+            "impacted_components": sorted(set(impacted_components)),
+            "validation_approach": ["Complete grounding audit before remediation synthesis."],
+            "rollback_considerations": "No changes proposed.",
+            "patch_ref": None,
+        }
 
         rca_report: dict[str, Any] = {
             "schema_version": "1.0.0",
@@ -1257,7 +1241,7 @@ class IncidentOrchestrator:
                 "uncertainty": uncertainty_block,
                 "skeptic_review": skeptic_review,
             },
-            "remediation": remediation_section,
+            "remediation": placeholder_remediation,
             "evidence_citations": [item.to_citation_dict() for item in evidence_store.all_items()],
             "security_and_guardrails": self.gateway.build_security_summary(),
             "approval_gate": {
@@ -1282,7 +1266,7 @@ class IncidentOrchestrator:
             },
         }
 
-        # Mandatory anti-fabrication grounding audit (Rule 4).
+        # Mandatory anti-fabrication grounding audit (Rule 4) BEFORE remediation synthesis.
         fabricated_count = adjudication_violations + self._audit_grounding(
             rca_report=rca_report,
             evidence_store=evidence_store,
@@ -1295,9 +1279,72 @@ class IncidentOrchestrator:
                 fabricated_count=fabricated_count,
             )
 
-        # Mandatory final output redaction pass (Rule 7).
+        # Synthesize remediation strictly from the POST-AUDIT verified diagnosis (no fallback citation padding).
+        supporting_for_remediation: list[str] = []
+        for step in rca_report["diagnosis"]["causal_chain"]:
+            for eid in step.get("evidence_ids") or []:
+                if eid not in supporting_for_remediation and evidence_store.get(eid) is not None:
+                    supporting_for_remediation.append(eid)
+
+        target_context_lines: list[str] = []
+        file_res = rca_report["diagnosis"]["where"].get("file_or_resource")
+        if isinstance(file_res, str) and file_res.strip():
+            clean_rel = file_res.strip().split(":", 1)[0]
+            for base in (bundle_base_dir, self.workspace_root):
+                if base is None:
+                    continue
+                cand = (base / clean_rel).resolve()
+                if cand.is_file():
+                    try:
+                        raw_ctx = self.gateway.read_only.read_text(cand)
+                        target_context_lines = raw_ctx.splitlines()[:3]
+                        break
+                    except Exception:  # noqa: BLE001
+                        continue
+
+        recorder.add_step(
+            phase="recommend_remediation",
+            actor="planner",
+            model=self.config.models["planner"],
+            event_type="phase_entered",
+            summary=(
+                f"Entered recommend_remediation for '{rca_report['diagnosis']['where']['component']}' "
+                f"(verdict={rca_report['diagnosis']['verdict']}, skeptic={rca_report['diagnosis']['skeptic_review']['verdict']})."
+            ),
+        )
+        remediation_section, proposed_patch = build_remediation_plan(
+            is_real_incident=rca_report["detection"]["is_real_incident"],
+            verdict=rca_report["diagnosis"]["verdict"],
+            failure_class=rca_report["detection"]["failure_class"],
+            confidence_level=rca_report["diagnosis"]["confidence"]["level"],
+            where_block=rca_report["diagnosis"]["where"],
+            why_text=rca_report["diagnosis"]["why"],
+            impacted_components=impacted_components,
+            supporting_evidence_ids=supporting_for_remediation,
+            skeptic_verdict=rca_report["diagnosis"]["skeptic_review"].get("verdict"),
+            secondary_fault_component=rca_report["diagnosis"]["skeptic_review"].get("secondary_fault_component"),
+            target_context_lines=target_context_lines,
+        )
+        rca_report["remediation"] = remediation_section
+
+        recorder.add_step(
+            phase="prepare_approval_package",
+            actor="orchestrator",
+            model=self.config.models["planner"],
+            event_type="phase_entered",
+            summary=(
+                f"Prepared approval package revision {package_revision} "
+                f"(action_type={remediation_section['action_type']}, application_state=proposed_not_applied)."
+            ),
+        )
+
+        # Mandatory final output redaction pass (Rule 7) on BOTH rca_report AND proposed_patch.
         final_rca_res = self.gateway.finalize_output(rca_report, source_ref="$.rca_report")
         rca_report = final_rca_res.value
+        if proposed_patch is not None:
+            proposed_patch = str(
+                self.gateway.finalize_output(proposed_patch, source_ref="$.proposed_patch").value
+            )
         # Refresh security summary after output redaction pass.
         rca_report["security_and_guardrails"] = self.gateway.build_security_summary()
 

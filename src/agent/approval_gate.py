@@ -1,11 +1,14 @@
 """Human-in-the-loop approval gate supporting approve, reject, and request_more_investigation.
 
 Hard invariants:
+- Only packages in ``awaiting_human_decision`` may transition to a new decision.
 - ``approve`` ONLY records the human decision; ``approval_gate.changes_applied`` stays ``false``.
 - ``reject`` records rejection and halts without modifying any investigated system.
-- ``request_more_investigation`` injects the reviewer's note as a scoped directive, re-runs
-  investigation + skeptic + remediation, records a ``human_review_loop`` trace step, increments
-  ``package_revision``, preserves ``approval_decisions_log``, and returns to ``awaiting_human_decision``.
+- ``request_more_investigation`` sanitizes ``reviewer_note`` through ``SecurityGateway``,
+  re-runs investigation + skeptic + remediation, records a ``human_review_loop`` trace step,
+  increments ``package_revision``, preserves ``approval_decisions_log``, and returns to
+  ``awaiting_human_decision``.
+- ``summary.md`` is always refreshed to reflect the latest approval-gate status.
 """
 
 from __future__ import annotations
@@ -16,9 +19,16 @@ from pathlib import Path
 from typing import Any
 
 from src.agent.schema_validator import validate_with_schema_file
+from src.gateway import SecurityGateway
 from src.gateway.output_writer import OutputWriter
 
 ALLOWED_DECISIONS = ("approve", "reject", "request_more_investigation")
+TERMINAL_GATE_STATUSES = frozenset(
+    {
+        "approved_by_human_pending_manual_execution",
+        "rejected_by_human",
+    }
+)
 
 
 def _utc_now_iso(fixed_timestamp: str | None = None) -> str:
@@ -31,10 +41,59 @@ def _default_contracts_dir() -> Path:
     return Path(__file__).resolve().parents[2] / "contracts"
 
 
-def _default_forbidden_roots() -> list[Path]:
-    repo_root = Path(__file__).resolve().parents[2]
-    target_repo = repo_root / "fixtures" / "target-repo"
-    return [target_repo] if target_repo.exists() else []
+def default_forbidden_output_roots(repo_root: Path | None = None) -> list[Path]:
+    """Return protected repository directories that ``--out`` must NEVER target."""
+    root = (repo_root or Path(__file__).resolve().parents[2]).resolve()
+    candidates = [
+        root / "fixtures",
+        root / "fixtures" / "target-repo",
+        root / "src",
+        root / "contracts",
+        root / "config",
+        root / "tests",
+        root / "eval" / "ground_truth",
+    ]
+    return [p for p in candidates if p.exists()]
+
+
+def _sanitize_reviewer_note(note: str) -> str:
+    if not note.strip():
+        return ""
+    gw = SecurityGateway()
+    safe = gw.inspect_and_sanitize(
+        note.strip(),
+        source_type="human_reviewer_note",
+        source_ref="$.approval_gate.reviewer_notes",
+        frame_untrusted=False,
+    )
+    return gw.injection_guard.sanitize_for_narrative(str(safe.data))
+
+
+def _refresh_summary_markdown(
+    writer: OutputWriter,
+    out_dir: Path,
+    *,
+    decision: str,
+    reviewer: str,
+    decided_at: str,
+    resulting_status: str,
+    note: str,
+) -> None:
+    summary_path = out_dir / "summary.md"
+    if not summary_path.exists():
+        return
+    text = summary_path.read_text(encoding="utf-8")
+    text = text.replace("awaiting_human_decision", resulting_status)
+    block = (
+        f"\n## Human Approval Gate Decision\n"
+        f"- **Decision:** `{decision}`\n"
+        f"- **Status:** `{resulting_status}`\n"
+        f"- **Reviewer:** `{reviewer}`\n"
+        f"- **Timestamp:** `{decided_at}`\n"
+        f"- **Changes Applied:** `false`\n"
+        f"- **Note:** {note or '(none)'}\n"
+    )
+    writer.write_text("summary.md", text.rstrip() + "\n" + block)
 
 
 def record_human_decision(
@@ -54,12 +113,14 @@ def record_human_decision(
     clean_reviewer = reviewer.strip()
     if not clean_reviewer:
         raise ValueError("reviewer must be a non-empty string.")
-    clean_note = note.strip()
+    clean_note = _sanitize_reviewer_note(note)
 
     resolved_out = Path(out_dir).resolve()
     resolved_contracts = (
         Path(contracts_dir).resolve() if contracts_dir is not None else _default_contracts_dir()
     )
+    writer = OutputWriter(resolved_out, forbidden_roots=default_forbidden_output_roots())
+
     rca_path = resolved_out / "rca.json"
     trace_path = resolved_out / "trace.json"
     if not rca_path.exists():
@@ -70,11 +131,18 @@ def record_human_decision(
     rca = json.loads(rca_path.read_text(encoding="utf-8"))
     trace = json.loads(trace_path.read_text(encoding="utf-8"))
     gate = rca.setdefault("approval_gate", {})
+    current_status = str(gate.get("status", "awaiting_human_decision"))
+
+    # Enforce strict state-machine transition guard.
+    if current_status != "awaiting_human_decision":
+        raise ValueError(
+            f"Illegal approval-gate transition: package is already in status '{current_status}'; "
+            f"only 'awaiting_human_decision' accepts a new decision."
+        )
+
     prior_log: list[dict[str, Any]] = list(gate.get("approval_decisions_log") or [])
     current_rev = int(gate.get("package_revision", 1))
     decided_at = _utc_now_iso(fixed_timestamp)
-
-    writer = OutputWriter(resolved_out, forbidden_roots=_default_forbidden_roots())
 
     if decision in {"approve", "reject"}:
         resulting_status = (
@@ -119,6 +187,15 @@ def record_human_decision(
 
         writer.write_json("rca.json", rca)
         writer.write_json("trace.json", trace)
+        _refresh_summary_markdown(
+            writer,
+            resolved_out,
+            decision=decision,
+            reviewer=clean_reviewer,
+            decided_at=decided_at,
+            resulting_status=resulting_status,
+            note=clean_note,
+        )
         return {
             "status": "ok",
             "decision": decision,

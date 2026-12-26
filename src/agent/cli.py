@@ -19,7 +19,11 @@ from pathlib import Path
 import sys
 from typing import Mapping, Sequence
 
-from src.agent.approval_gate import ALLOWED_DECISIONS, record_human_decision
+from src.agent.approval_gate import (
+    ALLOWED_DECISIONS,
+    default_forbidden_output_roots,
+    record_human_decision,
+)
 from src.agent.llm import LLMClient
 from src.agent.orchestrator import IncidentOrchestrator, OrchestratorResult, RunConfig
 from src.agent.schema_validator import ContractValidationError, validate_with_schema_file
@@ -100,11 +104,11 @@ def execute_bundle(
     validate_with_schema_file(result.reasoning_trace, resolved_contracts / "reasoning_trace.schema.json")
     validate_with_schema_file(result.usage_ledger, resolved_contracts / "usage_ledger.schema.json")
 
-    # Emit artifacts strictly inside resolved_out via OutputWriter (never touching target repos).
-    forbidden_roots: list[Path] = []
-    target_repo = repo_root / "fixtures" / "target-repo"
-    if target_repo.exists():
-        forbidden_roots.append(target_repo)
+    # Emit artifacts strictly inside resolved_out via OutputWriter (blocking repo & mounted roots).
+    forbidden_roots = default_forbidden_output_roots(repo_root)
+    for mnt in raw_bundle.get("workspace_mounts") or []:
+        if isinstance(mnt, Mapping) and mnt.get("path"):
+            forbidden_roots.append(Path(str(mnt["path"])).resolve())
     writer = OutputWriter(resolved_out, forbidden_roots=forbidden_roots)
     writer.write_json("rca.json", result.rca_report)
     writer.write_text("summary.md", result.summary_markdown)

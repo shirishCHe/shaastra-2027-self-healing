@@ -57,6 +57,19 @@ class OutputWriter:
         self._lock = threading.RLock()
         self._audit_log: list[OutputWriteRecord] = []
 
+        # Block output_dir itself if it IS or IS INSIDE any forbidden root (e.g., --out src/agent or --out .).
+        for forbidden in self.forbidden_roots:
+            if _is_within(self.output_dir, forbidden):
+                self._record(str(self.output_dir), self.output_dir, False, "output_dir_in_forbidden_root")
+                raise OutputConfinementError(
+                    f"Blocked output directory '{self.output_dir}': inside forbidden path '{forbidden}'."
+                )
+            if _is_within(forbidden, self.output_dir) and forbidden != self.output_dir:
+                self._record(str(self.output_dir), self.output_dir, False, "output_dir_contains_forbidden_root")
+                raise OutputConfinementError(
+                    f"Blocked output directory '{self.output_dir}': contains forbidden path '{forbidden}'."
+                )
+
     @property
     def audit_log(self) -> tuple[OutputWriteRecord, ...]:
         with self._lock:

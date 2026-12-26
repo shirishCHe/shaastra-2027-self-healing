@@ -30,9 +30,12 @@ def _select_action_type(
     verdict: str,
     failure_class: str,
     confidence_level: str,
+    skeptic_verdict: str | None = None,
 ) -> str:
     if not is_real_incident or verdict == "false_alarm" or failure_class == "false_alarm":
         return "no_action_false_alarm"
+    if skeptic_verdict == "refuted":
+        return "escalate"
     if verdict == "inconclusive" or confidence_level in {"insufficient_evidence", "low"}:
         return "escalate"
     if failure_class == "unseen_or_composite_failure":
@@ -49,6 +52,8 @@ def _build_proposed_patch(
     failure_class: str,
     why: str,
     supporting_ids: Sequence[str],
+    secondary_fault_component: str | None = None,
+    target_context_lines: Sequence[str] = (),
 ) -> tuple[str, str | None]:
     """Return ``(proposed_change_spec, optional_patch_file_content)``."""
     cite_label = ", ".join(supporting_ids[:4]) if supporting_ids else "none"
@@ -81,19 +86,38 @@ def _build_proposed_patch(
         )
 
     summary_line = " ".join(why.strip().split())[:180]
+    sec_note = (
+        f"# Secondary Fault Component: {secondary_fault_component}"
+        if secondary_fault_component
+        else None
+    )
     patch_lines = [
         f"# {PROPOSED_NOT_APPLIED_BANNER}",
         f"# Component: {component} ({repo_label})",
         f"# Failure Class: {failure_class}",
         f"# Evidence Citations: {cite_label}",
+        *([sec_note] if sec_note else []),
         f"# Rationale: {summary_line}",
         f"--- a/{target_path}",
         f"+++ b/{target_path}",
-        "@@ -1,1 +1,2 @@",
-        f" # Review target resource '{target_path}' for '{failure_class}'",
-        f"+# PROPOSED FIX ({PROPOSED_NOT_APPLIED_BANNER}): Apply minimal fix addressing cited root cause ({cite_label}) after human review.",
-        "",
     ]
+    if target_context_lines:
+        ctx = list(target_context_lines[:3])
+        patch_lines.append(f"@@ -1,{len(ctx)} +1,{len(ctx) + 1} @@")
+        for line in ctx:
+            patch_lines.append(f" {line}")
+        patch_lines.append(
+            f"+# PROPOSED FIX ({PROPOSED_NOT_APPLIED_BANNER}): Minimal change for '{failure_class}' citing {cite_label} (requires human review)."
+        )
+    else:
+        patch_lines.extend(
+            [
+                "@@ -1,1 +1,2 @@",
+                f" # Review target resource '{target_path}' for '{failure_class}'",
+                f"+# PROPOSED FIX ({PROPOSED_NOT_APPLIED_BANNER}): Apply minimal fix addressing cited root cause ({cite_label}) after human review.",
+            ]
+        )
+    patch_lines.append("")
     patch_text = "\n".join(patch_lines)
     return patch_text.strip(), patch_text
 
@@ -108,6 +132,9 @@ def build_remediation_plan(
     why_text: str,
     impacted_components: Sequence[str],
     supporting_evidence_ids: Sequence[str],
+    skeptic_verdict: str | None = None,
+    secondary_fault_component: str | None = None,
+    target_context_lines: Sequence[str] = (),
 ) -> tuple[dict[str, Any], str | None]:
     """Synthesize a schema-valid Level 02 ``remediation`` dict and optional patch artifact."""
     component = str(where_block.get("component") or "unknown_component")
@@ -119,6 +146,7 @@ def build_remediation_plan(
         verdict=verdict,
         failure_class=failure_class,
         confidence_level=confidence_level,
+        skeptic_verdict=skeptic_verdict,
     )
 
     proposed_change, patch_text = _build_proposed_patch(
@@ -129,6 +157,8 @@ def build_remediation_plan(
         failure_class=failure_class,
         why=why_text,
         supporting_ids=supporting_evidence_ids,
+        secondary_fault_component=secondary_fault_component,
+        target_context_lines=target_context_lines,
     )
     patch_ref = "proposed_fix.patch" if patch_text is not None else None
 
@@ -175,6 +205,9 @@ def build_remediation_plan(
             f"and re-run validation checks if errors persist."
         )
 
+    extra_impacted = {component}
+    if secondary_fault_component:
+        extra_impacted.add(secondary_fault_component)
     remediation: dict[str, Any] = {
         "application_state": "proposed_not_applied",
         "action_type": action_type,
@@ -186,7 +219,7 @@ def build_remediation_plan(
         "summary": summary,
         "proposed_change": proposed_change,
         "risks": risks,
-        "impacted_components": sorted(set(impacted_components) | {component}),
+        "impacted_components": sorted(set(impacted_components) | extra_impacted),
         "validation_approach": validation,
         "rollback_considerations": rollback,
         "patch_ref": patch_ref,
