@@ -24,6 +24,12 @@ from src.gateway.injection_guard import (
     InjectionScanResult,
     PromptInjectionGuard,
 )
+from src.gateway.output_writer import (
+    PROPOSED_NOT_APPLIED_BANNER,
+    OutputConfinementError,
+    OutputWriteRecord,
+    OutputWriter,
+)
 from src.gateway.read_only import (
     AuditEntry,
     ReadOnlyAuditLog,
@@ -395,6 +401,10 @@ __all__ = [
     "GuardrailEvent",
     "InjectionFlag",
     "InjectionScanResult",
+    "OutputConfinementError",
+    "OutputWriteRecord",
+    "OutputWriter",
+    "PROPOSED_NOT_APPLIED_BANNER",
     "PromptInjectionGuard",
     "ReadOnlyAuditLog",
     "ReadOnlyGateway",

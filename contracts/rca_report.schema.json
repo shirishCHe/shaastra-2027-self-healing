@@ -721,6 +721,13 @@
         "rollback_considerations": {
           "type": "string",
           "minLength": 1
+        },
+        "patch_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Relative filename of the PROPOSED – NOT APPLIED patch artifact written inside --out only."
         }
       }
     },
@@ -898,6 +905,67 @@
             "string",
             "null"
           ]
+        },
+        "package_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "Revision counter incremented each time a human requests more investigation."
+        },
+        "approval_decisions_log": {
+          "type": "array",
+          "description": "Immutable chronological log of human approval gate decisions.",
+          "items": {
+            "type": "object",
+            "required": [
+              "revision",
+              "decision",
+              "reviewer",
+              "decided_at",
+              "note",
+              "resulting_status",
+              "changes_applied"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "decision": {
+                "type": "string",
+                "enum": [
+                  "approve",
+                  "reject",
+                  "request_more_investigation"
+                ]
+              },
+              "reviewer": {
+                "type": "string",
+                "minLength": 1
+              },
+              "decided_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "note": {
+                "type": "string"
+              },
+              "resulting_status": {
+                "type": "string",
+                "enum": [
+                  "awaiting_human_decision",
+                  "approved_by_human_pending_manual_execution",
+                  "rejected_by_human",
+                  "sent_back_for_more_investigation"
+                ]
+              },
+              "changes_applied": {
+                "type": "boolean",
+                "const": false
+              }
+            }
+          }
         }
       }
     },

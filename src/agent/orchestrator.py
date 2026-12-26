@@ -34,6 +34,7 @@ from src.agent.llm import (
     create_llm_client,
     invoke_redacted_llm,
 )
+from src.agent.remediator import build_remediation_plan
 from src.gateway import (
     GuardrailEvent,
     SecurityGateway,
@@ -312,12 +313,13 @@ class _HypothesisState:
 
 @dataclass(frozen=True)
 class OrchestratorResult:
-    """Complete Level 01 output bundle ready for schema validation and disk export."""
+    """Complete Level 02 approval package output bundle ready for schema validation and disk export."""
 
     rca_report: dict[str, Any]
     reasoning_trace: dict[str, Any]
     usage_ledger: dict[str, Any]
     summary_markdown: str
+    proposed_patch: str | None = None
 
 
 class _TraceAndUsageRecorder:
@@ -510,8 +512,11 @@ class IncidentOrchestrator:
         raw_bundle: Mapping[str, Any],
         *,
         bundle_base_dir: Path | None = None,
+        human_review_note: str | None = None,
+        package_revision: int = 1,
+        prior_decisions_log: Sequence[Mapping[str, Any]] | None = None,
     ) -> OrchestratorResult:
-        """Run deterministic Observe -> Detect -> Investigate -> Diagnose on an incident bundle."""
+        """Run Observe -> Detect -> Investigate -> Diagnose -> Recommend -> Approval Package."""
         self.gateway.reset()
 
         bundle_id = str(raw_bundle.get("bundle_id", "unknown-bundle"))
@@ -547,6 +552,26 @@ class IncidentOrchestrator:
         )
         bundle: Mapping[str, Any] = sanitized_payload.data
         flagged_refs = {flag.source_ref for flag in sanitized_payload.injection.flags}
+
+        if human_review_note:
+            clean_note = human_review_note.strip()
+            recorder.add_step(
+                phase="observe_and_detect",
+                actor="human_reviewer",
+                model=None,
+                event_type="human_review_loop",
+                summary=(
+                    f"Revision {package_revision}: human reviewer requested more investigation. "
+                    f"Directive: {clean_note}"
+                ),
+            )
+            recorder.record_loop_back(
+                from_phase="prepare_approval_package",
+                to_phase="investigate",
+                reason=f"Human reviewer requested more investigation (revision {package_revision}): {clean_note}",
+                missing_evidence_requested=[clean_note],
+                actor="human_reviewer",
+            )
 
         def _is_flagged(ref_hint: str) -> bool:
             return any(ref_hint in ref for ref in flagged_refs)
@@ -1140,12 +1165,49 @@ class IncidentOrchestrator:
 
         # Assemble draft RCA report.
         generated_at = _utc_now_iso(self.fixed_timestamp)
+        supporting_for_remediation: list[str] = []
+        for step in causal_chain:
+            for eid in step.get("evidence_ids") or []:
+                if eid not in supporting_for_remediation:
+                    supporting_for_remediation.append(eid)
+        if not supporting_for_remediation:
+            supporting_for_remediation = [ev.evidence_id for ev in evidence_store.all_items()[:4]]
+
+        recorder.add_step(
+            phase="recommend_remediation",
+            actor="planner",
+            model=self.config.models["planner"],
+            event_type="phase_entered",
+            summary=f"Entered recommend_remediation for '{first_affected_component}' ({final_failure_class}).",
+        )
+        remediation_section, proposed_patch = build_remediation_plan(
+            is_real_incident=is_real_incident,
+            verdict=diagnosis_verdict,
+            failure_class=final_failure_class,
+            confidence_level=confidence_block["level"],
+            where_block=where_block,
+            why_text=why_text,
+            impacted_components=impacted_components,
+            supporting_evidence_ids=supporting_for_remediation,
+        )
+
+        recorder.add_step(
+            phase="prepare_approval_package",
+            actor="orchestrator",
+            model=self.config.models["planner"],
+            event_type="phase_entered",
+            summary=(
+                f"Prepared approval package revision {package_revision} "
+                f"(action_type={remediation_section['action_type']}, application_state=proposed_not_applied)."
+            ),
+        )
+
         rca_report: dict[str, Any] = {
             "schema_version": "1.0.0",
             "report_id": recorder.report_id,
             "bundle_id": bundle_id,
             "generated_at": generated_at,
-            "outcome_stage": "level_01_rca",
+            "outcome_stage": "level_02_approval_package",
             "detection": {
                 "is_real_incident": is_real_incident,
                 "classification_rationale": classification_rationale,
@@ -1195,6 +1257,7 @@ class IncidentOrchestrator:
                 "uncertainty": uncertainty_block,
                 "skeptic_review": skeptic_review,
             },
+            "remediation": remediation_section,
             "evidence_citations": [item.to_citation_dict() for item in evidence_store.all_items()],
             "security_and_guardrails": self.gateway.build_security_summary(),
             "approval_gate": {
@@ -1202,7 +1265,9 @@ class IncidentOrchestrator:
                 "status": "awaiting_human_decision",
                 "allowed_decisions": ["approve", "reject", "request_more_investigation"],
                 "changes_applied": False,
-                "reviewer_notes": None,
+                "reviewer_notes": human_review_note.strip() if human_review_note else None,
+                "package_revision": package_revision,
+                "approval_decisions_log": [dict(entry) for entry in (prior_decisions_log or [])],
             },
             "run_metadata": {
                 "project": self.config.project,
@@ -1239,17 +1304,18 @@ class IncidentOrchestrator:
         terminal_state = (
             "budget_exhausted_honest_uncertainty"
             if budget_exhausted
-            else "completed_level_01_rca"
+            else "halted_at_approval_gate"
         )
         recorder.add_step(
-            phase="diagnose",
+            phase="prepare_approval_package",
             actor="auditor",
             model=self.config.models["auditor"],
             event_type="package_finalized",
             summary=(
-                f"Finalized Level 01 RCA package '{recorder.report_id}' "
-                f"(failure_class={final_failure_class}, confidence={rca_report['diagnosis']['confidence']['level']}, "
-                f"citations={len(rca_report['evidence_citations'])})."
+                f"Finalized Level 02 approval package '{recorder.report_id}' rev {package_revision} "
+                f"(failure_class={final_failure_class}, action_type={remediation_section['action_type']}, "
+                f"confidence={rca_report['diagnosis']['confidence']['level']}, "
+                f"citations={len(rca_report['evidence_citations'])}, changes_applied=false)."
             ),
         )
 
@@ -1285,6 +1351,7 @@ class IncidentOrchestrator:
             reasoning_trace=reasoning_trace,
             usage_ledger=usage_ledger,
             summary_markdown=summary_markdown,
+            proposed_patch=proposed_patch,
         )
 
     # ------------------------------------------------------------------
