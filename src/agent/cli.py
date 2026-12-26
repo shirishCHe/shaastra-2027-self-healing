@@ -27,6 +27,7 @@ from src.agent.approval_gate import (
 from src.agent.llm import LLMClient
 from src.agent.orchestrator import IncidentOrchestrator, OrchestratorResult, RunConfig
 from src.agent.schema_validator import ContractValidationError, validate_with_schema_file
+from src.agent.web_view import render_approval_package_html
 from src.gateway.output_writer import OutputWriter
 from src.playbooks.registry import PlaybookRegistry, create_default_registry
 
@@ -116,6 +117,12 @@ def execute_bundle(
     writer.write_json("usage_summary.json", result.usage_ledger)
     if result.proposed_patch is not None:
         writer.write_patch("proposed_fix.patch", result.proposed_patch)
+    html_text = render_approval_package_html(
+        result.rca_report,
+        reasoning_trace=result.reasoning_trace,
+        usage_ledger=result.usage_ledger,
+    )
+    writer.write_text("approval_package.html", html_text)
     return result
 
 
@@ -215,6 +222,19 @@ def build_review_parser() -> argparse.ArgumentParser:
 
 def main(argv: Sequence[str] | None = None) -> int:
     raw_argv = list(argv) if argv is not None else sys.argv[1:]
+    if raw_argv and raw_argv[0] == "render-html":
+        hp = argparse.ArgumentParser(prog="shaastra-rca render-html")
+        hp.add_argument("--out", required=True, help="Approval package directory containing rca.json.")
+        hargs = hp.parse_args(raw_argv[1:])
+        from src.agent.web_view import write_approval_package_html
+
+        html_path = write_approval_package_html(
+            hargs.out,
+            forbidden_roots=default_forbidden_output_roots(_default_repo_root()),
+        )
+        print(json.dumps({"status": "ok", "html": str(html_path)}, indent=2))
+        return 0
+
     if raw_argv and raw_argv[0] == "review":
         args = build_review_parser().parse_args(raw_argv[1:])
         try:
@@ -266,6 +286,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "summary": str(out_dir / "summary.md"),
         "trace": str(out_dir / "trace.json"),
         "usage_summary": str(out_dir / "usage_summary.json"),
+        "html": str(out_dir / "approval_package.html"),
     }
     if result.proposed_patch is not None:
         artifacts["proposed_patch"] = str(out_dir / "proposed_fix.patch")

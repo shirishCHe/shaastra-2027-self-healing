@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from src.agent.schema_validator import validate_with_schema_file
+from src.agent.web_view import render_approval_package_html
 from src.gateway import SecurityGateway
 from src.gateway.output_writer import OutputWriter
 
@@ -195,6 +196,12 @@ def record_human_decision(
             decided_at=decided_at,
             resulting_status=resulting_status,
             note=clean_note,
+        )
+        usage_p = resolved_out / "usage_summary.json"
+        usage_data = json.loads(usage_p.read_text(encoding="utf-8")) if usage_p.exists() else None
+        writer.write_text(
+            "approval_package.html",
+            render_approval_package_html(rca, reasoning_trace=trace, usage_ledger=usage_data),
         )
         return {
             "status": "ok",
