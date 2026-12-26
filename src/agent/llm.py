@@ -177,10 +177,12 @@ class GeminiLLMClient:
         model_name: str = DEFAULT_GEMINI_MODEL,
         api_key_env: str = "GEMINI_API_KEY",
         timeout_seconds: float = 45.0,
+        max_retries: int = 3,
     ) -> None:
         self.model_name = model_name
         self.api_key_env = api_key_env
         self.timeout_seconds = timeout_seconds
+        self.max_retries = max(0, int(max_retries))
 
     def _read_api_key(self) -> str:
         key = os.environ.get(self.api_key_env, "").strip()
@@ -228,21 +230,35 @@ class GeminiLLMClient:
         )
 
         t0 = time.perf_counter()
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout_seconds) as resp:
-                raw_resp = resp.read().decode("utf-8", errors="replace")
-        except urllib.error.HTTPError as exc:
-            err_body = ""
+        raw_resp = ""
+        retryable_codes = {429, 500, 502, 503, 504}
+        for attempt in range(self.max_retries + 1):
             try:
-                err_body = exc.read().decode("utf-8", errors="replace")[:400]
-            except Exception:
-                pass
-            # Never leak API key in exception messages.
-            safe_err = err_body.replace(api_key, "[REDACTED_API_KEY]")
-            raise LLMProviderError(f"Gemini API HTTP {exc.code}: {safe_err}") from None
-        except urllib.error.URLError as exc:
-            safe_reason = str(exc.reason).replace(api_key, "[REDACTED_API_KEY]")
-            raise LLMProviderError(f"Gemini API network error: {safe_reason}") from None
+                with urllib.request.urlopen(req, timeout=self.timeout_seconds) as resp:
+                    raw_resp = resp.read().decode("utf-8", errors="replace")
+                break
+            except urllib.error.HTTPError as exc:
+                err_body = ""
+                try:
+                    err_body = exc.read().decode("utf-8", errors="replace")[:400]
+                except Exception:
+                    pass
+                safe_err = err_body.replace(api_key, "[REDACTED_API_KEY]")
+                if exc.code in retryable_codes and attempt < self.max_retries:
+                    retry_after = None
+                    try:
+                        hdr = exc.headers.get("Retry-After") if exc.headers else None
+                        if hdr is not None:
+                            retry_after = float(hdr)
+                    except (TypeError, ValueError):
+                        retry_after = None
+                    delay = min(15.0, retry_after if retry_after is not None else (1.0 * (2**attempt)))
+                    time.sleep(max(0.1, delay))
+                    continue
+                raise LLMProviderError(f"Gemini API HTTP {exc.code}: {safe_err}") from None
+            except urllib.error.URLError as exc:
+                safe_reason = str(exc.reason).replace(api_key, "[REDACTED_API_KEY]")
+                raise LLMProviderError(f"Gemini API network error: {safe_reason}") from None
         latency_ms = (time.perf_counter() - t0) * 1000.0
 
         try:

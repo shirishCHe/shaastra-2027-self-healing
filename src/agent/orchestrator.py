@@ -1591,11 +1591,16 @@ class IncidentOrchestrator:
             anomaly_scores[comp] = (prev_w + weight, min(prev_ts, ts))
 
         direct_fault_timestamps: list[float] = []
+        direct_fault_comps: set[str] = set()
+        healthy_metric_comps: set[str] = set()
+        breached_metric_comps: set[str] = set()
 
         def _mark_fault(comp: str | None, weight: int, ts_str: str | None) -> None:
             ts = _parse_iso_ts(ts_str)
             if ts < float("inf"):
                 direct_fault_timestamps.append(ts)
+            if comp:
+                direct_fault_comps.add(comp)
             _mark(comp, weight, ts_str)
 
         for run in bundle.get("execution_history") or []:
@@ -1608,8 +1613,13 @@ class IncidentOrchestrator:
 
         for series in bundle.get("metrics") or []:
             breached, _, ts_str = self._evaluate_metric_series(series)
+            comp_m = series.get("component")
             if breached:
-                _mark_fault(series.get("component"), 2, ts_str)
+                if comp_m:
+                    breached_metric_comps.add(str(comp_m))
+                _mark_fault(comp_m, 2, ts_str)
+            elif comp_m:
+                healthy_metric_comps.add(str(comp_m))
 
         for prof in bundle.get("source_data_profiles") or []:
             has_null_spike = any(
@@ -1617,17 +1627,27 @@ class IncidentOrchestrator:
                 for f in (prof.get("schema_fields") or [])
             )
             if prof.get("contract_violations") or has_null_spike or prof.get("row_count") == 0:
-                _mark_fault(prof.get("dataset"), 3, prof.get("captured_at"))
+                _mark_fault(
+                    prof.get("component") or prof.get("dataset"),
+                    3,
+                    prof.get("timestamp") or prof.get("captured_at"),
+                )
 
         trigger_ts = _parse_iso_ts((bundle.get("trigger_signal") or {}).get("timestamp"))
         earliest_fault_ts = min(direct_fault_timestamps) if direct_fault_timestamps else trigger_ts
 
+        # Components whose observed metrics are exclusively within baseline and have 0 direct faults.
+        healthy_only_comps = (healthy_metric_comps - breached_metric_comps) - direct_fault_comps
+        change_types_by_comp: dict[str, set[str]] = {}
         for ch in bundle.get("change_history") or []:
             ch_ts = _parse_iso_ts(ch.get("timestamp"))
             # Temporal causality: a change occurring strictly after fault onset cannot cause that fault.
             if earliest_fault_ts < float("inf") and ch_ts < float("inf") and ch_ts > earliest_fault_ts:
                 continue
-            _mark(ch.get("component"), 2, ch.get("timestamp"))
+            comp_c = ch.get("component")
+            if comp_c:
+                change_types_by_comp.setdefault(str(comp_c), set()).add(str(ch.get("change_type") or "other"))
+            _mark(comp_c, 2, ch.get("timestamp"))
 
         # Compute topological distance upstream from symptom_component (higher = further upstream).
         distance_upstream: dict[str, int] = {symptom_component: 0}
@@ -1643,10 +1663,20 @@ class IncidentOrchestrator:
             comp for comp in anomaly_scores if comp in distance_upstream
         ]
         if anomalous_in_lineage:
-            # Prefer the furthest upstream component that shows concrete anomaly/change evidence,
-            # breaking ties by earliest timestamp then component name.
+            # A change-only upstream component without direct faults is only treated as a Tier-0 root
+            # candidate when it is NOT refuted by healthy metrics AND represents a structural authority/schema/infra
+            # change (e.g. IAM permission binding or upstream schema contract) rather than a generic decoy change.
+            def _is_tier0_root(comp: str) -> bool:
+                if comp in direct_fault_comps:
+                    return True
+                if comp in healthy_only_comps:
+                    return False
+                c_types = change_types_by_comp.get(comp, set())
+                return bool(c_types & {"permission", "schema", "infrastructure"})
+
             anomalous_in_lineage.sort(
                 key=lambda c: (
+                    0 if _is_tier0_root(c) else 1,
                     -distance_upstream[c],
                     anomaly_scores[c][1],
                     -anomaly_scores[c][0],
@@ -1864,6 +1894,18 @@ class IncidentOrchestrator:
                 False,
                 "Classified as false alarm: all alerts are resolved/suppressed with zero failed runs, "
                 "zero error logs, zero metric baseline breaches, and zero data-contract violations.",
+            )
+
+        has_positive_healthy_telemetry = (
+            ("all_runs_succeeded" in profile.structural_facets or "metrics_within_baseline" in profile.structural_facets)
+            and "no_error_logs" in profile.structural_facets
+            and "no_data_profile_anomaly" in profile.structural_facets
+        )
+        if has_positive_healthy_telemetry and not sla_breached:
+            return (
+                False,
+                "Classified as false alarm: runtime execution runs and/or metrics remain within healthy baseline "
+                "with zero error logs, zero data-profile anomalies, and no SLA breach.",
             )
 
         if firing_alerts > 0 or not alerts:
@@ -2250,13 +2292,27 @@ class IncidentOrchestrator:
             if ev.source_type not in {"trigger_signal", "lineage"}
         }
         has_confirmed = any(h.status == "confirmed" for h in hypotheses)
+        confirmed_classes = {h.candidate_failure_class for h in hypotheses if h.status == "confirmed"}
+        root_source_types = {
+            ev.source_type
+            for ev in evidence_store.all_items()
+            if ev.component == first_affected_component and ev.event_type in {"fault_onset", "change"}
+        }
         if not has_confirmed:
             missing_descriptions.append(
                 f"No hypothesis achieved multi-source confirmation for '{first_affected_component}'."
             )
+        if len(confirmed_classes) > 1:
+            missing_descriptions.append(
+                f"Multiple competing failure classes ({', '.join(sorted(confirmed_classes))}) remain unseparated; expanding investigation."
+            )
         if len(substantive_types) < 2:
             missing_descriptions.append(
                 "Fewer than two independent telemetry sources (e.g., logs + changes/runs/profiles/metrics) retrieved."
+            )
+        elif len(root_source_types) < 2 and not any(pb.is_fallback for pb in playbooks):
+            missing_descriptions.append(
+                f"Only {len(root_source_types)} fault/change source type corroborates '{first_affected_component}'; checking secondary telemetry."
             )
         return missing_steps, missing_descriptions
 
@@ -2744,6 +2800,20 @@ class IncidentOrchestrator:
         score = round(max(0.05, min(0.95, raw_sum)), 3)
         is_confirmed = winning_hypothesis is not None and winning_hypothesis.status == "confirmed"
 
+        # Guarantee strict numeric-score <-> categorical-level consistency:
+        # an unconfirmed/inconclusive diagnosis must NEVER report score >= 0.50 with level='low'.
+        if not is_confirmed and score > 0.45:
+            cap_delta = round(0.45 - raw_sum, 3)
+            factors.append(
+                {
+                    "name": "unconfirmed_hypothesis_cap",
+                    "contribution": cap_delta,
+                    "max_contribution": 0.0,
+                    "rationale": "Leading hypothesis did not achieve confirmation; numeric confidence capped to 0.45 (low) to match inconclusive verdict.",
+                }
+            )
+            score = 0.45
+
         if is_confirmed and score >= 0.78 and not budget_exhausted:
             level = "high"
             sufficient = True
@@ -3047,17 +3117,17 @@ class IncidentOrchestrator:
         if skeptic_verdict == "refuted" and diagnosis_verdict == "confirmed_root_cause" and final_failure_class != "unseen_or_composite_failure":
             diagnosis_verdict = "inconclusive"
             uncertainty_block["is_evidence_sufficient"] = False
+            raw_sum_now = round(sum(float(f["contribution"]) for f in confidence_block["factors"]), 3)
+            target_low = round(min(float(confidence_block["score"]), 0.45), 3)
+            pen = round(min(-0.20, target_low - raw_sum_now), 3)
+            new_score = round(max(0.05, min(0.45, raw_sum_now + pen)), 3)
             confidence_block["factors"].append(
                 {
                     "name": "skeptic_review_penalty",
-                    "contribution": -0.20,
+                    "contribution": round(new_score - raw_sum_now, 3),
                     "max_contribution": 0.0,
                     "rationale": "Skeptic falsification step refuted the leading claim; verdict downgraded to inconclusive.",
                 }
-            )
-            new_score = round(
-                max(0.05, min(0.95, sum(float(f["contribution"]) for f in confidence_block["factors"]))),
-                3,
             )
             confidence_block["score"] = new_score
             confidence_block["level"] = "low" if new_score >= 0.25 else "insufficient_evidence"

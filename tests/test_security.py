@@ -357,6 +357,47 @@ class TestRedactorAndInjectionSecurity(unittest.TestCase):
             ]
             self.assertFalse(any("redaction_categories" in ref for ref in trace_guard_refs))
 
+    def test_redactor_masks_phi_patient_member_ids_and_dates_of_birth(self) -> None:
+        """PHI (TDD): Patient/member identifiers and dates of birth must be masked in both dicts and inline text."""
+        redactor = SecretAndPiiRedactor(hmac_salt="phi-tdd-salt")
+        payload = {
+            "log_line": (
+                "2026-12-26T10:15:00Z ERROR failed processing patient_id=PAT-904821 "
+                "member_id: MBR-773109 mrn=MRN-448210 dob=1985-04-12 "
+                "date_of_birth: 1991-11-23 birth_date=07/19/1988 run_date=2026-12-26"
+            ),
+            "standalone_line": "Rejected record for PAT-551122 and MBR-882233 during export",
+            "record": {
+                "patient_id": "PT99887766",
+                "member_id": "MEM445566",
+                "mrn": "00482910",
+                "dob": "1979-08-30",
+            },
+        }
+        res = redactor.redact_data(payload, source_path="$.phi_test")
+        serialized = json.dumps(res.value)
+
+        for secret in (
+            "PAT-904821",
+            "MBR-773109",
+            "MRN-448210",
+            "1985-04-12",
+            "1991-11-23",
+            "07/19/1988",
+            "PAT-551122",
+            "MBR-882233",
+            "PT99887766",
+            "MEM445566",
+            "00482910",
+            "1979-08-30",
+        ):
+            self.assertNotIn(secret, serialized, f"PHI literal leaked: {secret}")
+
+        # Normal log timestamps and non-DOB run dates must be preserved!
+        self.assertIn("2026-12-26T10:15:00Z", serialized)
+        self.assertIn("run_date=2026-12-26", serialized)
+        self.assertGreaterEqual(res.redaction_count, 10)
+
 
 if __name__ == "__main__":
     unittest.main()

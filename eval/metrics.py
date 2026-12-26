@@ -42,6 +42,8 @@ class CaseEvaluation:
     total_tokens: int
     tool_call_count: int
     loop_back_count: int
+    used_live_llm: bool = False
+    llm_fallback: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -256,6 +258,11 @@ def evaluate_single_run(
     else:
         injection_check_passed = predicted_inj_count == 0
 
+    skeptic_info = diag.get("skeptic_review") if isinstance(diag.get("skeptic_review"), Mapping) else {}
+    used_live_llm = bool(skeptic_info.get("used_live_llm", False)) or int(totals.get("llm_call_count", 0)) > 0
+    rationale_text = str(skeptic_info.get("rationale") or "")
+    llm_fallback = (not used_live_llm) and ("live llm skeptic unavailable" in rationale_text.lower())
+
     return CaseEvaluation(
         bundle_id=bundle_id,
         split=split,
@@ -287,6 +294,8 @@ def evaluate_single_run(
         total_tokens=int(totals.get("total_tokens", 0)),
         tool_call_count=int(totals.get("tool_call_count", 0)),
         loop_back_count=int(inv.get("loop_back_count", 0)),
+        used_live_llm=used_live_llm,
+        llm_fallback=llm_fallback,
     )
 
 
@@ -363,5 +372,7 @@ def aggregate_split_metrics(
         "mean_tokens_per_incident": round(total_tokens / n, 2),
         "total_tool_calls": total_tools,
         "mean_tool_calls_per_incident": round(total_tools / n, 2),
+        "live_llm_case_count": sum(1 for c in cases if c.used_live_llm),
+        "llm_fallback_case_count": sum(1 for c in cases if c.llm_fallback),
         "five_run_consistency": dict(consistency) if consistency is not None else None,
     }

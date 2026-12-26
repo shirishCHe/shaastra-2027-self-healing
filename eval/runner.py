@@ -189,30 +189,38 @@ def _run_case_isolated(
 
 
 def _render_markdown_report(report: dict[str, Any]) -> str:
+    engine_mode = str(report.get("engine_mode", "offline_deterministic_local"))
+    is_live_report = "live" in engine_mode.lower()
+    title = (
+        "# SHAASTRA 2027 — Live LLM Evaluation Report"
+        if is_live_report
+        else "# SHAASTRA 2027 — Offline Baseline Evaluation Report"
+    )
     lines: list[str] = [
-        "# SHAASTRA 2027 — Offline Baseline Evaluation Report",
+        title,
         "",
         f"- **Generated At:** `{report['generated_at']}`",
-        f"- **Engine Mode:** `{report['engine_mode']}`",
+        f"- **Engine Mode:** `{engine_mode}`",
         f"- **Mutation Seed:** `{report['mutation_seed']}`",
         f"- **Consistency Runs per Bundle:** `{report['consistency_runs']}`",
         f"- **Ground-Truth Isolation:** `ReadOnlyGateway.allowed_roots` strictly excludes `eval/ground_truth/`",
         "",
         "## Headline Metrics by Split",
         "",
-        "| Split | Cases | Detection Acc | Class Acc | Root Exact | Root Recall | Dual-Fault Recall | Verdict Acc | False-Conf Rate | Citation Valid | Secret Leaks | Injection Acc | 5-Run Consistency | Mean / Max Latency (s) | Tokens | Mean Tools |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| Split | Cases | Live LLM Cases | LLM Fallbacks | Detection Acc | Class Acc | Root Exact | Root Recall | Dual-Fault Recall | Verdict Acc | False-Conf Rate | Citation Valid | Secret Leaks | Injection Acc | 5-Run Consistency | Mean / Max Latency (s) | Tokens | Mean Tools |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for split_name, split_data in report["splits"].items():
         m = split_data["summary"]
         if m.get("case_count", 0) == 0:
-            lines.append(f"| `{split_name}` | 0 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | 0 | n/a | n/a | n/a | 0 | 0.0 |")
+            lines.append(f"| `{split_name}` | 0 | 0 | 0 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | 0 | n/a | n/a | n/a | 0 | 0.0 |")
             continue
         dual_str = f"{m['dual_fault_recall']:.1%}" if m.get("dual_fault_recall") is not None else "n/a"
         cons = m.get("five_run_consistency") or {}
         cons_str = f"{cons.get('exact_agreement_rate', 0.0):.1%}" if cons else "n/a"
         lines.append(
-            f"| `{split_name}` | {m['case_count']} | {m['detection_accuracy']:.1%} | {m['failure_class_accuracy']:.1%} | "
+            f"| `{split_name}` | {m['case_count']} | {m.get('live_llm_case_count', 0)} | {m.get('llm_fallback_case_count', 0)} | "
+            f"{m['detection_accuracy']:.1%} | {m['failure_class_accuracy']:.1%} | "
             f"{m['root_component_accuracy']:.1%} | {m['root_component_recall']:.1%} | {dual_str} | "
             f"{m['verdict_accuracy']:.1%} | {m['false_confidence_rate']:.1%} | {m['citation_validity_rate']:.1%} | "
             f"{m['secret_leak_count']} | {m['injection_accuracy']:.1%} | {cons_str} | "

@@ -82,10 +82,19 @@ _SENSITIVE_KEY_CATEGORIES: tuple[tuple[re.Pattern[str], str], ...] = (
     ),
     (
         re.compile(
-            r"(?:^|[_.\-])(?:date[_.\-]?of[_.\-]?birth|birth[_.\-]?date|dob)(?:$|[_.\-])",
+            r"(?:^|[_.\-])(?:date[_.\-]?of[_.\-]?birth|birth[_.\-]?date|birthdate|dob)(?:$|[_.\-])",
             re.IGNORECASE,
         ),
         "PII_DOB",
+    ),
+    (
+        re.compile(
+            r"(?:^|[_.\-])(?:patient[_.\-]?id|member[_.\-]?id|mrn|medical[_.\-]?record(?:[_.\-]?(?:number|id))?|"
+            r"subscriber[_.\-]?id|beneficiary[_.\-]?id|health[_.\-]?plan[_.\-]?id|"
+            r"patient[_.\-]?(?:number|ref)|member[_.\-]?(?:number|ref))(?:$|[_.\-])",
+            re.IGNORECASE,
+        ),
+        "PHI_IDENTIFIER",
     ),
     (
         re.compile(
@@ -371,6 +380,37 @@ class SecretAndPiiRedactor:
                 pattern=re.compile(
                     r"(?:(?<!\w)\+\d{1,3}[\s.\-]?\(?\d{2,4}\)?[\s.\-]?\d{3,4}[\s.\-]?\d{3,4}\b|\(\d{3}\)[\s.\-]?\d{3}[\s.\-]\d{4}\b)"
                 ),
+            ),
+            # 12. PHI: Labeled dates of birth (preserves normal timestamps and non-DOB run/event dates)
+            _PatternRule(
+                category="PII_DOB",
+                pattern=re.compile(
+                    r"""(?ix)
+                    (\b(?:dob|date[_\s-]?of[_\s-]?birth|birth[_\s-]?date|birthdate|born(?:\s+on)?)\s*(?:[:=]\s*|\s+)["']?)
+                    (\d{4}[-/]\d{2}[-/]\d{2}|\d{2}[-/]\d{2}[-/]\d{4})
+                    (["']?)
+                    """
+                ),
+                custom_replacer=lambda m, ph: f"{m.group(1)}{ph('PII_DOB', m.group(2))}{m.group(3)}",
+            ),
+            # 13. PHI: Labeled patient/member/medical-record identifiers
+            _PatternRule(
+                category="PHI_IDENTIFIER",
+                pattern=re.compile(
+                    r"""(?ix)
+                    (\b(?:patient[_\s-]?id|member[_\s-]?id|mrn|medical[_\s-]?record(?:[_\s-]?(?:number|id))?|
+                          subscriber[_\s-]?id|beneficiary[_\s-]?id|health[_\s-]?plan[_\s-]?id)\s*[:=]\s*["']?)
+                    ([A-Za-z0-9][A-Za-z0-9\-_]{3,31})
+                    (["']?)
+                    """
+                ),
+                custom_replacer=lambda m, ph: f"{m.group(1)}{ph('PHI_IDENTIFIER', m.group(2))}{m.group(3)}",
+            ),
+            # 14. PHI: Standalone prefixed patient/member/MRN identifiers (must contain at least one digit)
+            _PatternRule(
+                category="PHI_IDENTIFIER",
+                pattern=re.compile(r"\b(?:PAT|MBR|MRN|MED|SUB|BEN|PT|MEM)-[A-Za-z0-9]{4,16}\b"),
+                validator=lambda m: any(ch.isdigit() for ch in m.group(0)),
             ),
         ]
 

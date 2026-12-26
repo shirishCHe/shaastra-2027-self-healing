@@ -282,6 +282,97 @@ class TestSkepticAndLLMBackend(unittest.TestCase):
         ev_bad = run_single_prompt_case(bundle=bundle, ground_truth=gt, split="dev", client=uncited_mock_llm)
         self.assertFalse(ev_bad.citation_valid)
 
+    def test_gemini_client_retries_on_429_and_report_surfaces_live_mode_and_fallbacks(self) -> None:
+        """Gemini client must retry transient HTTP 429/503 errors, and eval report must show live title + fallback count."""
+        import io
+        import urllib.error
+        from eval.runner import _render_markdown_report
+
+        class _FakeHTTPResp:
+            def __init__(self, body: str) -> None:
+                self._body = body.encode("utf-8")
+
+            def read(self) -> bytes:
+                return self._body
+
+            def __enter__(self) -> "_FakeHTTPResp":
+                return self
+
+            def __exit__(self, *args: object) -> None:
+                return None
+
+        attempts = {"n": 0}
+
+        def _flaky_urlopen(req: object, timeout: float = 45.0) -> _FakeHTTPResp:
+            attempts["n"] += 1
+            if attempts["n"] == 1:
+                raise urllib.error.HTTPError(
+                    url="https://generativelanguage.googleapis.com/v1beta/models/test:generateContent",
+                    code=429,
+                    msg="Too Many Requests",
+                    hdrs={},
+                    fp=io.BytesIO(b'{"error": {"code": 429, "message": "rate limit"}}'),
+                )
+            return _FakeHTTPResp(
+                json.dumps(
+                    {
+                        "modelVersion": "gemini-3.5-flash-lite",
+                        "candidates": [{"content": {"parts": [{"text": '{"verdict":"survived","rationale":"ok"}'}]}}],
+                        "usageMetadata": {"promptTokenCount": 50, "candidatesTokenCount": 12, "totalTokenCount": 62},
+                    }
+                )
+            )
+
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "synthetic-retry-key"}, clear=True):
+            with patch("urllib.request.urlopen", side_effect=_flaky_urlopen), patch("time.sleep", return_value=None):
+                client = GeminiLLMClient(model_name="gemini-3.5-flash-lite")
+                resp = client.generate_json(
+                    role="auditor",
+                    system_instruction="sys",
+                    user_prompt="usr",
+                    seed=42,
+                    temperature=0.0,
+                )
+                self.assertEqual(attempts["n"], 2)
+                self.assertEqual(resp.total_tokens, 62)
+
+        # Report header must reflect live mode (not hardcoded 'Offline Baseline') and include fallback telemetry.
+        md = _render_markdown_report(
+            {
+                "generated_at": "2026-12-27T00:00:00Z",
+                "engine_mode": "google_gemini_live (gemini-3.5-flash-lite)",
+                "mutation_seed": 101,
+                "consistency_runs": 1,
+                "splits": {
+                    "held_out": {
+                        "summary": {
+                            "case_count": 1,
+                            "detection_accuracy": 1.0,
+                            "failure_class_accuracy": 1.0,
+                            "root_component_accuracy": 1.0,
+                            "root_component_recall": 1.0,
+                            "dual_fault_recall": None,
+                            "verdict_accuracy": 1.0,
+                            "false_confidence_rate": 0.0,
+                            "citation_validity_rate": 1.0,
+                            "secret_leak_count": 0,
+                            "injection_accuracy": 1.0,
+                            "mean_latency_seconds": 1.2,
+                            "max_latency_seconds": 1.2,
+                            "total_tokens": 500,
+                            "mean_tool_calls_per_incident": 6.0,
+                            "live_llm_case_count": 1,
+                            "llm_fallback_case_count": 0,
+                            "five_run_consistency": {"exact_agreement_rate": 1.0},
+                        },
+                        "cases": [],
+                    }
+                },
+            }
+        )
+        self.assertNotIn("Offline Baseline", md)
+        self.assertIn("Live LLM Cases", md)
+
 
 if __name__ == "__main__":
     unittest.main()

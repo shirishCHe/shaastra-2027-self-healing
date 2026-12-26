@@ -594,6 +594,267 @@ class TestGroundingAndWorkflow(unittest.TestCase):
             for eid in hyp["supporting_evidence_ids"] + hyp["refuting_evidence_ids"]:
                 self.assertIn(eid, citations_by_id)
 
+    def test_infra_config_playbook_does_not_absorb_app_code_or_schema_deployments(self) -> None:
+        """Over-classification (TDD): Specific app-code or schema failures with deployment/YAML/JSON must NOT collapse into infra_config."""
+        app_deploy_bundle = {
+            "schema_version": "1.0.0",
+            "bundle_id": "tdd-app-deploy-not-infra",
+            "trigger_signal": {
+                "signal_id": "sig-app1",
+                "timestamp": "2026-12-26T10:15:00Z",
+                "signal_type": "alert",
+                "component": "downstream_api",
+                "summary": "Unhandled KeyError exception in worker after deployment",
+            },
+            "alerts": [
+                {
+                    "alert_id": "al-app1",
+                    "timestamp": "2026-12-26T10:15:00Z",
+                    "component": "downstream_api",
+                    "status": "firing",
+                    "severity": "high",
+                    "sla_breached": False,
+                    "title": "Worker crash loop",
+                }
+            ],
+            "lineage": {
+                "nodes": [
+                    {"component_id": "app_worker", "component_type": "service"},
+                    {"component_id": "downstream_api", "component_type": "service"},
+                ],
+                "edges": [{"upstream": "app_worker", "downstream": "downstream_api", "relationship": "feeds_into"}],
+            },
+            "change_history": [
+                {
+                    "change_id": "chg-app1",
+                    "timestamp": "2026-12-26T10:00:00Z",
+                    "change_type": "deployment",
+                    "component": "app_worker",
+                    "summary": "Deployed parser refactor",
+                }
+            ],
+            "logs": [
+                {
+                    "log_id": "log-app1",
+                    "timestamp": "2026-12-26T10:10:00Z",
+                    "component": "app_worker",
+                    "level": "ERROR",
+                    "message": "Traceback KeyError: missing field in parser.py",
+                }
+            ],
+            "metrics": [
+                {
+                    "metric_id": "met-app1",
+                    "name": "error_rate",
+                    "component": "app_worker",
+                    "baseline": {"expected_min": 0.0, "expected_max": 0.01},
+                    "datapoints": [{"timestamp": "2026-12-26T10:11:00Z", "value": 0.45}],
+                }
+            ],
+            "configs_and_code": [
+                {
+                    "artifact_id": "art-app1",
+                    "path": "src/parser.py",
+                    "component": "app_worker",
+                    "language_or_format": "python",
+                    "content": "def parse(x): return x['id']\n",
+                },
+                {
+                    "artifact_id": "art-app2",
+                    "path": "deploy/service.yaml",
+                    "component": "app_worker",
+                    "language_or_format": "yaml",
+                    "content": "replicas: 2\n",
+                },
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            bp = Path(tmp) / "app.json"
+            bp.write_text(json.dumps(app_deploy_bundle), encoding="utf-8")
+            res = execute_bundle(bundle_path=bp, out_dir=Path(tmp) / "out_app", execution_mode="offline")
+            self.assertEqual(res.rca_report["detection"]["failure_class"], "framework_or_application_code_defect")
+
+    def test_root_localization_ignores_pre_fault_benign_upstream_decoy_change(self) -> None:
+        """Root localization (TDD): Healthy upstream component with pre-fault decoy change must NOT steal root from directly-faulting child."""
+        decoy_bundle = {
+            "schema_version": "1.0.0",
+            "bundle_id": "tdd-pre-fault-decoy",
+            "trigger_signal": {
+                "signal_id": "sig-decoy",
+                "timestamp": "2026-12-26T12:15:00Z",
+                "signal_type": "alert",
+                "component": "consumer_board",
+                "summary": "Consumer dashboard failing due to app_service KeyError",
+            },
+            "alerts": [
+                {
+                    "alert_id": "al-decoy",
+                    "timestamp": "2026-12-26T12:15:00Z",
+                    "component": "consumer_board",
+                    "status": "firing",
+                    "severity": "high",
+                    "sla_breached": False,
+                    "title": "Consumer board failing",
+                }
+            ],
+            "lineage": {
+                "nodes": [
+                    {"component_id": "benign_gateway", "component_type": "service"},
+                    {"component_id": "app_service", "component_type": "service"},
+                    {"component_id": "consumer_board", "component_type": "dashboard"},
+                ],
+                "edges": [
+                    {"upstream": "benign_gateway", "downstream": "app_service", "relationship": "feeds_into"},
+                    {"upstream": "app_service", "downstream": "consumer_board", "relationship": "feeds_into"},
+                ],
+            },
+            "change_history": [
+                {
+                    # Decoy: earlier pre-fault change on healthy upstream gateway with zero errors!
+                    "change_id": "chg-decoy",
+                    "timestamp": "2026-12-26T11:30:00Z",
+                    "change_type": "configuration",
+                    "component": "benign_gateway",
+                    "summary": "Updated non-breaking log format tag",
+                },
+                {
+                    "change_id": "chg-real",
+                    "timestamp": "2026-12-26T12:00:00Z",
+                    "change_type": "commit",
+                    "component": "app_service",
+                    "summary": "Changed payload lookup in Python handler",
+                },
+            ],
+            "metrics": [
+                {
+                    "metric_id": "met-gw-ok",
+                    "name": "gateway_error_rate",
+                    "component": "benign_gateway",
+                    "baseline": {"expected_min": 0.0, "expected_max": 0.02},
+                    "datapoints": [{"timestamp": "2026-12-26T12:10:00Z", "value": 0.0}],
+                }
+            ],
+            "logs": [
+                {
+                    "log_id": "log-real",
+                    "timestamp": "2026-12-26T12:08:00Z",
+                    "component": "app_service",
+                    "level": "ERROR",
+                    "message": "Unhandled Python KeyError in handler.py",
+                }
+            ],
+            "configs_and_code": [
+                {
+                    "artifact_id": "art-real",
+                    "path": "app/handler.py",
+                    "component": "app_service",
+                    "language_or_format": "python",
+                    "content": "def handle(d): return d['missing']\n",
+                }
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            bp = Path(tmp) / "decoy.json"
+            bp.write_text(json.dumps(decoy_bundle), encoding="utf-8")
+            res = execute_bundle(bundle_path=bp, out_dir=Path(tmp) / "out_decoy", execution_mode="offline")
+            self.assertEqual(res.rca_report["detection"]["first_affected_component"], "app_service")
+            self.assertNotEqual(res.rca_report["diagnosis"]["verdict"], "multi_fault_confirmed")
+
+    def test_confidence_score_always_consistent_with_categorical_level(self) -> None:
+        """Calibration (TDD): An unconfirmed/inconclusive diagnosis must never emit score 0.62-0.75 with level='low'."""
+        from src.agent.orchestrator import _HypothesisState
+
+        store = EvidenceStore()
+        store.add(source_type="alert", source_ref="alert:1", excerpt="firing", component="svc_a", event_type="alert_fired")
+        store.add(source_type="log", source_ref="log:1", excerpt="error", component="svc_a", event_type="fault_onset")
+        store.add(source_type="change_record", source_ref="chg:1", excerpt="change", component="svc_a", event_type="change", metadata={"change_type": "configuration"})
+        store.add(source_type="metric", source_ref="met:1", excerpt="breach", component="svc_a", event_type="fault_onset")
+        store.add(source_type="code_or_config", source_ref="cfg:1", excerpt="yaml", component="svc_a", event_type="observation")
+
+        unconfirmed_hyp = _HypothesisState(
+            hypothesis_id="H-01",
+            statement="Unconfirmed hypothesis",
+            candidate_failure_class="unseen_or_composite_failure",
+            playbook_id="pb_generic_fallback",
+            supporting_source_types=("log",),
+            supporting_facets=(),
+            refuting_facets=(),
+            opened_at_step=1,
+            status="inconclusive",
+            supporting_evidence_ids=["EV-0002"],
+        )
+        conf, _, verdict = IncidentOrchestrator._calibrate_uncertainty(
+            is_real_incident=True,
+            evidence_store=store,
+            selected_playbooks=[create_default_registry().get("pb_data_pipeline_failure")],
+            executed_tools={"query_logs", "query_changes"},
+            winning_hypothesis=unconfirmed_hyp,
+            hypothesis_margin=0.0,
+            evidence_separated=False,
+            first_affected_component="svc_a",
+            budget_exhausted=False,
+        )
+        self.assertEqual(verdict, "inconclusive")
+        self.assertEqual(conf["level"], "low")
+        # Numeric score MUST stay in the 'low' band (< 0.50) and equal sum(factors)!
+        self.assertLess(conf["score"], 0.50)
+        self.assertGreaterEqual(conf["score"], 0.25)
+        self.assertAlmostEqual(
+            conf["score"],
+            round(sum(f["contribution"] for f in conf["factors"]), 3),
+            places=3,
+        )
+
+    def test_false_alarm_detected_when_healthy_runs_and_metrics_refute_trigger_without_resolved_alert(self) -> None:
+        """Detection (TDD): Trigger with healthy runs, healthy metrics, and zero error logs (even with no alerts[]) is a false alarm."""
+        fa_no_alerts = {
+            "schema_version": "1.0.0",
+            "bundle_id": "tdd-fa-no-alerts",
+            "trigger_signal": {
+                "signal_id": "sig-fa-na",
+                "timestamp": "2026-12-26T05:10:00Z",
+                "signal_type": "metric_anomaly",
+                "component": "nightly_job",
+                "summary": "Brief latency blip trigger; no SLA breach",
+            },
+            "lineage": {"nodes": [{"component_id": "nightly_job", "component_type": "pipeline"}], "edges": []},
+            "execution_history": [
+                {
+                    "run_id": "run-ok-1",
+                    "component": "nightly_job",
+                    "started_at": "2026-12-26T05:00:00Z",
+                    "completed_at": "2026-12-26T05:08:00Z",
+                    "status": "succeeded",
+                    "rows_processed": 50000,
+                }
+            ],
+            "metrics": [
+                {
+                    "metric_id": "met-ok-1",
+                    "name": "duration_seconds",
+                    "component": "nightly_job",
+                    "baseline": {"expected_min": 60.0, "expected_max": 900.0},
+                    "datapoints": [{"timestamp": "2026-12-26T05:09:00Z", "value": 420.0}],
+                }
+            ],
+            "logs": [
+                {
+                    "log_id": "log-ok-1",
+                    "timestamp": "2026-12-26T05:08:00Z",
+                    "component": "nightly_job",
+                    "level": "INFO",
+                    "message": "Completed cleanly",
+                }
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            bp = Path(tmp) / "fa.json"
+            bp.write_text(json.dumps(fa_no_alerts), encoding="utf-8")
+            res = execute_bundle(bundle_path=bp, out_dir=Path(tmp) / "out_fa", execution_mode="offline")
+            self.assertFalse(res.rca_report["detection"]["is_real_incident"])
+            self.assertEqual(res.rca_report["detection"]["failure_class"], "false_alarm")
+            self.assertEqual(res.rca_report["diagnosis"]["verdict"], "false_alarm")
+
 
 if __name__ == "__main__":
     unittest.main()

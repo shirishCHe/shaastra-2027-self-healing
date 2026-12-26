@@ -401,12 +401,12 @@ PLAYBOOK_INFRA_CONFIG_CHANGE = InvestigationPlaybook(
         "Investigates regressions triggered by Terraform/IaC updates, container sizing, "
         "environment variables, feature flags, or cluster configuration drift."
     ),
-    relevant_signal_types=frozenset({"alert", "metric_anomaly", "pipeline_failure", "sla_breach"}),
-    relevant_change_types=frozenset({"infrastructure", "configuration", "feature_flag", "deployment"}),
-    relevant_component_types=frozenset({"infrastructure", "service", "pipeline", "ingestion"}),
-    relevant_artifact_formats=frozenset({"yaml", "yml", "hcl", "tf", "terraform", "toml", "ini", "json", "dockerfile"}),
+    relevant_signal_types=frozenset({"alert", "metric_anomaly", "sla_breach"}),
+    relevant_change_types=frozenset({"infrastructure", "configuration", "feature_flag"}),
+    relevant_component_types=frozenset({"infrastructure", "service"}),
+    relevant_artifact_formats=frozenset({"yaml", "yml", "hcl", "tf", "terraform", "toml", "ini", "dockerfile"}),
     relevant_facets=frozenset(
-        {"has_infra_or_config_change", "has_recent_changes", "has_metric_deviation"}
+        {"has_infra_or_config_change", "has_metric_deviation"}
     ),
     domain_concepts=frozenset(
         {"config", "configuration", "terraform", "kubernetes", "k8s", "helm", "memory", "cpu", "timeout", "env", "flag", "cluster", "scaling"}
@@ -457,7 +457,7 @@ PLAYBOOK_INFRA_CONFIG_CHANGE = InvestigationPlaybook(
             ),
             candidate_failure_class="infrastructure_or_configuration_change",
             supporting_source_types=("change_record", "code_or_config", "metric", "log"),
-            supporting_facets=("has_infra_or_config_change", "has_recent_changes"),
+            supporting_facets=("has_infra_or_config_change", "has_metric_deviation"),
             refuting_facets=("no_recent_changes",),
         ),
     ),
