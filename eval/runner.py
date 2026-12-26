@@ -40,11 +40,17 @@ def _load_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _resolve_split_pairs(split: str, *, mutation_seed: int = 101) -> list[tuple[dict[str, Any], dict[str, Any], Path | None]]:
+def _resolve_split_pairs(
+    split: str,
+    *,
+    mutation_seed: int = 101,
+    eval_root: Path | None = None,
+) -> list[tuple[dict[str, Any], dict[str, Any], Path | None]]:
     """Load ``(bundle_dict, ground_truth_dict, source_bundle_path)`` pairs for a split."""
-    if split == "dev":
-        bundle_dir = EVAL_ROOT / "dev_bundles"
-        gt_dir = GROUND_TRUTH_ROOT / "dev"
+    base_root = eval_root.resolve() if eval_root is not None else EVAL_ROOT
+    gt_root = base_root / "ground_truth"
+
+    def _load_dir_pairs(bundle_dir: Path, gt_dir: Path) -> list[tuple[dict[str, Any], dict[str, Any], Path | None]]:
         pairs: list[tuple[dict[str, Any], dict[str, Any], Path | None]] = []
         for bpath in sorted(bundle_dir.glob("*.json")):
             bundle = _load_json(bpath)
@@ -54,20 +60,18 @@ def _resolve_split_pairs(split: str, *, mutation_seed: int = 101) -> list[tuple[
             pairs.append((bundle, _load_json(gt_path), bpath))
         return pairs
 
+    if split == "dev":
+        return _load_dir_pairs(base_root / "dev_bundles", gt_root / "dev")
+
     if split == "held_out":
-        bundle_dir = EVAL_ROOT / "held_out_bundles"
-        gt_dir = GROUND_TRUTH_ROOT / "held_out"
-        pairs = []
-        for bpath in sorted(bundle_dir.glob("*.json")):
-            bundle = _load_json(bpath)
-            gt_path = gt_dir / f"{bundle['bundle_id']}.json"
-            if not gt_path.exists():
-                raise FileNotFoundError(f"Missing ground-truth file for {bundle['bundle_id']}: {gt_path}")
-            pairs.append((bundle, _load_json(gt_path), bpath))
-        return pairs
+        if (base_root / "held_out_bundles").is_dir() and (gt_root / "held_out").is_dir():
+            return _load_dir_pairs(base_root / "held_out_bundles", gt_root / "held_out")
+        if (base_root / "bundles").is_dir() and gt_root.is_dir():
+            return _load_dir_pairs(base_root / "bundles", gt_root)
+        return _load_dir_pairs(base_root, gt_root)
 
     if split == "mutated_dev":
-        base_pairs = _resolve_split_pairs("dev", mutation_seed=mutation_seed)
+        base_pairs = _resolve_split_pairs("dev", mutation_seed=mutation_seed, eval_root=eval_root)
         mutated: list[tuple[dict[str, Any], dict[str, Any], Path | None]] = []
         for bundle, gt, _ in base_pairs:
             m_bundle, m_gt, _ = mutate_bundle_and_ground_truth(bundle, gt, seed=mutation_seed)
@@ -196,6 +200,7 @@ def run_evaluation(
     out_dir: Path | None = None,
     output_stem: str = "baseline_offline",
     execution_mode: str = "offline",
+    eval_root: Path | None = None,
 ) -> dict[str, Any]:
     """Execute the full benchmark suite across requested splits and write JSON + Markdown reports."""
     resolved_out_dir = out_dir if out_dir is not None else (EVAL_ROOT / "results")
@@ -211,7 +216,7 @@ def run_evaluation(
     with tempfile.TemporaryDirectory(prefix="shaastra_eval_") as tmp:
         tmp_root = Path(tmp)
         for split in splits:
-            pairs = _resolve_split_pairs(split, mutation_seed=mutation_seed)
+            pairs = _resolve_split_pairs(split, mutation_seed=mutation_seed, eval_root=eval_root)
             cases: list[CaseEvaluation] = []
             repeated_sigs: dict[str, list[tuple[str, str, str]]] = {}
 
@@ -298,6 +303,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Base filename stem for report outputs (default: baseline_offline).",
     )
     parser.add_argument(
+        "--eval-root",
+        default=None,
+        help="Optional external dataset root directory containing held_out_bundles/ and ground_truth/held_out/.",
+    )
+    parser.add_argument(
         "--mode",
         choices=["offline", "auto", "llm"],
         default="offline",
@@ -312,6 +322,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         out_dir=Path(args.out_dir),
         output_stem=args.output_stem,
         execution_mode=args.mode,
+        eval_root=Path(args.eval_root) if args.eval_root else None,
     )
     for split_name, split_data in report["splits"].items():
         m = split_data["summary"]
