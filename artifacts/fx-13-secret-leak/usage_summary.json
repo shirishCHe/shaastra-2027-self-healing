@@ -5,13 +5,13 @@
   "project": "shaastra-2027-level1",
   "started_at": "2026-12-20T18:00:00+00:00",
   "completed_at": "2026-12-20T18:00:00+00:00",
-  "wall_clock_seconds": 0.0083,
+  "wall_clock_seconds": 0.0095,
   "reproducibility": {
     "seed": 42,
     "temperature": 0.0,
     "config_path": "C:/Users/ASUS/Desktop/shaastra-2027-self-healing/config/run.yaml",
     "config_sha256": "a4903a983e31b91ed7c85c775bb448079a0c33a3220c9f6f52277931a75c41b9",
-    "framework_git_revision": "4dd8440",
+    "framework_git_revision": "8e59447",
     "prompt_template_hashes": {
       "auditor_diagnose_v1": "77314ce8135e6a019d7bface97b231faf9c72546d6247361e2e33dcd428f9cf2",
       "executor_investigate_v1": "f9f456d58be34e7bcc53291afb7d6014ac03a47fd74972b845bd6986468726e0",
@@ -73,7 +73,7 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.159,
+      "latency_ms": 0.382,
       "bytes_read": 107
     },
     {
@@ -83,7 +83,7 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.019,
+      "latency_ms": 0.033,
       "bytes_read": 0
     },
     {
@@ -93,7 +93,7 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.033,
+      "latency_ms": 0.038,
       "bytes_read": 493
     },
     {
@@ -103,7 +103,7 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.022,
+      "latency_ms": 0.024,
       "bytes_read": 171
     },
     {
@@ -123,7 +123,7 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.015,
+      "latency_ms": 0.014,
       "bytes_read": 0
     }
   ],

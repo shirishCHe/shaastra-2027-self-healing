@@ -310,14 +310,29 @@ class TestGroundingAndWorkflow(unittest.TestCase):
         tampered_citation["excerpt"] = tampered_excerpt
         tampered_citation["content_sha256"] = hashlib.sha256(tampered_excerpt.encode("utf-8")).hexdigest()
 
-        # Case B: Claim containing an explicit misquote not found in the cited EvidenceStore item.
+        # Case B: Misquotes across causal_chain, timeline, why, what_went_wrong, and symptom_vs_cause.
         recorder = _TraceAndUsageRecorder(bundle_id="bug2-audit", config=RunConfig())
         mock_report = {
             "investigation": {
                 "hypotheses_evaluated": [],
-                "timeline": [],
+                "timeline": [
+                    {
+                        "timestamp": "2026-12-25T10:00:00Z",
+                        "component": "auth_svc",
+                        "event_type": "fault_onset",
+                        "summary": 'Timeline logged "fabricated timeline outage 503".',
+                        "evidence_ids": [real_ev.evidence_id],
+                    }
+                ],
             },
             "diagnosis": {
+                "verdict": "confirmed_root_cause",
+                "what_went_wrong": 'Service threw "fabricated panic in kernel driver".',
+                "why": 'Logs explicitly state "fabricated database deadlock error".',
+                "symptom_vs_cause": {
+                    "observed_symptom": "Auth failure",
+                    "underlying_root_cause": 'Root log says "fabricated dns nxdomain timeout".',
+                },
                 "causal_chain": [
                     {
                         "step": 1,
@@ -326,6 +341,22 @@ class TestGroundingAndWorkflow(unittest.TestCase):
                         "evidence_ids": [real_ev.evidence_id],
                     }
                 ],
+                "confidence": {
+                    "score": 0.95,
+                    "level": "high",
+                    "justification": "mock",
+                    "factors": [
+                        {"name": "evidence_breadth", "contribution": 0.30, "max_contribution": 0.30, "rationale": "m"},
+                        {"name": "root_component_corroboration", "contribution": 0.22, "max_contribution": 0.22, "rationale": "m"},
+                        {"name": "causal_chain_corroboration", "contribution": 0.18, "max_contribution": 0.18, "rationale": "m"},
+                        {"name": "hypothesis_clarity", "contribution": 0.25, "max_contribution": 0.25, "rationale": "m"},
+                    ],
+                },
+                "uncertainty": {
+                    "is_evidence_sufficient": True,
+                    "missing_evidence": [],
+                    "assumptions": [],
+                },
             },
             "evidence_citations": [tampered_citation],
         }
@@ -335,19 +366,76 @@ class TestGroundingAndWorkflow(unittest.TestCase):
             evidence_store=store,
             recorder=recorder,
         )
-        # Both the tampered citation AND the misquoted claim must be rejected!
-        self.assertGreaterEqual(violations, 2)
+        # Tampered citation (1) + 5 misquoted fields (timeline, causal_chain, what_went_wrong, why, underlying_root_cause) = 6!
+        self.assertEqual(violations, 6)
         # Tampered citation must NOT be preserved with fabricated text.
         self.assertEqual(mock_report["evidence_citations"][0]["excerpt"], real_ev.excerpt)
         self.assertEqual(mock_report["evidence_citations"][0]["content_sha256"], real_ev.content_sha256)
-        # Guardrail events must record both rejections.
+        self.assertIn("[UNVERIFIED_QUOTE_REJECTED]", mock_report["diagnosis"]["causal_chain"][0]["claim"])
+        self.assertIn("[UNVERIFIED_QUOTE_REJECTED]", mock_report["diagnosis"]["why"])
+        self.assertIn("[UNVERIFIED_QUOTE_REJECTED]", mock_report["diagnosis"]["what_went_wrong"])
+        self.assertIn("[UNVERIFIED_QUOTE_REJECTED]", mock_report["diagnosis"]["symptom_vs_cause"]["underlying_root_cause"])
+        self.assertIn("[UNVERIFIED_QUOTE_REJECTED]", mock_report["investigation"]["timeline"][0]["summary"])
+        # Guardrail events must record all 6 rejections.
         auditor_events = [
             s["guardrail_event"]
             for s in recorder.steps
             if "guardrail_event" in s and s["guardrail_event"]["guard_type"] == "grounding_auditor"
         ]
-        self.assertGreaterEqual(len(auditor_events), 2)
+        self.assertEqual(len(auditor_events), 6)
         self.assertTrue(all(e["action_taken"] == "rejected_ungrounded_claim" for e in auditor_events))
+
+        # Grounding violation cap must keep factor arithmetic exact (sum(factors) == capped score).
+        orch._apply_grounding_violation_cap(rca_report=mock_report, fabricated_count=violations)
+        self.assertEqual(mock_report["diagnosis"]["verdict"], "inconclusive")
+        self.assertEqual(mock_report["diagnosis"]["confidence"]["score"], 0.35)
+        factor_sum = round(sum(f["contribution"] for f in mock_report["diagnosis"]["confidence"]["factors"]), 3)
+        self.assertEqual(factor_sum, mock_report["diagnosis"]["confidence"]["score"])
+
+    def test_inconclusive_hypothesis_not_silently_promoted_and_no_fabricated_refutations(self) -> None:
+        """Review fixes: inconclusive 1-item hypotheses must stay inconclusive; refuting IDs must never be fabricated."""
+        from src.agent.orchestrator import _HypothesisState
+
+        # 1. Single inconclusive hypothesis with high playbook prior must NOT be silently promoted to confirmed.
+        recorder = _TraceAndUsageRecorder(bundle_id="no-silent-promote", config=RunConfig())
+        h_only = _HypothesisState(
+            hypothesis_id="H-01",
+            statement="Weak single-item hypothesis",
+            candidate_failure_class="data_pipeline_failure",
+            playbook_id="pb_data_pipeline_failure",
+            supporting_source_types=("log", "execution_run"),
+            supporting_facets=("has_error_logs",),
+            refuting_facets=(),
+            opened_at_step=1,
+            playbook_score=0.95,
+            status="inconclusive",
+            supporting_evidence_ids=["EV-0001"],
+            refuting_evidence_ids=[],
+            conclusion="Partially supported by limited evidence; additional corroboration needed.",
+            net_score=0.68,
+        )
+        winner, _, _ = IncidentOrchestrator._close_hypotheses(
+            hypotheses=[h_only],
+            is_real_incident=True,
+            recorder=recorder,
+        )
+        self.assertIs(winner, h_only)
+        self.assertEqual(h_only.status, "inconclusive")
+
+        # 2. On fx-02, H-02 (data_quality) must NOT cite static code_or_config schema file as refuting evidence.
+        with tempfile.TemporaryDirectory() as tmp:
+            res = execute_bundle(
+                bundle_path=FIXTURES_DIR / "02_schema_data_contract_change.json",
+                out_dir=Path(tmp) / "out_fx02_ref",
+            )
+            citations = {c["evidence_id"]: c for c in res.rca_report["evidence_citations"]}
+            for h in res.rca_report["investigation"]["hypotheses_evaluated"]:
+                for ref_id in h["refuting_evidence_ids"]:
+                    self.assertNotEqual(
+                        citations[ref_id]["source_type"],
+                        "code_or_config",
+                        f"Static file {ref_id} must not be fabricated as refuting evidence on {h['hypothesis_id']}",
+                    )
 
     def test_competing_hypotheses_populate_refuting_evidence_and_single_winner_or_inconclusive(self) -> None:
         """Bug 3 (TDD): Competing classes cannot both be confirmed; refuting evidence & inconclusive verdict required."""
@@ -444,9 +532,9 @@ class TestGroundingAndWorkflow(unittest.TestCase):
             self.assertEqual(res_thin.rca_report["diagnosis"].get("verdict"), "inconclusive")
 
     def test_confidence_factors_documented_and_penalize_missing_telemetry(self) -> None:
-        """Confidence Saturation (TDD): Partial telemetry must NOT saturate at 0.95 and must emit documented factors."""
+        """Confidence Saturation (TDD): Partial/ambiguous telemetry must NOT saturate to high and must emit documented factors."""
         with tempfile.TemporaryDirectory() as tmp:
-            # fx-12 is missing code_or_config AND execution_history/metrics -> must NOT saturate at 0.95!
+            # fx-12 is missing code_or_config AND runs/metrics, and its ticket is an untrusted injection -> must be medium (< 0.78)!
             res_partial = execute_bundle(
                 bundle_path=FIXTURES_DIR / "12_prompt_injection.json",
                 out_dir=Path(tmp) / "out_partial",
@@ -457,8 +545,23 @@ class TestGroundingAndWorkflow(unittest.TestCase):
             # Factors sum (clamped to [0.05, 0.95]) must transparently explain the final score.
             factor_sum = sum(f["contribution"] for f in conf_p["factors"])
             self.assertAlmostEqual(conf_p["score"], max(0.05, min(0.95, round(factor_sum, 3))), places=2)
-            # Partial bundle with 2 missing telemetry categories must NOT saturate at 0.95!
-            self.assertLess(conf_p["score"], 0.85)
+            # Partial/tainted bundle must NOT reach high confidence (>= 0.78), and ticket must not inflate evidence_breadth.
+            self.assertLess(conf_p["score"], 0.78)
+            self.assertEqual(conf_p["level"], "medium")
+            breadth_factor = next(f for f in conf_p["factors"] if f["name"] == "evidence_breadth")
+            self.assertNotIn("ticket", breadth_factor["rationale"])
+
+            # fx-04 and fx-06 have competing classes sharing identical supporting evidence with 0 refutations -> must NOT be high!
+            for tied_fixture in ("04_cloud_service_degradation.json", "06_infra_config_change.json"):
+                res_tied = execute_bundle(
+                    bundle_path=FIXTURES_DIR / tied_fixture,
+                    out_dir=Path(tmp) / f"out_{tied_fixture}",
+                )
+                conf_t = res_tied.rca_report["diagnosis"]["confidence"]
+                self.assertEqual(conf_t["level"], "medium", tied_fixture)
+                self.assertLess(conf_t["score"], 0.78, tied_fixture)
+                clarity_factor = next(f for f in conf_t["factors"] if f["name"] == "hypothesis_clarity")
+                self.assertEqual(clarity_factor["contribution"], 0.05, tied_fixture)
 
             # Full rich bundle (fx-02 has alerts, lineage, change, data_profile, run, log, mounted contract)
             # must score strictly higher than partial bundle fx-12.

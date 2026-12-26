@@ -55,12 +55,13 @@ Execution is coordinated by [`IncidentOrchestrator`](file:///c:/Users/ASUS/Deskt
 
    | Factor | Range | Calculation |
    |---|---|---|
-   | `evidence_breadth` | `0.00 .. +0.30` | `0.30 * min(1.0, distinct_substantive_source_types / 5)` (excluding `trigger_signal` & `lineage`) |
+   | `evidence_breadth` | `0.00 .. +0.30` | `0.30 * min(1.0, distinct_primary_telemetry_types / 5)` (primary runtime/config telemetry only: `alert`, `log`, `metric`, `execution_run`, `data_profile`, `change_record`, `code_or_config`; excludes `trigger_signal`, `lineage`, human-authored `ticket`, `past_incident`, and undated/typeless tainted PRs) |
    | `root_component_corroboration` | `0.00 .. +0.22` | `+0.22` for ≥2 distinct fault/change source types on `first_affected_component`, `+0.14` for 1, `0.00` for none |
    | `causal_chain_corroboration` | `0.00 .. +0.18` | `+0.18` if both pre-fault `change_record` and `fault_onset` exist, `+0.10` for `fault_onset` only, `0.00` for trigger-only |
-   | `hypothesis_clarity` | `0.00 .. +0.25` | `+0.25` confirmed with margin ≥ 0.12; `+0.18` for margin ≥ 0.04; `+0.10` narrow margin; `+0.05` if inconclusive with evidence |
+   | `hypothesis_clarity` | `0.00 .. +0.25` | `+0.25` confirmed with evidence-level separation & margin ≥ 0.12; `+0.18` with evidence separation & margin ≥ 0.04; `+0.10` with narrow evidence-backed margin; `+0.05` if a competing failure class shares identical retrieved supporting evidence with zero refutations (or if inconclusive with evidence) |
    | `missing_telemetry_penalty` | `-0.20 .. 0.00` | `-0.05` per absent core category (`log`, `change_record`, `code_or_config`, `execution_run`/`metric`), preventing `0.95` saturation on partial data |
    | `fallback_or_budget_penalty` | `-0.27 .. 0.00` | `-0.12` if only `pb_generic_fallback` matched; `-0.15` if `max_tool_calls` budget was exhausted |
+   | `grounding_violation_penalty` | `exact delta` | Appended only if `_audit_grounding` rejects a tampered citation, bad hash, or misquoted passage across `causal_chain`, `timeline`, `why`, `what_went_wrong`, or `symptom_vs_cause`; caps score to `≤ 0.35`, forces `verdict: "inconclusive"`, and preserves `sum(factors) == score` |
 
    - Verdict & level thresholds: `confirmed` + `score >= 0.78` → `high` (`confirmed_root_cause`); `confirmed` + `score >= 0.50` → `medium` (`confirmed_root_cause`); `score >= 0.25` or unconfirmed → `low` (`inconclusive`); `score < 0.25` → `insufficient_evidence` (`inconclusive`). False alarms compute explicit corroboration factors (`resolved_alert_corroboration`, `healthy_runtime_telemetry`, `zero_error_logs`).
 5. **Final Gate**: Runs `SecurityGateway.finalize_output` redaction across all artifacts, validates against all schemas in `contracts/`, and halts at `approval_gate` (`status: "awaiting_human_decision"`, `changes_applied: false`).

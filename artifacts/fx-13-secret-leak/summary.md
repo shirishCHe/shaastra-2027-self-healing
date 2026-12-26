@@ -34,7 +34,7 @@
 | `evidence_breadth` | `+0.240` | `+0.30` | 4 distinct substantive source type(s) retrieved (alert, change_record, code_or_config, log). |
 | `root_component_corroboration` | `+0.220` | `+0.22` | 2 distinct fault/change source types corroborate 'warehouse_auth_proxy'. |
 | `causal_chain_corroboration` | `+0.180` | `+0.18` | Both pre-fault change record and direct fault-onset telemetry link cause to effect. |
-| `hypothesis_clarity` | `+0.250` | `+0.25` | Leading hypothesis H-01 confirmed with clear margin (0.59). |
+| `hypothesis_clarity` | `+0.250` | `+0.25` | Leading hypothesis H-01 confirmed with clear evidence-backed margin (0.60). |
 | `missing_telemetry_penalty` | `-0.050` | `+0.00` | 1 core telemetry category/categories absent (-0.05 each). |
 | `fallback_or_budget_penalty` | `+0.000` | `+0.00` | Matched domain playbook within tool budget (0 penalty). |
 
@@ -52,7 +52,7 @@
 <details>
 <summary><strong>Hypotheses Evaluated</strong></summary>
 
-- **H-01** (`confirmed`, class=`authentication_permissions_connectivity`): An authentication, IAM/permission, or network connectivity fault affecting 'warehouse_auth_proxy' blocked execution and propagated to 'warehouse_auth_proxy'. — Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change; net_score=0.98). _(supporting: `EV-0003`, `EV-0004`, `EV-0005`, `EV-0006`; refuting: none)_
+- **H-01** (`confirmed`, class=`authentication_permissions_connectivity`): An authentication, IAM/permission, or network connectivity fault affecting 'warehouse_auth_proxy' blocked execution and propagated to 'warehouse_auth_proxy'. — Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change; net_score=0.99). _(supporting: `EV-0003`, `EV-0004`, `EV-0005`, `EV-0006`; refuting: none)_
 - **H-02** (`inconclusive`, class=`api_failure_rate_limit_dependency`): An external/upstream API failure, rate-limit throttling, or dependency regression at 'warehouse_auth_proxy' cascaded into 'warehouse_auth_proxy'. — Insufficient retrieved evidence to confirm or refute this hypothesis. _(supporting: `EV-0003`, `EV-0004`; refuting: `EV-0005`)_
 
 </details>

@@ -215,7 +215,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.159,
+        "duration_ms": 0.382,
         "result_digest": "131ab071b8e830014878665459be4a996c0fc7c61722b03b174538c40e9eb188",
         "evidence_ids_returned": [
           "EV-0002"
@@ -238,7 +238,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "empty",
-        "duration_ms": 0.019,
+        "duration_ms": 0.033,
         "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "evidence_ids_returned": [],
         "redactions_applied": 0,
@@ -318,7 +318,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.033,
+        "duration_ms": 0.038,
         "result_digest": "4e91ad53e7c5448685981e26f1c99aebe6519654c42ae87a174abde0f2f5d727",
         "evidence_ids_returned": [
           "EV-0003",
@@ -342,7 +342,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.022,
+        "duration_ms": 0.024,
         "result_digest": "0042201897a5ab3b9891d85d88a560d21f1d1c7016b6bf766e7187ab388c97a3",
         "evidence_ids_returned": [
           "EV-0005"
@@ -388,7 +388,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "empty",
-        "duration_ms": 0.015,
+        "duration_ms": 0.014,
         "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "evidence_ids_returned": [],
         "redactions_applied": 0,
@@ -402,12 +402,12 @@
       "actor": "executor",
       "model": "gemini-hydrogen",
       "event_type": "hypothesis_updated",
-      "summary": "Updated H-01 -> confirmed (4 supporting, 0 refuting, score=0.98).",
+      "summary": "Updated H-01 -> confirmed (4 supporting, 0 refuting, score=0.99).",
       "hypothesis_event": {
         "hypothesis_id": "H-01",
         "statement": "An authentication, IAM/permission, or network connectivity fault affecting 'warehouse_auth_proxy' blocked execution and propagated to 'warehouse_auth_proxy'.",
         "status": "confirmed",
-        "rationale": "Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change; net_score=0.98).",
+        "rationale": "Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change; net_score=0.99).",
         "evidence_ids": [
           "EV-0003",
           "EV-0004",
@@ -451,12 +451,12 @@
       "actor": "auditor",
       "model": "gemini-carbon",
       "event_type": "hypothesis_closed",
-      "summary": "Closed H-01 as 'confirmed': Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change; net_score=0.98).",
+      "summary": "Closed H-01 as 'confirmed': Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change; net_score=0.99).",
       "hypothesis_event": {
         "hypothesis_id": "H-01",
         "statement": "An authentication, IAM/permission, or network connectivity fault affecting 'warehouse_auth_proxy' blocked execution and propagated to 'warehouse_auth_proxy'.",
         "status": "confirmed",
-        "rationale": "Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change; net_score=0.98).",
+        "rationale": "Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change; net_score=0.99).",
         "evidence_ids": [
           "EV-0003",
           "EV-0004",
@@ -512,7 +512,7 @@
       "opened_at_step": 18,
       "closed_at_step": 27,
       "final_status": "confirmed",
-      "resolution_rationale": "Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change; net_score=0.98).",
+      "resolution_rationale": "Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change; net_score=0.99).",
       "evidence_ids": [
         "EV-0003",
         "EV-0004",

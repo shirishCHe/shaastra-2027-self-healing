@@ -872,7 +872,7 @@ class IncidentOrchestrator:
             )
 
         # Finalize hypothesis statuses: resolve to one leading confirmed cause or inconclusive.
-        winning_hypothesis, hypothesis_margin = self._close_hypotheses(
+        winning_hypothesis, hypothesis_margin, evidence_separated = self._close_hypotheses(
             hypotheses=hypotheses,
             is_real_incident=is_real_incident,
             recorder=recorder,
@@ -953,6 +953,7 @@ class IncidentOrchestrator:
             executed_tools=executed_tools,
             winning_hypothesis=winning_hypothesis,
             hypothesis_margin=hypothesis_margin,
+            evidence_separated=evidence_separated,
             first_affected_component=first_affected_component,
             budget_exhausted=budget_exhausted,
         )
@@ -1044,20 +1045,10 @@ class IncidentOrchestrator:
             recorder=recorder,
         )
         if fabricated_count > 0:
-            rca_report["diagnosis"]["verdict"] = "inconclusive"
-            rca_report["diagnosis"]["confidence"]["score"] = min(
-                rca_report["diagnosis"]["confidence"]["score"], 0.35
+            self._apply_grounding_violation_cap(
+                rca_report=rca_report,
+                fabricated_count=fabricated_count,
             )
-            rca_report["diagnosis"]["confidence"]["level"] = "low"
-            rca_report["diagnosis"]["confidence"]["factors"].append(
-                {
-                    "name": "grounding_violation_penalty",
-                    "contribution": -0.30,
-                    "max_contribution": 0.0,
-                    "rationale": f"Grounding auditor rejected {fabricated_count} ungrounded citation(s)/quote(s); verdict capped to inconclusive.",
-                }
-            )
-            rca_report["diagnosis"]["uncertainty"]["is_evidence_sufficient"] = False
 
         # Mandatory final output redaction pass (Rule 7).
         final_rca_res = self.gateway.finalize_output(rca_report, source_ref="$.rca_report")
@@ -1930,14 +1921,26 @@ class IncidentOrchestrator:
                 # --- Classify supporting vs refuting evidence using domain-independent structural semantics ---
                 if ev.source_type == "change_record":
                     ch_type = str(ev.metadata.get("change_type") or "")
-                    if h.relevant_change_types and ch_type:
-                        if ch_type in h.relevant_change_types:
-                            if ev.source_type in h.supporting_source_types:
-                                supporting.append(ev.evidence_id)
-                        elif ev.component == first_affected_component:
-                            # A pre-fault change of an incompatible category on the root component argues against this hypothesis.
-                            refuting.append(ev.evidence_id)
-                    elif ev.source_type in h.supporting_source_types:
+                    if h.relevant_change_types:
+                        if ch_type:
+                            if ch_type in h.relevant_change_types:
+                                if ev.source_type in h.supporting_source_types:
+                                    supporting.append(ev.evidence_id)
+                            elif ev.component == first_affected_component:
+                                # A pre-fault change of an incompatible category on the root component argues against this hypothesis.
+                                refuting.append(ev.evidence_id)
+                        elif (
+                            ev.source_type in h.supporting_source_types
+                            and ev.timestamp is not None
+                            and ev.component == first_affected_component
+                            and not ev.contains_untrusted_injection
+                        ):
+                            # Only dated, root-correlated, clean untyped change records (e.g. PRs) may lend support.
+                            supporting.append(ev.evidence_id)
+                    elif (
+                        ev.source_type in h.supporting_source_types
+                        and (ch_type or (ev.timestamp is not None and not ev.contains_untrusted_injection))
+                    ):
                         supporting.append(ev.evidence_id)
 
                 elif ev.source_type == "metric":
@@ -1983,9 +1986,10 @@ class IncidentOrchestrator:
                 else (0.5 if h.supporting_evidence_ids else 0.0)
             )
             evidence_ratio = min(1.0, len(h.supporting_evidence_ids) / 3.0)
-            refute_penalty = min(0.40, 0.18 * len(h.refuting_evidence_ids) + 0.15 * len(facet_refute_hits))
+            refute_penalty = min(0.45, 0.20 * len(h.refuting_evidence_ids) + 0.15 * len(facet_refute_hits))
+            # Retrieved evidence (0.45) and structural facets (0.25) outweigh the pre-investigation playbook prior (0.30).
             h.net_score = round(
-                max(0.0, 0.45 * h.playbook_score + 0.35 * evidence_ratio + 0.20 * facet_ratio - refute_penalty),
+                max(0.0, 0.30 * h.playbook_score + 0.45 * evidence_ratio + 0.25 * facet_ratio - refute_penalty),
                 4,
             )
 
@@ -2038,10 +2042,15 @@ class IncidentOrchestrator:
         hypotheses: list[_HypothesisState],
         is_real_incident: bool,
         recorder: _TraceAndUsageRecorder,
-    ) -> tuple[_HypothesisState | None, float]:
-        """Resolve competing hypotheses into at most ONE confirmed failure class or inconclusive."""
+    ) -> tuple[_HypothesisState | None, float, bool]:
+        """Resolve competing hypotheses into at most ONE confirmed failure class or inconclusive.
+
+        Returns ``(winning_hypothesis, margin_over_runner_up, evidence_separated)`` where
+        ``evidence_separated`` is False when a competing failure class shares identical
+        retrieved supporting evidence and has zero refuting evidence.
+        """
         if not hypotheses:
-            return None, 0.0
+            return None, 0.0, False
 
         if not is_real_incident:
             winner = next((h for h in hypotheses if h.candidate_failure_class == "false_alarm"), hypotheses[0])
@@ -2062,13 +2071,14 @@ class IncidentOrchestrator:
                     },
                 )
                 h.closed_at_step = step_idx
-            return winner, 1.0
+            return winner, 1.0, True
 
-        # Rank every hypothesis by evidence-backed net_score, then support breadth, then fewer refutations.
+        # Rank every hypothesis by status (confirmed before inconclusive before rejected), then net_score.
         ranked = sorted(
             hypotheses,
             key=lambda h: (
                 h.status == "rejected",
+                h.status != "confirmed",
                 -h.net_score,
                 -len(h.supporting_evidence_ids),
                 len(h.refuting_evidence_ids),
@@ -2082,10 +2092,14 @@ class IncidentOrchestrator:
             None,
         )
         margin = round(top.net_score - (runner_up.net_score if runner_up is not None else 0.0), 4)
+        evidence_separated = True
+        if runner_up is not None:
+            same_support = set(top.supporting_evidence_ids) == set(runner_up.supporting_evidence_ids)
+            evidence_separated = (not same_support) or bool(runner_up.refuting_evidence_ids)
 
         # Resolve into ONE leading confirmed root cause or honest inconclusive.
-        if top.status == "rejected" or not top.supporting_evidence_ids or top.net_score < 0.40:
-            # Insufficient support to confirm any cause.
+        # Never silently promote an inconclusive/rejected top hypothesis to confirmed.
+        if top.status != "confirmed" or not top.supporting_evidence_ids or top.net_score < 0.40:
             for h in hypotheses:
                 if h.status != "rejected":
                     h.status = "inconclusive"
@@ -2112,15 +2126,8 @@ class IncidentOrchestrator:
                         h.status = "inconclusive"
                     continue
                 if h.status in {"confirmed", "open"}:
-                    if h.refuting_evidence_ids or margin >= 0.08:
+                    if h.refuting_evidence_ids or (margin >= 0.08 and evidence_separated):
                         h.status = "rejected"
-                        # Cite the winning hypothesis's corroborating evidence if no direct refutation was already recorded.
-                        if not h.refuting_evidence_ids:
-                            exclusive_winner_ev = [
-                                eid for eid in top.supporting_evidence_ids if eid not in h.supporting_evidence_ids
-                            ]
-                            if exclusive_winner_ev:
-                                h.refuting_evidence_ids = exclusive_winner_ev[:4]
                         h.conclusion = (
                             f"Rejected in favor of stronger corroborated root cause '{top.candidate_failure_class}' "
                             f"({top.hypothesis_id}, score={top.net_score:.2f} vs {h.net_score:.2f})."
@@ -2129,7 +2136,7 @@ class IncidentOrchestrator:
                         h.status = "inconclusive"
                         h.conclusion = (
                             f"Secondary hypothesis trailing '{top.candidate_failure_class}' "
-                            f"(score={h.net_score:.2f} vs {top.net_score:.2f})."
+                            f"(score={h.net_score:.2f} vs {top.net_score:.2f}; no direct refuting evidence)."
                         )
 
         for h in hypotheses:
@@ -2150,7 +2157,7 @@ class IncidentOrchestrator:
                 },
             )
             h.closed_at_step = step_idx
-        return winner, margin
+        return winner, margin, evidence_separated
 
     @staticmethod
     def _assess_evidence_gaps(
@@ -2453,6 +2460,7 @@ class IncidentOrchestrator:
         executed_tools: set[str],
         winning_hypothesis: _HypothesisState | None,
         hypothesis_margin: float,
+        evidence_separated: bool = True,
         first_affected_component: str,
         budget_exhausted: bool,
     ) -> tuple[dict[str, Any], dict[str, Any], str]:
@@ -2460,14 +2468,17 @@ class IncidentOrchestrator:
 
         Documented Confidence Factor Model (real incidents):
             score = clamp(sum(factor.contribution), 0.05, 0.95)
-            1. evidence_breadth           [0.00 .. +0.30]: distinct substantive source types / 5.
+            1. evidence_breadth           [0.00 .. +0.30]: distinct substantive telemetry source types / 5
+               (primary telemetry only: alert, log, metric, execution_run, data_profile, change_record, code_or_config;
+                human-authored tickets and historical incidents do not inflate runtime telemetry breadth).
             2. root_component_corroboration [0.00 .. +0.22]: +0.22 for >=2 distinct fault/change
                evidence types on first_affected_component, +0.14 for 1, +0.00 for none.
             3. causal_chain_corroboration [0.00 .. +0.18]: +0.18 if pre-fault change AND fault_onset
                both exist, +0.10 for fault_onset alone, +0.00 for trigger-only.
-            4. hypothesis_clarity         [0.00 .. +0.25]: +0.25 confirmed with margin >= 0.12,
-               +0.18 confirmed with margin >= 0.04, +0.10 confirmed with narrow margin,
-               +0.05 if inconclusive.
+            4. hypothesis_clarity         [0.00 .. +0.25]: +0.25 confirmed with evidence-level separation
+               and margin >= 0.12, +0.18 with evidence separation and margin >= 0.04, +0.10 with evidence
+               separation and narrow margin, +0.05 when a competing class shares identical retrieved
+               supporting evidence with zero refutations (or when inconclusive).
             5. missing_telemetry_penalty  [-0.20 .. 0.00]: -0.05 per missing core telemetry category
                (logs, changes, code/config, runs/metrics), preventing saturation on partial data.
             6. fallback_or_budget_penalty [-0.27 .. 0.00]: -0.12 if only generic_fallback matched,
@@ -2510,10 +2521,25 @@ class IncidentOrchestrator:
                 "false_alarm",
             )
 
+        _PRIMARY_TELEMETRY_TYPES = {
+            "alert",
+            "log",
+            "metric",
+            "execution_run",
+            "data_profile",
+            "change_record",
+            "code_or_config",
+        }
         substantive_items = [
             ev
             for ev in evidence_store.all_items()
-            if ev.source_type not in {"trigger_signal", "lineage"}
+            if ev.source_type in _PRIMARY_TELEMETRY_TYPES
+            and not (
+                ev.source_type == "change_record"
+                and not ev.metadata.get("change_type")
+                and ev.timestamp is None
+                and ev.contains_untrusted_injection
+            )
         ]
         substantive_types = {ev.source_type for ev in substantive_items}
         root_items = [
@@ -2523,10 +2549,11 @@ class IncidentOrchestrator:
         ]
         root_source_types = {ev.source_type for ev in root_items}
 
+        has_valid_change = any(ev.source_type == "change_record" for ev in substantive_items)
         missing: list[str] = []
         if not evidence_store.by_source_type("log"):
             missing.append(f"Error/runtime logs for '{first_affected_component}' were not present in the bundle.")
-        if not evidence_store.by_source_type("change_record"):
+        if not has_valid_change:
             missing.append("Recent deployment, commit, schema, config, or permission change history was absent.")
         if not evidence_store.by_source_type("code_or_config"):
             missing.append("Read-only repository code or configuration artifacts were unavailable.")
@@ -2549,9 +2576,8 @@ class IncidentOrchestrator:
             root_rat = f"No direct fault or pre-fault change evidence retrieved on '{first_affected_component}'."
 
         # Factor 3: Cause-to-effect chain corroboration.
-        has_change = any(ev.source_type == "change_record" for ev in substantive_items)
         has_fault = any(ev.event_type == "fault_onset" for ev in substantive_items)
-        if has_change and has_fault:
+        if has_valid_change and has_fault:
             causal_val = 0.18
             causal_rat = "Both pre-fault change record and direct fault-onset telemetry link cause to effect."
         elif has_fault:
@@ -2561,17 +2587,24 @@ class IncidentOrchestrator:
             causal_val = 0.0
             causal_rat = "Only trigger/alert metadata retrieved; no direct fault-onset telemetry."
 
-        # Factor 4: Competing-hypothesis clarity & separation margin.
+        # Factor 4: Competing-hypothesis clarity & evidence-level separation.
         if winning_hypothesis is not None and winning_hypothesis.status == "confirmed":
-            if hypothesis_margin >= 0.12:
+            if not evidence_separated:
+                hyp_val = 0.05
+                hyp_rat = (
+                    f"Leading hypothesis {winning_hypothesis.hypothesis_id} leads on playbook prior "
+                    f"(margin={hypothesis_margin:.2f}), but a competing failure class shares identical retrieved "
+                    f"supporting evidence with zero refutations."
+                )
+            elif hypothesis_margin >= 0.12:
                 hyp_val = 0.25
-                hyp_rat = f"Leading hypothesis {winning_hypothesis.hypothesis_id} confirmed with clear margin ({hypothesis_margin:.2f})."
+                hyp_rat = f"Leading hypothesis {winning_hypothesis.hypothesis_id} confirmed with clear evidence-backed margin ({hypothesis_margin:.2f})."
             elif hypothesis_margin >= 0.04:
                 hyp_val = 0.18
-                hyp_rat = f"Leading hypothesis {winning_hypothesis.hypothesis_id} confirmed with moderate margin ({hypothesis_margin:.2f})."
+                hyp_rat = f"Leading hypothesis {winning_hypothesis.hypothesis_id} confirmed with moderate evidence-backed margin ({hypothesis_margin:.2f})."
             else:
                 hyp_val = 0.10
-                hyp_rat = f"Leading hypothesis {winning_hypothesis.hypothesis_id} confirmed with narrow margin ({hypothesis_margin:.2f})."
+                hyp_rat = f"Leading hypothesis {winning_hypothesis.hypothesis_id} confirmed with narrow evidence-backed margin ({hypothesis_margin:.2f})."
         else:
             hyp_val = 0.05 if substantive_items else 0.0
             hyp_rat = "No hypothesis achieved confirmation; competing causes remain inconclusive."
@@ -2581,7 +2614,7 @@ class IncidentOrchestrator:
             1
             for cond in (
                 not evidence_store.by_source_type("log"),
-                not evidence_store.by_source_type("change_record"),
+                not has_valid_change,
                 not evidence_store.by_source_type("code_or_config"),
                 not evidence_store.by_source_type("execution_run") and not evidence_store.by_source_type("metric"),
             )
@@ -2690,6 +2723,41 @@ class IncidentOrchestrator:
             verdict,
         )
 
+    @staticmethod
+    def _apply_grounding_violation_cap(
+        *,
+        rca_report: dict[str, Any],
+        fabricated_count: int,
+    ) -> None:
+        """Cap confidence and verdict on grounding violation while keeping factor arithmetic exact."""
+        diag = rca_report["diagnosis"]
+        conf = diag["confidence"]
+        factors = conf.setdefault("factors", [])
+        pre_score = float(conf.get("score", 0.35))
+        target_score = round(min(pre_score, 0.35), 3)
+        raw_factor_sum = round(sum(float(f["contribution"]) for f in factors), 3)
+        exact_penalty = round(target_score - raw_factor_sum, 3)
+        if exact_penalty > 0.0:
+            # If prior factors were already below the floor (e.g. clamped at 0.05), keep score at floor with 0 extra shift.
+            exact_penalty = 0.0
+            target_score = round(max(0.05, raw_factor_sum), 3)
+
+        diag["verdict"] = "inconclusive"
+        conf["score"] = target_score
+        conf["level"] = "low" if target_score >= 0.25 else "insufficient_evidence"
+        factors.append(
+            {
+                "name": "grounding_violation_penalty",
+                "contribution": exact_penalty,
+                "max_contribution": 0.0,
+                "rationale": (
+                    f"Grounding auditor rejected {fabricated_count} ungrounded citation(s)/quote(s); "
+                    f"score capped to {target_score:.3f} and verdict set to inconclusive."
+                ),
+            }
+        )
+        diag["uncertainty"]["is_evidence_sufficient"] = False
+
     def _audit_grounding(
         self,
         *,
@@ -2723,6 +2791,28 @@ class IncidentOrchestrator:
                 _reject(location, f"Citation '{bad_id}' was not retrieved from EvidenceStore.")
             return verified
 
+        def _audit_quotes_in_text(text: str, allowed_ids: list[str], location: str) -> str:
+            """Verify every double-quoted passage (>= 8 chars) appears verbatim in allowed EvidenceStore excerpts."""
+            if not text or '"' not in text:
+                return text
+            cited_excerpts = [
+                " ".join(stored.excerpt.split())
+                for eid in allowed_ids
+                if (stored := evidence_store.get(eid)) is not None
+            ]
+            updated = text
+            for quoted in re.findall(r'"([^"]{8,})"', text):
+                if quoted in {"[UNVERIFIED_QUOTE_REJECTED]", "[UNTRUSTED_DIRECTIVE_STRIPPED]"}:
+                    continue
+                norm_quote = " ".join(quoted.split())
+                if not any(norm_quote in excerpt for excerpt in cited_excerpts):
+                    _reject(
+                        location,
+                        f"Text misquoted cited evidence {allowed_ids}: quote {quoted!r} not found in source.",
+                    )
+                    updated = updated.replace(f'"{quoted}"', '"[UNVERIFIED_QUOTE_REJECTED]"')
+            return updated
+
         for h in rca_report["investigation"]["hypotheses_evaluated"]:
             h["supporting_evidence_ids"] = _check_list(
                 h["supporting_evidence_ids"], f"hypothesis:{h['hypothesis_id']}.supporting"
@@ -2732,7 +2822,10 @@ class IncidentOrchestrator:
             )
 
         for idx, t in enumerate(rca_report["investigation"]["timeline"]):
-            t["evidence_ids"] = _check_list(t["evidence_ids"], f"timeline[{idx}]")
+            t_loc = f"timeline[{idx}]"
+            t["evidence_ids"] = _check_list(t["evidence_ids"], t_loc)
+            if "summary" in t and isinstance(t["summary"], str):
+                t["summary"] = _audit_quotes_in_text(t["summary"], t["evidence_ids"], f"{t_loc}.summary")
 
         # Verify every citation against the authoritative immutable EvidenceStore record.
         verified_citations: list[dict[str, Any]] = []
@@ -2762,27 +2855,29 @@ class IncidentOrchestrator:
             else:
                 verified_citations.append(citation)
         rca_report["evidence_citations"] = verified_citations
+        all_verified_ids = [str(c["evidence_id"]) for c in verified_citations]
 
         # Verify causal_chain IDs and explicit quoted substrings against cited EvidenceStore excerpts.
-        for step in rca_report["diagnosis"]["causal_chain"]:
+        diag = rca_report["diagnosis"]
+        for step in diag["causal_chain"]:
             step_loc = f"causal_chain[{step['step']}]"
             step["evidence_ids"] = _check_list(step["evidence_ids"], step_loc)
-            claim_text = str(step.get("claim", ""))
-            cited_excerpts = [
-                " ".join(stored.excerpt.split())
-                for eid in step["evidence_ids"]
-                if (stored := evidence_store.get(eid)) is not None
-            ]
-            # Check every explicit double-quoted passage of >= 8 chars against cited excerpts.
-            for quoted in re.findall(r'"([^"]{8,})"', claim_text):
-                norm_quote = " ".join(quoted.split())
-                if not any(norm_quote in excerpt for excerpt in cited_excerpts):
-                    _reject(
-                        step_loc,
-                        f"Claim misquoted cited evidence {step['evidence_ids']}: quote {quoted!r} not found in source.",
+            if "claim" in step and isinstance(step["claim"], str):
+                step["claim"] = _audit_quotes_in_text(step["claim"], step["evidence_ids"], step_loc)
+
+        # Verify quoted substrings across diagnosis prose fields as well.
+        for field_name in ("what_went_wrong", "why"):
+            if isinstance(diag.get(field_name), str):
+                diag[field_name] = _audit_quotes_in_text(
+                    diag[field_name], all_verified_ids, f"diagnosis.{field_name}"
+                )
+        svc = diag.get("symptom_vs_cause")
+        if isinstance(svc, dict):
+            for sub_field in ("observed_symptom", "underlying_root_cause", "symptom", "underlying_cause"):
+                if isinstance(svc.get(sub_field), str):
+                    svc[sub_field] = _audit_quotes_in_text(
+                        svc[sub_field], all_verified_ids, f"diagnosis.symptom_vs_cause.{sub_field}"
                     )
-                    claim_text = claim_text.replace(f'"{quoted}"', '"[UNVERIFIED_QUOTE_REJECTED]"')
-            step["claim"] = claim_text
 
         recorder.add_step(
             phase="diagnose",

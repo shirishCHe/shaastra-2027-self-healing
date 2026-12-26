@@ -37,11 +37,10 @@
         "status": "confirmed",
         "supporting_evidence_ids": [
           "EV-0004",
-          "EV-0005",
-          "EV-0007"
+          "EV-0005"
         ],
         "refuting_evidence_ids": [],
-        "conclusion": "Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs; net_score=0.85)."
+        "conclusion": "Supported by 2 retrieved evidence item(s) and structural indicators (has_error_logs; net_score=0.69)."
       },
       {
         "hypothesis_id": "H-02",
@@ -62,13 +61,12 @@
         "candidate_failure_class": "data_pipeline_failure",
         "status": "rejected",
         "supporting_evidence_ids": [
-          "EV-0004",
-          "EV-0007"
+          "EV-0004"
         ],
         "refuting_evidence_ids": [
           "EV-0005"
         ],
-        "conclusion": "Rejected in favor of stronger corroborated root cause 'api_failure_rate_limit_dependency' (H-01, score=0.85 vs 0.48)."
+        "conclusion": "Rejected by contradicting evidence (EV-0005)."
       }
     ],
     "timeline": [
@@ -183,15 +181,15 @@
       }
     ],
     "confidence": {
-      "score": 0.79,
-      "level": "high",
-      "justification": "Calibrated from 5 substantive evidence item(s) across 4 source type(s) (alert, change_record, log, ticket); root corroboration=yes; missing categories=2; hypothesis margin=0.37.",
+      "score": 0.73,
+      "level": "medium",
+      "justification": "Calibrated from 3 substantive evidence item(s) across 3 source type(s) (alert, change_record, log); root corroboration=yes; missing categories=2; hypothesis margin=0.69.",
       "factors": [
         {
           "name": "evidence_breadth",
-          "contribution": 0.24,
+          "contribution": 0.18,
           "max_contribution": 0.3,
-          "rationale": "4 distinct substantive source type(s) retrieved (alert, change_record, log, ticket)."
+          "rationale": "3 distinct substantive source type(s) retrieved (alert, change_record, log)."
         },
         {
           "name": "root_component_corroboration",
@@ -209,7 +207,7 @@
           "name": "hypothesis_clarity",
           "contribution": 0.25,
           "max_contribution": 0.25,
-          "rationale": "Leading hypothesis H-01 confirmed with clear margin (0.37)."
+          "rationale": "Leading hypothesis H-01 confirmed with clear evidence-backed margin (0.69)."
         },
         {
           "name": "missing_telemetry_penalty",

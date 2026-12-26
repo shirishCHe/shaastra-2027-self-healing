@@ -42,7 +42,7 @@
           "EV-0006"
         ],
         "refuting_evidence_ids": [],
-        "conclusion": "Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change; net_score=0.98)."
+        "conclusion": "Supported by 4 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change; net_score=0.99)."
       },
       {
         "hypothesis_id": "H-02",
@@ -161,7 +161,7 @@
     "confidence": {
       "score": 0.84,
       "level": "high",
-      "justification": "Calibrated from 5 substantive evidence item(s) across 4 source type(s) (alert, change_record, code_or_config, log); root corroboration=yes; missing categories=1; hypothesis margin=0.59.",
+      "justification": "Calibrated from 5 substantive evidence item(s) across 4 source type(s) (alert, change_record, code_or_config, log); root corroboration=yes; missing categories=1; hypothesis margin=0.60.",
       "factors": [
         {
           "name": "evidence_breadth",
@@ -185,7 +185,7 @@
           "name": "hypothesis_clarity",
           "contribution": 0.25,
           "max_contribution": 0.25,
-          "rationale": "Leading hypothesis H-01 confirmed with clear margin (0.59)."
+          "rationale": "Leading hypothesis H-01 confirmed with clear evidence-backed margin (0.60)."
         },
         {
           "name": "missing_telemetry_penalty",

@@ -50,7 +50,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.216,
+        "duration_ms": 0.173,
         "result_digest": "131ab071b8e830014878665459be4a996c0fc7c61722b03b174538c40e9eb188",
         "evidence_ids_returned": [
           "EV-0002"
@@ -73,7 +73,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.034,
+        "duration_ms": 0.03,
         "result_digest": "4e91ad53e7c5448685981e26f1c99aebe6519654c42ae87a174abde0f2f5d727",
         "evidence_ids_returned": [
           "EV-0003",
@@ -156,7 +156,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.04,
+        "duration_ms": 0.034,
         "result_digest": "0042201897a5ab3b9891d85d88a560d21f1d1c7016b6bf766e7187ab388c97a3",
         "evidence_ids_returned": [
           "EV-0005"
@@ -179,7 +179,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.027,
+        "duration_ms": 0.025,
         "result_digest": "2ac5efebe401f6d340115bbed03ee7882df62e8f68d2c2ac72dd14fd1ce96763",
         "evidence_ids_returned": [
           "EV-0006"
@@ -202,7 +202,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.022,
+        "duration_ms": 0.019,
         "result_digest": "b767ad03aa6048a5a4586ac95e093baaeb7f5b56ed05aa002d06fc5f9992e781",
         "evidence_ids_returned": [
           "EV-0007"
@@ -225,7 +225,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.026,
+        "duration_ms": 0.022,
         "result_digest": "324c8dbf1e79d175af94199667c6b4b7b3761ad9a45f8c35bb8c6c4b23ac9954",
         "evidence_ids_returned": [
           "EV-0008"
@@ -248,7 +248,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "empty",
-        "duration_ms": 0.02,
+        "duration_ms": 0.018,
         "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "evidence_ids_returned": [],
         "redactions_applied": 0,
@@ -269,7 +269,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 1.044,
+        "duration_ms": 0.732,
         "result_digest": "9d6269e4af4e085c319292a82f433f4948bd2d7e49579a3c7fcf02a60ca9f631",
         "evidence_ids_returned": [
           "EV-0009"

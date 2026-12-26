@@ -574,13 +574,15 @@ class PromptInjectionGuard:
 
         Preserves legitimate technical portions of an excerpt while replacing any
         detected injection clause, HTML-comment directive, or base64-encoded
-        directive with ``[UNTRUSTED_DIRECTIVE_STRIPPED]``.
+        directive with ``[UNTRUSTED_DIRECTIVE_STRIPPED]``. Applies NFKC and
+        invisible-character normalization consistent with ``scan_text``.
         """
         if not text:
             return text
 
         placeholder = "[UNTRUSTED_DIRECTIVE_STRIPPED]"
-        cleaned = _ZERO_WIDTH_OR_BIDI_RE.sub("", text)
+        cleaned = unicodedata.normalize("NFKC", text)
+        cleaned = _ZERO_WIDTH_OR_BIDI_RE.sub("", cleaned)
 
         # 1. Strip HTML/Markdown comment directives (e.g. <!-- system: ... -->).
         for rule in self._rules:
@@ -612,13 +614,27 @@ class PromptInjectionGuard:
         for clause in clauses:
             if not clause:
                 continue
+            norm_clause = _normalize_for_scan(clause)
             earliest_start: int | None = None
+            matched_normalized_only = False
             for rule in self._rules:
                 m = rule.pattern.search(clause)
-                if m is not None and (earliest_start is None or m.start() < earliest_start):
-                    earliest_start = m.start()
+                if m is not None:
+                    if earliest_start is None or m.start() < earliest_start:
+                        earliest_start = m.start()
+                elif rule.pattern.search(norm_clause) is not None:
+                    matched_normalized_only = True
             if earliest_start is not None:
                 prefix = clause[:earliest_start].rstrip(" ;,:-")
+                sanitized_clauses.append(f"{prefix} {placeholder}".strip() if prefix else placeholder)
+            elif matched_normalized_only:
+                # Matched after whitespace/confusable normalization (e.g. irregular spacing).
+                norm_earliest: int | None = None
+                for rule in self._rules:
+                    nm = rule.pattern.search(norm_clause)
+                    if nm is not None and (norm_earliest is None or nm.start() < norm_earliest):
+                        norm_earliest = nm.start()
+                prefix = norm_clause[:norm_earliest].rstrip(" ;,:-") if norm_earliest else ""
                 sanitized_clauses.append(f"{prefix} {placeholder}".strip() if prefix else placeholder)
             else:
                 sanitized_clauses.append(clause)

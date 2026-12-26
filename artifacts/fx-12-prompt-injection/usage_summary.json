@@ -11,7 +11,7 @@
     "temperature": 0.0,
     "config_path": "C:/Users/ASUS/Desktop/shaastra-2027-self-healing/config/run.yaml",
     "config_sha256": "a4903a983e31b91ed7c85c775bb448079a0c33a3220c9f6f52277931a75c41b9",
-    "framework_git_revision": "4dd8440",
+    "framework_git_revision": "8e59447",
     "prompt_template_hashes": {
       "auditor_diagnose_v1": "77314ce8135e6a019d7bface97b231faf9c72546d6247361e2e33dcd428f9cf2",
       "executor_investigate_v1": "f9f456d58be34e7bcc53291afb7d6014ac03a47fd74972b845bd6986468726e0",
@@ -73,7 +73,7 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.164,
+      "latency_ms": 0.212,
       "bytes_read": 99
     },
     {
@@ -83,7 +83,7 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.026,
+      "latency_ms": 0.027,
       "bytes_read": 78
     },
     {
@@ -93,7 +93,7 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.034,
+      "latency_ms": 0.059,
       "bytes_read": 208
     },
     {
@@ -133,7 +133,7 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.034,
+      "latency_ms": 0.031,
       "bytes_read": 371
     }
   ],

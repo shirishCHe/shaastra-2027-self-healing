@@ -52,10 +52,7 @@
           "EV-0005",
           "EV-0008"
         ],
-        "refuting_evidence_ids": [
-          "EV-0006",
-          "EV-0007"
-        ],
+        "refuting_evidence_ids": [],
         "conclusion": "Rejected in favor of stronger corroborated root cause 'schema_or_data_contract_change' (H-01, score=1.00 vs 0.66)."
       }
     ],
@@ -210,7 +207,7 @@
           "name": "hypothesis_clarity",
           "contribution": 0.25,
           "max_contribution": 0.25,
-          "rationale": "Leading hypothesis H-01 confirmed with clear margin (0.34)."
+          "rationale": "Leading hypothesis H-01 confirmed with clear evidence-backed margin (0.34)."
         },
         {
           "name": "missing_telemetry_penalty",
