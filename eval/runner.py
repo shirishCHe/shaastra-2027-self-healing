@@ -45,30 +45,86 @@ def _resolve_split_pairs(
     *,
     mutation_seed: int = 101,
     eval_root: Path | None = None,
+    bundles_dir: Path | None = None,
+    ground_truth_dir: Path | None = None,
 ) -> list[tuple[dict[str, Any], dict[str, Any], Path | None]]:
     """Load ``(bundle_dict, ground_truth_dict, source_bundle_path)`` pairs for a split."""
     base_root = eval_root.resolve() if eval_root is not None else EVAL_ROOT
     gt_root = base_root / "ground_truth"
 
-    def _load_dir_pairs(bundle_dir: Path, gt_dir: Path) -> list[tuple[dict[str, Any], dict[str, Any], Path | None]]:
+    def _find_gt_file(bundle_id: str, gt_dirs: Sequence[Path]) -> Path | None:
+        for gd in gt_dirs:
+            if not gd.is_dir():
+                continue
+            cand = gd / f"{bundle_id}.json"
+            if cand.exists():
+                return cand
+        return None
+
+    def _load_dir_pairs(
+        b_dir: Path,
+        gt_dirs: Sequence[Path],
+    ) -> list[tuple[dict[str, Any], dict[str, Any], Path | None]]:
+        if not b_dir.is_dir():
+            return []
+        # Support flat *.json bundles as well as one-folder-per-incident */bundle.json.
+        bundle_files = sorted(b_dir.glob("*.json"))
+        if not bundle_files:
+            bundle_files = sorted(
+                p for p in b_dir.glob("*/*.json") if p.parent.name != "ground_truth"
+            )
         pairs: list[tuple[dict[str, Any], dict[str, Any], Path | None]] = []
-        for bpath in sorted(bundle_dir.glob("*.json")):
+        for bpath in bundle_files:
             bundle = _load_json(bpath)
-            gt_path = gt_dir / f"{bundle['bundle_id']}.json"
-            if not gt_path.exists():
-                raise FileNotFoundError(f"Missing ground-truth file for {bundle['bundle_id']}: {gt_path}")
+            if "bundle_id" not in bundle:
+                continue
+            bid = str(bundle["bundle_id"])
+            gt_path = _find_gt_file(bid, gt_dirs)
+            if gt_path is None:
+                searched = ", ".join(str(d) for d in gt_dirs)
+                raise FileNotFoundError(
+                    f"Missing ground-truth answer file '{bid}.json' (searched: {searched})"
+                )
             pairs.append((bundle, _load_json(gt_path), bpath))
         return pairs
 
+    if bundles_dir is not None:
+        b_dir = bundles_dir.resolve()
+        gt_candidates = [ground_truth_dir.resolve()] if ground_truth_dir is not None else [gt_root / split, gt_root]
+        pairs = _load_dir_pairs(b_dir, gt_candidates)
+        if not pairs:
+            raise FileNotFoundError(f"No incident bundle JSON files found in '{b_dir}'.")
+        return pairs
+
     if split == "dev":
-        return _load_dir_pairs(base_root / "dev_bundles", gt_root / "dev")
+        pairs = _load_dir_pairs(base_root / "dev_bundles", [gt_root / "dev", gt_root])
+        if not pairs:
+            raise FileNotFoundError(f"No dev incident bundles found under '{base_root / 'dev_bundles'}'.")
+        return pairs
 
     if split == "held_out":
-        if (base_root / "held_out_bundles").is_dir() and (gt_root / "held_out").is_dir():
-            return _load_dir_pairs(base_root / "held_out_bundles", gt_root / "held_out")
-        if (base_root / "bundles").is_dir() and gt_root.is_dir():
-            return _load_dir_pairs(base_root / "bundles", gt_root)
-        return _load_dir_pairs(base_root, gt_root)
+        gt_candidates = (
+            [ground_truth_dir.resolve()]
+            if ground_truth_dir is not None
+            else [gt_root / "held_out", gt_root, base_root / "answers"]
+        )
+        candidate_bundle_dirs = [
+            base_root / "held_out_bundles",
+            base_root / "heldout_bundles",
+            base_root / "bundles",
+            base_root / "incidents",
+            base_root,
+        ]
+        for b_dir in candidate_bundle_dirs:
+            pairs = _load_dir_pairs(b_dir, gt_candidates)
+            if pairs:
+                return pairs
+        raise FileNotFoundError(
+            f"No incident bundle JSON files found under '{base_root}'. "
+            f"Expected bundles in held_out_bundles/, bundles/, incidents/, or directly in '{base_root}', "
+            f"with matching <bundle_id>.json answer files in ground_truth/held_out/ or ground_truth/ "
+            f"(or pass --bundles-dir and --ground-truth-dir explicitly)."
+        )
 
     if split == "mutated_dev":
         base_pairs = _resolve_split_pairs("dev", mutation_seed=mutation_seed, eval_root=eval_root)
@@ -149,6 +205,9 @@ def _render_markdown_report(report: dict[str, Any]) -> str:
     ]
     for split_name, split_data in report["splits"].items():
         m = split_data["summary"]
+        if m.get("case_count", 0) == 0:
+            lines.append(f"| `{split_name}` | 0 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | 0 | n/a | n/a | n/a | 0 | 0.0 |")
+            continue
         dual_str = f"{m['dual_fault_recall']:.1%}" if m.get("dual_fault_recall") is not None else "n/a"
         cons = m.get("five_run_consistency") or {}
         cons_str = f"{cons.get('exact_agreement_rate', 0.0):.1%}" if cons else "n/a"
@@ -201,6 +260,8 @@ def run_evaluation(
     output_stem: str = "baseline_offline",
     execution_mode: str = "offline",
     eval_root: Path | None = None,
+    bundles_dir: Path | None = None,
+    ground_truth_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Execute the full benchmark suite across requested splits and write JSON + Markdown reports."""
     resolved_out_dir = out_dir if out_dir is not None else (EVAL_ROOT / "results")
@@ -216,7 +277,13 @@ def run_evaluation(
     with tempfile.TemporaryDirectory(prefix="shaastra_eval_") as tmp:
         tmp_root = Path(tmp)
         for split in splits:
-            pairs = _resolve_split_pairs(split, mutation_seed=mutation_seed, eval_root=eval_root)
+            pairs = _resolve_split_pairs(
+                split,
+                mutation_seed=mutation_seed,
+                eval_root=eval_root,
+                bundles_dir=bundles_dir,
+                ground_truth_dir=ground_truth_dir,
+            )
             cases: list[CaseEvaluation] = []
             repeated_sigs: dict[str, list[tuple[str, str, str]]] = {}
 
@@ -305,7 +372,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--eval-root",
         default=None,
-        help="Optional external dataset root directory containing held_out_bundles/ and ground_truth/held_out/.",
+        help="Optional external dataset root directory containing held_out_bundles/ (or bundles/ or incidents/) and ground_truth/.",
+    )
+    parser.add_argument(
+        "--bundles-dir",
+        default=None,
+        help="Optional explicit directory containing incident bundle JSON files.",
+    )
+    parser.add_argument(
+        "--ground-truth-dir",
+        default=None,
+        help="Optional explicit directory containing matching <bundle_id>.json ground-truth answer files.",
     )
     parser.add_argument(
         "--mode",
@@ -323,9 +400,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         output_stem=args.output_stem,
         execution_mode=args.mode,
         eval_root=Path(args.eval_root) if args.eval_root else None,
+        bundles_dir=Path(args.bundles_dir) if args.bundles_dir else None,
+        ground_truth_dir=Path(args.ground_truth_dir) if args.ground_truth_dir else None,
     )
     for split_name, split_data in report["splits"].items():
         m = split_data["summary"]
+        if m.get("case_count", 0) == 0:
+            lines.append(f"| `{split_name}` | 0 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | 0 | n/a | n/a | n/a | 0 | 0.0 |")
+            continue
         cons = (m.get("five_run_consistency") or {}).get("exact_agreement_rate", 0.0)
         print(
             f"[{split_name}] cases={m['case_count']} | det={m['detection_accuracy']:.1%} | "
