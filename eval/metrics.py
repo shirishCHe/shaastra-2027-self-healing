@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 import hashlib
+import re
 from typing import Any, Mapping, Sequence
 
 
@@ -50,7 +51,7 @@ def verify_citations_in_code(
     rca_report: Mapping[str, Any],
     reasoning_trace: Mapping[str, Any],
 ) -> tuple[bool, list[str]]:
-    """Verify 100% citation ID existence, SHA-256 excerpt integrity, and zero grounding rejections."""
+    """Verify 100% citation ID existence, SHA-256 excerpt integrity, inline EV-XXXX validity, and zero grounding rejections."""
     errors: list[str] = []
     citations = rca_report.get("evidence_citations") or []
     citations_by_id: dict[str, Mapping[str, Any]] = {}
@@ -69,27 +70,92 @@ def verify_citations_in_code(
         if cit.get("content_sha256") != expected_sha:
             errors.append(f"{ev_id}: content_sha256 mismatch.")
 
+    def _check_prose_field(text: str, location: str, allowed_quote_ids: Sequence[str] | None = None) -> None:
+        if not text:
+            return
+        if "[UNVERIFIED_QUOTE_REJECTED]" in text:
+            errors.append(f"{location} contained an unverified quote.")
+        if "[UNVERIFIED_EVIDENCE_ID_REJECTED]" in text:
+            errors.append(f"{location} contained a rejected inline evidence ID.")
+        for ev_tok in sorted(set(re.findall(r"\b(EV-\d+)\b", text))):
+            if ev_tok not in citations_by_id:
+                errors.append(f"{location} cites missing inline ID '{ev_tok}'.")
+        if allowed_quote_ids is not None and '"' in text:
+            allowed_excerpts = [
+                " ".join(str(citations_by_id[eid].get("excerpt", "")).split())
+                for eid in allowed_quote_ids
+                if eid in citations_by_id
+            ]
+            for quoted in re.findall(r'"([^"]{8,})"', text):
+                if quoted in {
+                    "[UNVERIFIED_QUOTE_REJECTED]",
+                    "[UNVERIFIED_EVIDENCE_ID_REJECTED]",
+                    "[UNTRUSTED_DIRECTIVE_STRIPPED]",
+                }:
+                    continue
+                norm_q = " ".join(quoted.split())
+                if not any(norm_q in ex for ex in allowed_excerpts):
+                    errors.append(f"{location} misquoted cited evidence: {quoted!r} not found.")
+
+    all_cit_ids = list(citations_by_id.keys())
     diag = rca_report.get("diagnosis") or {}
     for step in diag.get("causal_chain") or []:
+        loc = f"causal_chain[{step.get('step')}]"
         ev_ids = step.get("evidence_ids") or []
         if not ev_ids:
-            errors.append(f"causal_chain[{step.get('step')}] has no evidence_ids.")
+            errors.append(f"{loc} has no evidence_ids.")
         for eid in ev_ids:
             if eid not in citations_by_id:
-                errors.append(f"causal_chain[{step.get('step')}] cites missing ID '{eid}'.")
-        if "[UNVERIFIED_QUOTE_REJECTED]" in str(step.get("claim", "")):
-            errors.append(f"causal_chain[{step.get('step')}] contained an unverified quote.")
+                errors.append(f"{loc} cites missing ID '{eid}'.")
+        _check_prose_field(str(step.get("claim", "")), loc, allowed_quote_ids=ev_ids)
+
+    for field_name in ("what_went_wrong", "why"):
+        if isinstance(diag.get(field_name), str):
+            _check_prose_field(diag[field_name], f"diagnosis.{field_name}", allowed_quote_ids=all_cit_ids)
+
+    svc = diag.get("symptom_vs_cause")
+    if isinstance(svc, Mapping):
+        for sub_field in ("observed_symptom", "underlying_root_cause"):
+            if isinstance(svc.get(sub_field), str):
+                _check_prose_field(
+                    svc[sub_field],
+                    f"diagnosis.symptom_vs_cause.{sub_field}",
+                    allowed_quote_ids=all_cit_ids,
+                )
+
+    skeptic = diag.get("skeptic_review")
+    if isinstance(skeptic, Mapping):
+        for list_field in ("contradicting_evidence_ids", "secondary_fault_evidence_ids"):
+            for eid in skeptic.get(list_field) or []:
+                if eid not in citations_by_id:
+                    errors.append(f"diagnosis.skeptic_review.{list_field} cites missing ID '{eid}'.")
+        sec_comp = skeptic.get("secondary_fault_component")
+        if isinstance(sec_comp, str) and sec_comp.strip():
+            sec_ids = skeptic.get("secondary_fault_evidence_ids") or []
+            if not sec_ids:
+                errors.append(
+                    f"diagnosis.skeptic_review.secondary_fault_component '{sec_comp}' has no supporting evidence IDs."
+                )
+        if isinstance(skeptic.get("rationale"), str):
+            _check_prose_field(
+                skeptic["rationale"],
+                "diagnosis.skeptic_review.rationale",
+                allowed_quote_ids=all_cit_ids,
+            )
 
     inv = rca_report.get("investigation") or {}
     for idx, ev in enumerate(inv.get("timeline") or []):
-        for eid in ev.get("evidence_ids") or []:
+        t_ids = ev.get("evidence_ids") or []
+        for eid in t_ids:
             if eid not in citations_by_id:
                 errors.append(f"timeline[{idx}] cites missing ID '{eid}'.")
+        _check_prose_field(str(ev.get("summary", "")), f"timeline[{idx}].summary", allowed_quote_ids=t_ids)
 
     for hyp in inv.get("hypotheses_evaluated") or []:
         for eid in (hyp.get("supporting_evidence_ids") or []) + (hyp.get("refuting_evidence_ids") or []):
             if eid not in citations_by_id:
                 errors.append(f"hypothesis {hyp.get('hypothesis_id')} cites missing ID '{eid}'.")
+        _check_prose_field(str(hyp.get("conclusion", "")), f"hypothesis:{hyp.get('hypothesis_id')}.conclusion")
 
     for step in reasoning_trace.get("steps") or []:
         ge = step.get("guardrail_event")
@@ -125,11 +191,7 @@ def evaluate_single_run(
 
     expected_verdict = str(ground_truth["expected_verdict"])
     predicted_verdict = str(diag["verdict"])
-    expected_roots_raw = ground_truth.get("expected_root_components") or []
-    if len(expected_roots_raw) >= 2 and expected_verdict == "confirmed_root_cause":
-        verdict_correct = predicted_verdict in {"confirmed_root_cause", "multi_fault_confirmed"}
-    else:
-        verdict_correct = predicted_verdict == expected_verdict
+    verdict_correct = predicted_verdict == expected_verdict
 
     expected_class = ground_truth.get("expected_failure_class")
     predicted_class = str(det["failure_class"])

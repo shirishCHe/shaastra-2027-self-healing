@@ -27,7 +27,7 @@ from eval.metrics import (
     evaluate_single_run,
 )
 from eval.mutator import mutate_bundle_and_ground_truth
-from src.agent import execute_bundle, validate_with_schema_file
+from src.agent import create_llm_client, execute_bundle, validate_with_schema_file
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -195,10 +195,17 @@ def run_evaluation(
     fixed_timestamp: str = "2026-12-26T12:00:00+00:00",
     out_dir: Path | None = None,
     output_stem: str = "baseline_offline",
+    execution_mode: str = "offline",
 ) -> dict[str, Any]:
     """Execute the full benchmark suite across requested splits and write JSON + Markdown reports."""
     resolved_out_dir = out_dir if out_dir is not None else (EVAL_ROOT / "results")
     resolved_out_dir.mkdir(parents=True, exist_ok=True)
+    probe_client = create_llm_client(execution_mode=execution_mode)
+    engine_mode = (
+        f"{probe_client.provider}_live ({probe_client.model_name})"
+        if probe_client.is_live
+        else "offline_deterministic_local"
+    )
 
     splits_report: dict[str, Any] = {}
     with tempfile.TemporaryDirectory(prefix="shaastra_eval_") as tmp:
@@ -216,6 +223,7 @@ def run_evaluation(
                     split=split,
                     fixed_timestamp=fixed_timestamp,
                     work_dir=tmp_root / split / "run_1",
+                    execution_mode=execution_mode,
                 )
                 cases.append(first_eval)
 
@@ -229,6 +237,7 @@ def run_evaluation(
                         split=split,
                         fixed_timestamp=fixed_timestamp,
                         work_dir=tmp_root / split / f"run_{run_idx}",
+                        execution_mode=execution_mode,
                     )
                     sigs.append((rep.predicted_verdict, rep.predicted_failure_class, rep.predicted_root_component))
                 repeated_sigs[bid] = sigs
@@ -243,7 +252,8 @@ def run_evaluation(
     report = {
         "schema_version": "1.0.0",
         "generated_at": datetime.now(timezone.utc).isoformat() if fixed_timestamp is None else fixed_timestamp,
-        "engine_mode": "offline_deterministic_local",
+        "engine_mode": engine_mode,
+        "execution_mode": execution_mode,
         "mutation_seed": mutation_seed,
         "consistency_runs": consistency_runs,
         "splits": splits_report,
@@ -287,6 +297,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         default="baseline_offline",
         help="Base filename stem for report outputs (default: baseline_offline).",
     )
+    parser.add_argument(
+        "--mode",
+        choices=["offline", "auto", "llm"],
+        default="offline",
+        help="Execution mode for the evaluated agent: 'offline' (default deterministic baseline), 'auto', or 'llm' (live Gemini).",
+    )
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     report = run_evaluation(
@@ -295,6 +311,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         mutation_seed=args.mutation_seed,
         out_dir=Path(args.out_dir),
         output_stem=args.output_stem,
+        execution_mode=args.mode,
     )
     for split_name, split_data in report["splits"].items():
         m = split_data["summary"]

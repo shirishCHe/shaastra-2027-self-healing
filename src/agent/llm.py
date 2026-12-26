@@ -58,6 +58,11 @@ class LLMResponse:
 
     def to_usage_record(self, *, call_index: int, timestamp: str, role: str, phase: str) -> dict[str, Any]:
         """Serialize into the exact llmCallRecord shape in contracts/usage_ledger.schema.json."""
+        if not self.payload_redacted:
+            raise ValueError(
+                "Refusing to serialize unredacted LLM call into usage ledger; "
+                "all outbound LLM calls must go through invoke_redacted_llm."
+            )
         return {
             "call_index": call_index,
             "timestamp": timestamp,
@@ -73,7 +78,7 @@ class LLMResponse:
             "cached_input_tokens": self.cached_input_tokens,
             "total_tokens": self.total_tokens,
             "latency_ms": round(self.latency_ms, 2),
-            "payload_redacted": True,
+            "payload_redacted": bool(self.payload_redacted),
             "redactions_count": self.redactions_count,
         }
 
@@ -153,7 +158,7 @@ class OfflineDeterministicLLMClient:
             cached_input_tokens=0,
             total_tokens=0,
             latency_ms=0.0,
-            payload_redacted=True,
+            payload_redacted=False,
             redactions_count=0,
             raw_text="",
             parsed_json=None,
@@ -270,7 +275,7 @@ class GeminiLLMClient:
             cached_input_tokens=cached_tok,
             total_tokens=total_tok,
             latency_ms=round(latency_ms, 2),
-            payload_redacted=True,
+            payload_redacted=False,
             redactions_count=0,
             raw_text=raw_text,
             parsed_json=_extract_json_object(raw_text),
@@ -312,7 +317,13 @@ def invoke_redacted_llm(
     max_output_tokens: int = 1024,
 ) -> LLMResponse:
     """Enforce mandatory secret/PII redaction + untrusted framing before ANY outbound LLM call."""
-    # Always serialize through SecurityGateway.prepare_for_model so zero raw secrets can leave the process.
+    # Always redact BOTH system_instruction and payload through SecurityGateway so zero raw secrets can leave the process.
+    sys_redacted_res = gateway.redactor.redact_text(
+        system_instruction,
+        source_path=f"{source_ref}.system_instruction",
+    )
+    redacted_system_instruction = str(sys_redacted_res.value)
+
     prepared = gateway.prepare_for_model(
         payload,
         source_type="other",
@@ -328,11 +339,13 @@ def invoke_redacted_llm(
             else json.dumps(prepared.data, indent=2, ensure_ascii=False)
         )
     )
-    redactions_count = int(getattr(prepared.redaction, "redaction_count", 0))
+    redactions_count = int(getattr(prepared.redaction, "redaction_count", 0)) + int(
+        getattr(sys_redacted_res, "redaction_count", 0)
+    )
 
     resp = client.generate_json(
         role=role,
-        system_instruction=system_instruction,
+        system_instruction=redacted_system_instruction,
         user_prompt=redacted_user_prompt,
         seed=seed,
         temperature=temperature,

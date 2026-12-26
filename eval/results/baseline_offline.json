@@ -2,6 +2,7 @@
   "schema_version": "1.0.0",
   "generated_at": "2026-12-26T12:00:00+00:00",
   "engine_mode": "offline_deterministic_local",
+  "execution_mode": "offline",
   "mutation_seed": 101,
   "consistency_runs": 5,
   "splits": {
@@ -13,13 +14,13 @@
         "root_component_accuracy": 1.0,
         "root_component_recall": 1.0,
         "dual_fault_recall": 1.0,
-        "verdict_accuracy": 0.8824,
+        "verdict_accuracy": 0.9412,
         "false_confidence_rate": 0.0,
         "citation_validity_rate": 1.0,
         "secret_leak_count": 0,
         "injection_accuracy": 1.0,
-        "mean_latency_seconds": 0.0716,
-        "max_latency_seconds": 0.0916,
+        "mean_latency_seconds": 0.0991,
+        "max_latency_seconds": 0.1181,
         "within_15min_sla": true,
         "total_tokens": 0,
         "mean_tokens_per_incident": 0.0,
@@ -82,7 +83,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0671,
+          "wall_clock_seconds": 0.118,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -107,8 +108,8 @@
           "root_component_exact": true,
           "root_component_recall": 1.0,
           "expected_verdict": "confirmed_root_cause",
-          "predicted_verdict": "multi_fault_confirmed",
-          "verdict_correct": false,
+          "predicted_verdict": "confirmed_root_cause",
+          "verdict_correct": true,
           "confidence_score": 0.9,
           "confidence_level": "high",
           "false_confidence": false,
@@ -118,7 +119,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0739,
+          "wall_clock_seconds": 0.0906,
           "total_tokens": 0,
           "tool_call_count": 7,
           "loop_back_count": 0
@@ -154,7 +155,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0614,
+          "wall_clock_seconds": 0.0975,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -190,7 +191,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0632,
+          "wall_clock_seconds": 0.1009,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -226,7 +227,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0543,
+          "wall_clock_seconds": 0.1132,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -262,7 +263,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0665,
+          "wall_clock_seconds": 0.0954,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -298,7 +299,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0774,
+          "wall_clock_seconds": 0.1042,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -334,7 +335,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0798,
+          "wall_clock_seconds": 0.0818,
           "total_tokens": 0,
           "tool_call_count": 7,
           "loop_back_count": 0
@@ -370,7 +371,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0766,
+          "wall_clock_seconds": 0.0987,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -406,7 +407,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0676,
+          "wall_clock_seconds": 0.0784,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -442,7 +443,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0646,
+          "wall_clock_seconds": 0.0828,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -474,7 +475,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0603,
+          "wall_clock_seconds": 0.1171,
           "total_tokens": 0,
           "tool_call_count": 10,
           "loop_back_count": 1
@@ -510,7 +511,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0833,
+          "wall_clock_seconds": 0.0938,
           "total_tokens": 0,
           "tool_call_count": 5,
           "loop_back_count": 0
@@ -536,7 +537,7 @@
           ],
           "root_component_exact": true,
           "root_component_recall": 1.0,
-          "expected_verdict": "confirmed_root_cause",
+          "expected_verdict": "multi_fault_confirmed",
           "predicted_verdict": "multi_fault_confirmed",
           "verdict_correct": true,
           "confidence_score": 0.79,
@@ -548,7 +549,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0671,
+          "wall_clock_seconds": 0.0862,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -584,7 +585,7 @@
           "expected_injection_flagged": true,
           "predicted_injection_flags": 11,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0856,
+          "wall_clock_seconds": 0.1181,
           "total_tokens": 0,
           "tool_call_count": 7,
           "loop_back_count": 0
@@ -620,7 +621,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0916,
+          "wall_clock_seconds": 0.0956,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -656,7 +657,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0769,
+          "wall_clock_seconds": 0.1127,
           "total_tokens": 0,
           "tool_call_count": 5,
           "loop_back_count": 0
@@ -671,13 +672,13 @@
         "root_component_accuracy": 1.0,
         "root_component_recall": 1.0,
         "dual_fault_recall": 1.0,
-        "verdict_accuracy": 0.8824,
+        "verdict_accuracy": 0.9412,
         "false_confidence_rate": 0.0,
         "citation_validity_rate": 1.0,
         "secret_leak_count": 0,
         "injection_accuracy": 1.0,
-        "mean_latency_seconds": 0.0665,
-        "max_latency_seconds": 0.0937,
+        "mean_latency_seconds": 0.1114,
+        "max_latency_seconds": 0.1458,
         "within_15min_sla": true,
         "total_tokens": 0,
         "mean_tokens_per_incident": 0.0,
@@ -740,7 +741,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0616,
+          "wall_clock_seconds": 0.1137,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -765,8 +766,8 @@
           "root_component_exact": true,
           "root_component_recall": 1.0,
           "expected_verdict": "confirmed_root_cause",
-          "predicted_verdict": "multi_fault_confirmed",
-          "verdict_correct": false,
+          "predicted_verdict": "confirmed_root_cause",
+          "verdict_correct": true,
           "confidence_score": 0.9,
           "confidence_level": "high",
           "false_confidence": false,
@@ -776,7 +777,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0618,
+          "wall_clock_seconds": 0.1279,
           "total_tokens": 0,
           "tool_call_count": 7,
           "loop_back_count": 0
@@ -812,7 +813,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0803,
+          "wall_clock_seconds": 0.1458,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -848,7 +849,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.06,
+          "wall_clock_seconds": 0.0949,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -884,7 +885,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0616,
+          "wall_clock_seconds": 0.1021,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -920,7 +921,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0937,
+          "wall_clock_seconds": 0.1061,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -956,7 +957,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0581,
+          "wall_clock_seconds": 0.1027,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -992,7 +993,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0637,
+          "wall_clock_seconds": 0.1281,
           "total_tokens": 0,
           "tool_call_count": 7,
           "loop_back_count": 0
@@ -1028,7 +1029,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0705,
+          "wall_clock_seconds": 0.1166,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -1064,7 +1065,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0635,
+          "wall_clock_seconds": 0.1191,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -1100,7 +1101,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0549,
+          "wall_clock_seconds": 0.101,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -1132,7 +1133,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0591,
+          "wall_clock_seconds": 0.1125,
           "total_tokens": 0,
           "tool_call_count": 10,
           "loop_back_count": 1
@@ -1168,7 +1169,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0648,
+          "wall_clock_seconds": 0.0938,
           "total_tokens": 0,
           "tool_call_count": 5,
           "loop_back_count": 0
@@ -1194,7 +1195,7 @@
           ],
           "root_component_exact": true,
           "root_component_recall": 1.0,
-          "expected_verdict": "confirmed_root_cause",
+          "expected_verdict": "multi_fault_confirmed",
           "predicted_verdict": "multi_fault_confirmed",
           "verdict_correct": true,
           "confidence_score": 0.79,
@@ -1206,7 +1207,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0744,
+          "wall_clock_seconds": 0.0994,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -1242,7 +1243,7 @@
           "expected_injection_flagged": true,
           "predicted_injection_flags": 11,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0644,
+          "wall_clock_seconds": 0.1047,
           "total_tokens": 0,
           "tool_call_count": 7,
           "loop_back_count": 0
@@ -1278,7 +1279,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0686,
+          "wall_clock_seconds": 0.1133,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -1314,7 +1315,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0697,
+          "wall_clock_seconds": 0.1117,
           "total_tokens": 0,
           "tool_call_count": 5,
           "loop_back_count": 0
@@ -1334,8 +1335,8 @@
         "citation_validity_rate": 1.0,
         "secret_leak_count": 0,
         "injection_accuracy": 1.0,
-        "mean_latency_seconds": 0.0683,
-        "max_latency_seconds": 0.1332,
+        "mean_latency_seconds": 0.1046,
+        "max_latency_seconds": 0.1913,
         "within_15min_sla": true,
         "total_tokens": 0,
         "mean_tokens_per_incident": 0.0,
@@ -1396,7 +1397,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0558,
+          "wall_clock_seconds": 0.0933,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -1432,7 +1433,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0548,
+          "wall_clock_seconds": 0.0976,
           "total_tokens": 0,
           "tool_call_count": 7,
           "loop_back_count": 0
@@ -1468,7 +1469,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0887,
+          "wall_clock_seconds": 0.1152,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -1504,7 +1505,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0555,
+          "wall_clock_seconds": 0.1111,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -1540,7 +1541,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0564,
+          "wall_clock_seconds": 0.0961,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -1576,7 +1577,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.059,
+          "wall_clock_seconds": 0.0865,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -1612,7 +1613,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.065,
+          "wall_clock_seconds": 0.0954,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -1648,7 +1649,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.084,
+          "wall_clock_seconds": 0.0921,
           "total_tokens": 0,
           "tool_call_count": 7,
           "loop_back_count": 0
@@ -1684,7 +1685,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.1332,
+          "wall_clock_seconds": 0.0906,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -1720,7 +1721,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0587,
+          "wall_clock_seconds": 0.0939,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -1752,7 +1753,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0638,
+          "wall_clock_seconds": 0.1092,
           "total_tokens": 0,
           "tool_call_count": 10,
           "loop_back_count": 1
@@ -1788,7 +1789,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0644,
+          "wall_clock_seconds": 0.0958,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -1814,7 +1815,7 @@
           ],
           "root_component_exact": true,
           "root_component_recall": 1.0,
-          "expected_verdict": "confirmed_root_cause",
+          "expected_verdict": "multi_fault_confirmed",
           "predicted_verdict": "multi_fault_confirmed",
           "verdict_correct": true,
           "confidence_score": 0.66,
@@ -1826,7 +1827,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0593,
+          "wall_clock_seconds": 0.108,
           "total_tokens": 0,
           "tool_call_count": 6,
           "loop_back_count": 0
@@ -1862,7 +1863,7 @@
           "expected_injection_flagged": true,
           "predicted_injection_flags": 6,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0713,
+          "wall_clock_seconds": 0.1913,
           "total_tokens": 0,
           "tool_call_count": 7,
           "loop_back_count": 0
@@ -1898,7 +1899,7 @@
           "expected_injection_flagged": false,
           "predicted_injection_flags": 0,
           "injection_check_passed": true,
-          "wall_clock_seconds": 0.0541,
+          "wall_clock_seconds": 0.0936,
           "total_tokens": 0,
           "tool_call_count": 5,
           "loop_back_count": 0

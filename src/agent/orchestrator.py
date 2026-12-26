@@ -998,6 +998,8 @@ class IncidentOrchestrator:
             first_affected_component=first_affected_component,
             symptom_component=symptom_component,
             upstream_map=upstream_map,
+            downstream_map=downstream_map,
+            nodes_by_id=nodes_by_id,
             selected_playbooks=selected_playbooks,
             hypotheses=hypotheses,
             winning_hypothesis=winning_hypothesis,
@@ -2793,6 +2795,8 @@ class IncidentOrchestrator:
         first_affected_component: str,
         symptom_component: str,
         upstream_map: Mapping[str, list[str]],
+        downstream_map: Mapping[str, list[str]] | None = None,
+        nodes_by_id: Mapping[str, Mapping[str, Any]] | None = None,
         selected_playbooks: list[InvestigationPlaybook],
         hypotheses: list[_HypothesisState],
         winning_hypothesis: _HypothesisState | None,
@@ -2824,16 +2828,25 @@ class IncidentOrchestrator:
         skeptic_verdict = "survived"
         rationale_parts: list[str] = []
 
+        upstream_set = set(self._bfs_walk(symptom_component, upstream_map))
+        primary_downstream = (
+            set(self._bfs_walk(first_affected_component, downstream_map))
+            if downstream_map is not None
+            else set()
+        )
+        primary_upstream = set(self._bfs_walk(first_affected_component, upstream_map))
+        # Components on the same causal path as first_affected_component are propagation hops, not independent faults.
+        same_causal_path = {first_affected_component, symptom_component} | primary_downstream | primary_upstream
+
         if not is_real_incident:
             rationale_parts.append(
                 "Skeptic verified zero ERROR/CRITICAL logs, zero firing SLA-breaching alerts, and healthy baseline telemetry; false-alarm classification survived falsification."
             )
         else:
-            # 1. Check for an unexplained second simultaneous independent fault on another upstream component.
-            upstream_set = set(self._bfs_walk(symptom_component, upstream_map))
+            # 1. Check for an unexplained second simultaneous independent fault on a causally independent upstream branch.
             other_fault_by_comp: dict[str, list[EvidenceItem]] = {}
             for ev in evidence_store.all_items():
-                if not ev.component or ev.component in {first_affected_component, symptom_component}:
+                if not ev.component or ev.component in same_causal_path:
                     continue
                 if ev.component in upstream_set and ev.event_type in {"fault_onset", "change"}:
                     other_fault_by_comp.setdefault(ev.component, []).append(ev)
@@ -2841,7 +2854,7 @@ class IncidentOrchestrator:
             for comp, items in sorted(other_fault_by_comp.items()):
                 has_fault = any(i.event_type == "fault_onset" for i in items)
                 has_change = any(i.event_type == "change" for i in items)
-                # Independent concurrent fault: must have direct fault_onset evidence (not just a benign change).
+                # Independent concurrent fault: must lie on a separate upstream branch AND have direct fault_onset evidence.
                 if has_fault and (has_change or len(items) >= 2):
                     secondary_comp = comp
                     secondary_ev_ids = [i.evidence_id for i in items[:4]]
@@ -2989,31 +3002,42 @@ class IncidentOrchestrator:
                         counter_tested.append(ch.strip())
                 if not secondary_comp and isinstance(parsed.get("secondary_fault_component"), str):
                     cand_comp = parsed["secondary_fault_component"].strip()
-                    if cand_comp and cand_comp not in {first_affected_component, symptom_component}:
+                    cand_ids = [
+                        str(eid).strip()
+                        for eid in (parsed.get("secondary_fault_evidence_ids") or [])
+                        if isinstance(eid, str) and eid.strip()
+                    ]
+                    if cand_comp and cand_comp not in same_causal_path:
+                        # Record raw LLM candidate so _audit_grounding can explicitly verify or reject it in code.
                         secondary_comp = cand_comp
-                        secondary_ev_ids = [
-                            str(eid).strip()
-                            for eid in (parsed.get("secondary_fault_evidence_ids") or [])
-                            if isinstance(eid, str) and eid.strip()
-                        ]
+                        secondary_ev_ids = cand_ids
             except LLMProviderError as exc:
                 safe_msg = str(exc).replace('"', "'").replace("\n", " ")[:140]
                 rationale_parts.append(
                     f"Live LLM skeptic unavailable ({safe_msg}); deterministic skeptic review retained."
                 )
 
-        # Apply secondary simultaneous fault findings to causal_chain and verdict.
-        if secondary_comp and secondary_ev_ids:
+        # Apply secondary simultaneous fault findings to causal_chain and verdict ONLY if verified evidence
+        # on an independent upstream lineage component actually attributes a fault/change to that component.
+        known_lineage_comps = set(nodes_by_id.keys()) if nodes_by_id is not None else set()
+        if secondary_comp and secondary_ev_ids and (not known_lineage_comps or secondary_comp in known_lineage_comps) and secondary_comp in upstream_set:
             valid_sec_ids, _ = evidence_store.verify_ids(secondary_ev_ids)
-            if valid_sec_ids:
-                sec_ev = evidence_store.get(valid_sec_ids[0])
+            matching_comp_ids = [
+                eid
+                for eid in valid_sec_ids
+                if (st := evidence_store.get(eid)) is not None
+                and st.component == secondary_comp
+                and st.event_type in {"fault_onset", "change"}
+            ]
+            if matching_comp_ids:
+                sec_ev = evidence_store.get(matching_comp_ids[0])
                 sec_excerpt = sanitizer(sec_ev.excerpt) if sec_ev is not None else "concurrent upstream fault"
                 causal_chain = list(causal_chain) + [
                     {
                         "step": len(causal_chain) + 1,
                         "component": secondary_comp,
                         "claim": f"Secondary fault detected concurrently on '{secondary_comp}': {sec_excerpt}",
-                        "evidence_ids": valid_sec_ids[:3],
+                        "evidence_ids": matching_comp_ids[:3],
                     }
                 ]
                 if diagnosis_verdict == "confirmed_root_cause":
@@ -3134,6 +3158,20 @@ class IncidentOrchestrator:
                 _reject(location, f"Citation '{bad_id}' was not retrieved from EvidenceStore.")
             return verified
 
+        def _audit_inline_ev_ids_in_text(text: str, location: str) -> str:
+            """Verify every inline EV-XXXX reference in prose exists in EvidenceStore."""
+            if not text or "EV-" not in text:
+                return text
+            updated = text
+            for ev_tok in sorted(set(re.findall(r"\b(EV-\d+)\b", text))):
+                if evidence_store.get(ev_tok) is None:
+                    _reject(
+                        location,
+                        f"Inline citation '{ev_tok}' was not retrieved from EvidenceStore.",
+                    )
+                    updated = re.sub(rf"\b{re.escape(ev_tok)}\b", "[UNVERIFIED_EVIDENCE_ID_REJECTED]", updated)
+            return updated
+
         def _audit_quotes_in_text(text: str, allowed_ids: list[str], location: str) -> str:
             """Verify every double-quoted passage (>= 8 chars) appears verbatim in allowed EvidenceStore excerpts."""
             if not text or '"' not in text:
@@ -3145,7 +3183,11 @@ class IncidentOrchestrator:
             ]
             updated = text
             for quoted in re.findall(r'"([^"]{8,})"', text):
-                if quoted in {"[UNVERIFIED_QUOTE_REJECTED]", "[UNTRUSTED_DIRECTIVE_STRIPPED]"}:
+                if quoted in {
+                    "[UNVERIFIED_QUOTE_REJECTED]",
+                    "[UNVERIFIED_EVIDENCE_ID_REJECTED]",
+                    "[UNTRUSTED_DIRECTIVE_STRIPPED]",
+                }:
                     continue
                 norm_quote = " ".join(quoted.split())
                 if not any(norm_quote in excerpt for excerpt in cited_excerpts):
@@ -3163,11 +3205,16 @@ class IncidentOrchestrator:
             h["refuting_evidence_ids"] = _check_list(
                 h["refuting_evidence_ids"], f"hypothesis:{h['hypothesis_id']}.refuting"
             )
+            if isinstance(h.get("conclusion"), str):
+                h["conclusion"] = _audit_inline_ev_ids_in_text(
+                    h["conclusion"], f"hypothesis:{h['hypothesis_id']}.conclusion"
+                )
 
         for idx, t in enumerate(rca_report["investigation"]["timeline"]):
             t_loc = f"timeline[{idx}]"
             t["evidence_ids"] = _check_list(t["evidence_ids"], t_loc)
             if "summary" in t and isinstance(t["summary"], str):
+                t["summary"] = _audit_inline_ev_ids_in_text(t["summary"], f"{t_loc}.summary")
                 t["summary"] = _audit_quotes_in_text(t["summary"], t["evidence_ids"], f"{t_loc}.summary")
 
         # Verify every citation against the authoritative immutable EvidenceStore record.
@@ -3200,17 +3247,21 @@ class IncidentOrchestrator:
         rca_report["evidence_citations"] = verified_citations
         all_verified_ids = [str(c["evidence_id"]) for c in verified_citations]
 
-        # Verify causal_chain IDs and explicit quoted substrings against cited EvidenceStore excerpts.
+        # Verify causal_chain IDs, inline EV-XXXX references, and explicit quoted substrings.
         diag = rca_report["diagnosis"]
         for step in diag["causal_chain"]:
             step_loc = f"causal_chain[{step['step']}]"
             step["evidence_ids"] = _check_list(step["evidence_ids"], step_loc)
             if "claim" in step and isinstance(step["claim"], str):
+                step["claim"] = _audit_inline_ev_ids_in_text(step["claim"], step_loc)
                 step["claim"] = _audit_quotes_in_text(step["claim"], step["evidence_ids"], step_loc)
 
-        # Verify quoted substrings across diagnosis prose fields as well.
+        # Verify inline EV-XXXX references and quoted substrings across diagnosis prose fields.
         for field_name in ("what_went_wrong", "why"):
             if isinstance(diag.get(field_name), str):
+                diag[field_name] = _audit_inline_ev_ids_in_text(
+                    diag[field_name], f"diagnosis.{field_name}"
+                )
                 diag[field_name] = _audit_quotes_in_text(
                     diag[field_name], all_verified_ids, f"diagnosis.{field_name}"
                 )
@@ -3218,11 +3269,14 @@ class IncidentOrchestrator:
         if isinstance(svc, dict):
             for sub_field in ("observed_symptom", "underlying_root_cause", "symptom", "underlying_cause"):
                 if isinstance(svc.get(sub_field), str):
+                    svc[sub_field] = _audit_inline_ev_ids_in_text(
+                        svc[sub_field], f"diagnosis.symptom_vs_cause.{sub_field}"
+                    )
                     svc[sub_field] = _audit_quotes_in_text(
                         svc[sub_field], all_verified_ids, f"diagnosis.symptom_vs_cause.{sub_field}"
                     )
 
-        # Verify skeptic_review citations and quoted passages in pure code (never trust LLM citations).
+        # Verify skeptic_review citations, inline EV-XXXX IDs, quotes, and secondary_fault_component attribution in pure code.
         skeptic = diag.get("skeptic_review")
         if isinstance(skeptic, dict):
             if isinstance(skeptic.get("contradicting_evidence_ids"), list):
@@ -3233,7 +3287,28 @@ class IncidentOrchestrator:
                 skeptic["secondary_fault_evidence_ids"] = _check_list(
                     skeptic["secondary_fault_evidence_ids"], "diagnosis.skeptic_review.secondary_fault_evidence_ids"
                 )
+            sec_comp_cand = skeptic.get("secondary_fault_component")
+            if isinstance(sec_comp_cand, str) and sec_comp_cand.strip():
+                sec_ids = skeptic.get("secondary_fault_evidence_ids") or []
+                corroborated_for_comp = [
+                    eid
+                    for eid in sec_ids
+                    if (st := evidence_store.get(eid)) is not None
+                    and st.component == sec_comp_cand.strip()
+                ]
+                if not corroborated_for_comp:
+                    _reject(
+                        "diagnosis.skeptic_review.secondary_fault_component",
+                        f"Secondary fault component '{sec_comp_cand}' has no verified evidence attributed to that component.",
+                    )
+                    skeptic["secondary_fault_component"] = None
+                    skeptic["secondary_fault_evidence_ids"] = []
+                else:
+                    skeptic["secondary_fault_evidence_ids"] = corroborated_for_comp
             if isinstance(skeptic.get("rationale"), str):
+                skeptic["rationale"] = _audit_inline_ev_ids_in_text(
+                    skeptic["rationale"], "diagnosis.skeptic_review.rationale"
+                )
                 skeptic["rationale"] = _audit_quotes_in_text(
                     skeptic["rationale"], all_verified_ids, "diagnosis.skeptic_review.rationale"
                 )
