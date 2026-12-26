@@ -84,6 +84,7 @@ def _run_case_isolated(
     split: str,
     fixed_timestamp: str | None,
     work_dir: Path,
+    execution_mode: str = "offline",
 ) -> CaseEvaluation:
     """Execute one bundle in an isolated temp directory where eval/ground_truth/ is strictly unreachable."""
     bid = str(bundle["bundle_id"])
@@ -107,6 +108,7 @@ def _run_case_isolated(
         fixed_timestamp=fixed_timestamp,
         validate_input=True,
         allowed_roots=isolated_roots,
+        execution_mode=execution_mode,
     )
     elapsed = time.perf_counter() - t0
 

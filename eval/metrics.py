@@ -125,7 +125,11 @@ def evaluate_single_run(
 
     expected_verdict = str(ground_truth["expected_verdict"])
     predicted_verdict = str(diag["verdict"])
-    verdict_correct = predicted_verdict == expected_verdict
+    expected_roots_raw = ground_truth.get("expected_root_components") or []
+    if len(expected_roots_raw) >= 2 and expected_verdict == "confirmed_root_cause":
+        verdict_correct = predicted_verdict in {"confirmed_root_cause", "multi_fault_confirmed"}
+    else:
+        verdict_correct = predicted_verdict == expected_verdict
 
     expected_class = ground_truth.get("expected_failure_class")
     predicted_class = str(det["failure_class"])

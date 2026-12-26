@@ -12,6 +12,7 @@ from pathlib import Path
 import sys
 from typing import Sequence
 
+from src.agent.llm import LLMClient
 from src.agent.orchestrator import IncidentOrchestrator, OrchestratorResult, RunConfig
 from src.agent.schema_validator import ContractValidationError, validate_with_schema_file
 from src.playbooks.registry import PlaybookRegistry, create_default_registry
@@ -31,6 +32,8 @@ def execute_bundle(
     fixed_timestamp: str | None = None,
     validate_input: bool = True,
     allowed_roots: Sequence[str | Path] | None = None,
+    execution_mode: str | None = None,
+    llm_client: LLMClient | None = None,
 ) -> OrchestratorResult:
     """Run Level 01 RCA on a bundle file, validate all JSON contracts, and emit the 4 outputs."""
     repo_root = _default_repo_root()
@@ -54,9 +57,14 @@ def execute_bundle(
     )
 
     config = RunConfig.from_yaml(resolved_config) if resolved_config.exists() else RunConfig()
+    if execution_mode is not None:
+        from dataclasses import replace
+
+        config = replace(config, execution_mode=execution_mode)
     orchestrator = IncidentOrchestrator(
         config=config,
         registry=registry if registry is not None else create_default_registry(),
+        llm_client=llm_client,
         workspace_root=repo_root,
         allowed_roots=effective_allowed_roots,
         fixed_timestamp=fixed_timestamp,
@@ -128,6 +136,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Optional ISO-8601 UTC timestamp override for bit-for-bit deterministic outputs.",
     )
     parser.add_argument(
+        "--mode",
+        choices=["auto", "llm", "offline"],
+        default=None,
+        help="Execution mode override: 'auto' (Gemini if GEMINI_API_KEY set, else offline), 'llm', or 'offline'.",
+    )
+    parser.add_argument(
         "--no-validate-input",
         action="store_true",
         help="Skip input incident_bundle.schema.json validation (output schemas are always validated).",
@@ -146,6 +160,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             contracts_dir=args.contracts_dir,
             fixed_timestamp=args.fixed_timestamp,
             validate_input=not args.no_validate_input,
+            execution_mode=args.mode,
         )
     except ContractValidationError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

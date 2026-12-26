@@ -240,6 +240,7 @@
             "evidence_extracted",
             "guardrail_interception",
             "loop_back_triggered",
+            "skeptic_check",
             "audit_check",
             "package_finalized"
           ]

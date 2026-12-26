@@ -1,9 +1,14 @@
-﻿project: shaastra-2027-level1
+﻿project: shaastra-2027-round2
+execution_mode: auto
 seed: 42
 temperature: 0.0
 max_loop_backs: 2
 max_tool_calls: 25
+llm:
+  provider: google_gemini
+  model: gemini-3.5-flash-lite
+  api_key_env: GEMINI_API_KEY
 models:
-  planner: gemini-neon
-  executor: gemini-hydrogen
-  auditor: gemini-carbon
+  planner: gemini-3.5-flash-lite
+  executor: gemini-3.5-flash-lite
+  auditor: gemini-3.5-flash-lite

@@ -378,10 +378,11 @@
           "type": "string",
           "enum": [
             "confirmed_root_cause",
+            "multi_fault_confirmed",
             "false_alarm",
             "inconclusive"
           ],
-          "description": "Explicit diagnostic outcome; returns 'inconclusive' when evidence is weak or competing causes cannot be separated."
+          "description": "Explicit diagnostic outcome; returns 'inconclusive' when evidence is weak or competing causes cannot be separated, and 'multi_fault_confirmed' when two independent concurrent faults are corroborated."
         },
         "what_went_wrong": {
           "type": "string",
@@ -567,6 +568,65 @@
               "items": {
                 "type": "string"
               }
+            }
+          }
+        },
+        "skeptic_review": {
+          "type": "object",
+          "description": "Pre-finalization falsification attempt challenging the leading root cause and checking for unseen classes or secondary simultaneous faults.",
+          "required": [
+            "challenged_claim",
+            "counter_hypotheses_tested",
+            "contradicting_evidence_ids",
+            "verdict",
+            "rationale"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "challenged_claim": {
+              "type": "string",
+              "minLength": 1
+            },
+            "counter_hypotheses_tested": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contradicting_evidence_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "survived",
+                "weakened",
+                "refuted"
+              ]
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1
+            },
+            "secondary_fault_component": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "secondary_fault_evidence_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "used_live_llm": {
+              "type": "boolean"
             }
           }
         }
