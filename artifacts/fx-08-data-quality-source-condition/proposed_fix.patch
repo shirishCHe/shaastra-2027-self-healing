@@ -1,0 +1,10 @@
+# PROPOSED – NOT APPLIED
+# Component: vendor_feed_source (target-repo)
+# Failure Class: data_quality_or_source_data_condition
+# Evidence Citations: EV-0005, EV-0007, EV-0003, EV-0004
+# Rationale: Direct fault evidence (EV-0005): dataset=vendor_feed_source row_count=0 contract_violations=['Null fraction threshold exceeded for non-nullable key', 'Unexpected zero-row partition
+--- a/vendor_feed_source/config_or_handler.yaml
++++ b/vendor_feed_source/config_or_handler.yaml
+@@ -1,1 +1,2 @@
+ # Review target resource 'vendor_feed_source/config_or_handler.yaml' for 'data_quality_or_source_data_condition'
++# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0005, EV-0007, EV-0003, EV-0004) after human review.

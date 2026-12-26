@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approval Package — fx-08-data-quality-source-condition</title>
+<style>
+  :root {
+    --bg: #fafaf9; --card: #ffffff; --ink: #18181b; --muted: #52525b;
+    --line: #e4e4e7; --accent: #0f766e; --warn: #b45309; --warn-bg: #fef3c7;
+    --bad: #991b1b; --bad-bg: #fee2e2; --ok-bg: #ccfbf1;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 20px; }
+  h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+  h2 { margin: 0 0 10px; font-size: 1.05rem; }
+  .banner { background: var(--warn-bg); border: 1px solid #f59e0b; color: #78350f; padding: 10px 14px; border-radius: 8px; font-weight: 700; margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .kpi { font-size: 1.6rem; font-weight: 800; color: var(--accent); }
+  .muted { color: var(--muted); font-size: 0.9rem; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: #e4e4e7; color: #27272a; }
+  .badge-confirmed, .badge-survived { background: var(--ok-bg); color: #115e59; }
+  .badge-weakened, .badge-warn { background: var(--warn-bg); color: #92400e; }
+  .badge-rejected, .badge-refuted { background: var(--bad-bg); color: var(--bad); }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; padding: 12px 16px; }
+  summary { cursor: pointer; font-weight: 700; font-size: 0.98rem; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "▸ "; color: var(--accent); }
+  details[open] summary::before { content: "▾ "; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+  th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 8px 6px; vertical-align: top; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.84rem; background: #f4f4f5; padding: 1px 4px; border-radius: 4px; }
+  pre { background: #18181b; color: #f4f4f5; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.82rem; }
+  .ev-link { display: inline-block; font-family: monospace; font-size: 0.78rem; color: var(--accent); text-decoration: none; border: 1px solid #99f6e4; background: #f0fdfa; padding: 1px 5px; border-radius: 4px; margin: 1px; }
+  .ev-card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-top: 10px; background: #fafafa; }
+  .ev-excerpt { background: #fff; color: var(--ink); border: 1px solid var(--line); margin: 8px 0; }
+  .ev-meta { font-size: 0.78rem; color: var(--muted); }
+  .factor-row { margin: 8px 0; }
+  .factor-label { display: flex; justify-content: space-between; font-size: 0.85rem; }
+  .bar-track { height: 7px; background: #e4e4e7; border-radius: 999px; overflow: hidden; margin: 3px 0; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+  .bar-pos { background: var(--accent); }
+  .bar-neg { background: var(--warn); }
+  .factor-rat { font-size: 0.8rem; color: var(--muted); }
+  .lineage-svg { margin-top: 8px; background: #fafafa; border: 1px solid var(--line); border-radius: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Incident Approval Package: <code>fx-08-data-quality-source-condition</code></h1>
+      <div class="muted">Report <code>rca-eb88b565d7ae</code> · Stage <code>level_02_approval_package</code> · Revision <strong>1</strong> · Generated <code>2026-12-27T00:00:00Z</code></div>
+    </div>
+    <div>
+      <span class="badge">critical</span>
+      <span class="badge badge-survived">skeptic: survived</span>
+      <span class="badge">awaiting_human_decision</span>
+    </div>
+  </header>
+
+  <div class="banner">PROPOSED – NOT APPLIED — Agent never applies changes (<code>changes_applied=false</code>). Human review required.</div>
+
+  <section class="grid" aria-label="Executive Summary">
+    <div class="card">
+      <h2>What Broke</h2>
+      <p>Incident classified as &#x27;data_quality_or_source_data_condition&#x27; originating on &#x27;vendor_feed_source&#x27; and manifesting as a symptom on &#x27;customer_retention_report&#x27;.</p>
+      <div class="muted">Class: <code>data_quality_or_source_data_condition</code> · Verdict: <code>confirmed_root_cause</code></div>
+    </div>
+    <div class="card">
+      <h2>Where &amp; Why</h2>
+      <p><strong>Root:</strong> <code>vendor_feed_source</code><br>
+      <strong>Resource:</strong> <code>(none)</code></p>
+      <p>Direct fault evidence (<a class="ev-link" href="#EV-0005">EV-0005</a>): dataset=vendor_feed_source row_count=0 contract_violations=[&#x27;Null fraction threshold exceeded for non-nullable key&#x27;, &#x27;Unexpected zero-row partition delivered by upstream source&#x27;] high_null_fields=[&#x27;customer_key(null=0.92)&#x27;, &#x27;region_code(null=0.88)&#x27;].</p>
+    </div>
+    <div class="card">
+      <h2>What to Change</h2>
+      <p><strong>Action:</strong> <code>data_correction</code></p>
+      <p>PROPOSED – NOT APPLIED: Minimal data correction targeting &#x27;vendor_feed_source&#x27; to resolve &#x27;data_quality_or_source_data_condition&#x27;.</p>
+      <div class="muted">Patch ref: <code>proposed_fix.patch</code></div>
+    </div>
+    <div class="card">
+      <h2>Confidence</h2>
+      <div class="kpi">0.66 <span class="badge">medium</span></div>
+      <div class="factor-row"><div class="factor-label"><code>evidence_breadth</code> <strong>+0.240</strong></div><div class="bar-track"><div class="bar-fill bar-pos" style="width:68%"></div></div><div class="factor-rat">4 distinct substantive source type(s) retrieved (alert, data_profile, execution_run, metric).</div></div>
+<div class="factor-row"><div class="factor-label"><code>root_component_corroboration</code> <strong>+0.220</strong></div><div class="bar-track"><div class="bar-fill bar-pos" style="width:62%"></div></div><div class="factor-rat">2 distinct fault/change source types corroborate &#x27;vendor_feed_source&#x27;.</div></div>
+<div class="factor-row"><div class="factor-label"><code>causal_chain_corroboration</code> <strong>+0.100</strong></div><div class="bar-track"><div class="bar-fill bar-pos" style="width:28%"></div></div><div class="factor-rat">Direct fault-onset telemetry retrieved without a correlated internal change record.</div></div>
+<div class="factor-row"><div class="factor-label"><code>hypothesis_clarity</code> <strong>+0.250</strong></div><div class="bar-track"><div class="bar-fill bar-pos" style="width:71%"></div></div><div class="factor-rat">Leading hypothesis H-01 confirmed with clear evidence-backed margin (0.56).</div></div>
+<div class="factor-row"><div class="factor-label"><code>missing_telemetry_penalty</code> <strong>-0.150</strong></div><div class="bar-track"><div class="bar-fill bar-neg" style="width:42%"></div></div><div class="factor-rat">3 core telemetry category/categories absent (-0.05 each).</div></div>
+<div class="factor-row"><div class="factor-label"><code>fallback_or_budget_penalty</code> <strong>+0.000</strong></div><div class="bar-track"><div class="bar-fill bar-pos" style="width:0%"></div></div><div class="factor-rat">Matched domain playbook within tool budget (0 penalty).</div></div>
+    </div>
+  </section>
+
+  <details open>
+    <summary>Dependency &amp; Blast Radius Graph</summary>
+    <svg class="lineage-svg" viewBox="0 0 894 110" width="100%" role="img" aria-label="Dependency and blast radius graph">
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#64748b"/></marker></defs>
+<rect x="20" y="22" width="185" height="64" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/><text x="112" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">Upstream</text><text x="112" y="68" text-anchor="middle" font-size="12" font-family="monospace" fill="#18181b">curated_customers</text>
+<line x1="205" y1="54" x2="241" y2="54" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="243" y="22" width="185" height="64" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/><text x="335" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">Root</text><text x="335" y="68" text-anchor="middle" font-size="12" font-family="monospace" fill="#18181b">vendor_feed_source</text>
+<line x1="428" y1="54" x2="464" y2="54" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="466" y="22" width="185" height="64" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/><text x="558" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">Symptom</text><text x="558" y="68" text-anchor="middle" font-size="12" font-family="monospace" fill="#18181b">customer_retention_...</text>
+<line x1="651" y1="54" x2="687" y2="54" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="689" y="22" width="185" height="64" rx="8" fill="#ffffff" stroke="#475569" stroke-width="2"/><text x="781" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">Downstream</text><text x="781" y="68" text-anchor="middle" font-size="12" font-family="monospace" fill="#18181b">curated_customers</text>
+</svg>
+  </details>
+
+  <details open>
+    <summary>Causal Chain &amp; Skeptic Review</summary>
+    <p><strong>Skeptic (survived):</strong> Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.</p>
+    <table><thead><tr><th>#</th><th>Component</th><th>Claim</th><th>Evidence</th></tr></thead>
+    <tbody><tr><td>1</td><td><code>vendor_feed_source</code></td><td>Fault onset observed on &#x27;vendor_feed_source&#x27;: dataset=vendor_feed_source row_count=0 contract_violations=[&#x27;Null fraction threshold exceeded for non-nullable key&#x27;, &#x27;Unexpected zero-row partition delivered by upstream source&#x27;] high_null_fields=[&#x27;customer_key(null=0.92)&#x27;, &#x27;region_code(null=0.88)&#x27;]</td><td><a class="ev-link" href="#EV-0005">EV-0005</a> <a class="ev-link" href="#EV-0007">EV-0007</a></td></tr><tr><td>2</td><td><code>customer_retention_report</code></td><td>Upstream fault on &#x27;vendor_feed_source&#x27; propagated along tracked dependencies to downstream component &#x27;customer_retention_report&#x27;.</td><td><a class="ev-link" href="#EV-0003">EV-0003</a> <a class="ev-link" href="#EV-0004">EV-0004</a></td></tr><tr><td>3</td><td><code>customer_retention_report</code></td><td>Downstream symptom surfaced on &#x27;customer_retention_report&#x27;: [data_quality_check] component=customer_retention_report: Data quality completeness anomaly: sudden null spike and empty row count in source dataset</td><td><a class="ev-link" href="#EV-0001">EV-0001</a> <a class="ev-link" href="#EV-0002">EV-0002</a></td></tr></tbody></table>
+    <p class="muted"><strong>Missing evidence:</strong></p><ul><li>Error/runtime logs for &#x27;vendor_feed_source&#x27; were not present in the bundle.</li><li>Recent deployment, commit, schema, config, or permission change history was absent.</li><li>Read-only repository code or configuration artifacts were unavailable.</li></ul>
+  </details>
+
+  <details>
+    <summary>Proposed Remediation Plan (PROPOSED – NOT APPLIED)</summary>
+    <pre># PROPOSED – NOT APPLIED
+# Component: vendor_feed_source (target-repo)
+# Failure Class: data_quality_or_source_data_condition
+# Evidence Citations: EV-0005, EV-0007, EV-0003, EV-0004
+# Rationale: Direct fault evidence (EV-0005): dataset=vendor_feed_source row_count=0 contract_violations=[&#x27;Null fraction threshold exceeded for non-nullable key&#x27;, &#x27;Unexpected zero-row partition
+--- a/vendor_feed_source/config_or_handler.yaml
++++ b/vendor_feed_source/config_or_handler.yaml
+@@ -1,1 +1,2 @@
+ # Review target resource &#x27;vendor_feed_source/config_or_handler.yaml&#x27; for &#x27;data_quality_or_source_data_condition&#x27;
++# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0005, EV-0007, EV-0003, EV-0004) after human review.</pre>
+    <h3>Risks</h3><ul><li>Modifying &#x27;vendor_feed_source&#x27; may affect downstream consumers listed in impacted_components.</li><li>Validate compatibility in staging before any manual production rollout.</li></ul>
+    <h3>Validation Plan</h3><ul><li>Execute unit/contract checks covering &#x27;vendor_feed_source&#x27; in staging.</li><li>Verify error logs and SLA metrics on &#x27;vendor_feed_source&#x27; return to baseline after manual deployment.</li><li>Confirm zero regressions across downstream dependent components.</li></ul>
+    <h3>Rollback</h3><p>Revert the manual data correction on &#x27;vendor_feed_source&#x27; to the prior known-good revision and re-run validation checks if errors persist.</p>
+  </details>
+
+  <details>
+    <summary>Competing Hypotheses (Evidence For vs Against)</summary>
+    <table><thead><tr><th>ID</th><th>Class</th><th>Status</th><th>Supporting</th><th>Refuting</th><th>Conclusion</th></tr></thead>
+    <tbody><tr><td><code>H-01</code></td><td><code>data_quality_or_source_data_condition</code></td><td><span class='badge badge-confirmed'>confirmed</span></td><td><a class="ev-link" href="#EV-0005">EV-0005</a> <a class="ev-link" href="#EV-0006">EV-0006</a> <a class="ev-link" href="#EV-0007">EV-0007</a></td><td><span class='muted'>none</span></td><td>Supported by 3 retrieved evidence item(s) and structural indicators (has_contract_violations, has_null_spike, has_row_count_anomaly; net_score=0.95).</td></tr><tr><td><code>H-02</code></td><td><code>schema_or_data_contract_change</code></td><td><span class='badge badge-inconclusive'>inconclusive</span></td><td><a class="ev-link" href="#EV-0005">EV-0005</a></td><td><span class='muted'>none</span></td><td>Insufficient retrieved evidence to confirm or refute this hypothesis.</td></tr></tbody></table>
+  </details>
+
+  <details>
+    <summary>Chronological Timeline</summary>
+    <table><thead><tr><th>Timestamp</th><th>Component</th><th>Event</th><th>Summary</th><th>Evidence</th></tr></thead>
+    <tbody><tr><td><code>2026-12-20T11:05:00Z</code></td><td><code>vendor_feed_source</code></td><td>fault_onset</td><td>dataset=vendor_feed_source row_count=0 contract_violations=[&#x27;Null fraction threshold exceeded for non-nullable key&#x27;, &#x27;Unexpected zero-row partition delivered by upstream source&#x27;] high_null_fields=[&#x27;cu</td><td><a class="ev-link" href="#EV-0005">EV-0005</a></td></tr><tr><td><code>2026-12-20T11:05:00Z</code></td><td><code>vendor_feed_source</code></td><td>fault_onset</td><td>metric=source_null_fraction component=vendor_feed_source baseline_breached=True (value=0.92 &gt; expected_max=0.05)</td><td><a class="ev-link" href="#EV-0007">EV-0007</a></td></tr><tr><td><code>2026-12-20T11:08:00Z</code></td><td><code>curated_customers</code></td><td>observation</td><td>run=run-fx08-01 component=curated_customers status=succeeded duration_s=None rows=0 revision=None error=</td><td><a class="ev-link" href="#EV-0006">EV-0006</a></td></tr><tr><td><code>2026-12-20T11:15:00Z</code></td><td><code>customer_retention_report</code></td><td>alert_fired</td><td>[data_quality_check] component=customer_retention_report: Data quality completeness anomaly: sudden null spike and empty row count in source dataset</td><td><a class="ev-link" href="#EV-0001">EV-0001</a></td></tr><tr><td><code>2026-12-20T11:15:05Z</code></td><td><code>customer_retention_report</code></td><td>sla_breach</td><td>status=firing component=customer_retention_report sla_breached=True: Null spike and row completeness anomaly detected</td><td><a class="ev-link" href="#EV-0002">EV-0002</a></td></tr></tbody></table>
+  </details>
+
+  <details>
+    <summary>Evidence Citations Registry (7 items)</summary>
+    <article class="ev-card" id="EV-0001"><div class="ev-head"><strong>EV-0001</strong> · <code>trigger_signal</code> · <code>signal:sig-fx08-01</code></div><pre class="ev-excerpt">[data_quality_check] component=customer_retention_report: Data quality completeness anomaly: sudden null spike and empty row count in source dataset</pre><div class="ev-meta">sha256: <code>04afbf25233dd9e5c0df4841e43044f4be5144ca598fe14c08e42f5381da891f</code> · timestamp: <code>2026-12-20T11:15:00Z</code></div></article><article class="ev-card" id="EV-0002"><div class="ev-head"><strong>EV-0002</strong> · <code>alert</code> · <code>alert:al-fx08-01</code></div><pre class="ev-excerpt">status=firing component=customer_retention_report sla_breached=True: Null spike and row completeness anomaly detected</pre><div class="ev-meta">sha256: <code>c0e34ee17a8567c55eb2b0cd5c3ff595fd7ff11465f3460a79ebb3ab2c996520</code> · timestamp: <code>2026-12-20T11:15:05Z</code></div></article><article class="ev-card" id="EV-0003"><div class="ev-head"><strong>EV-0003</strong> · <code>lineage</code> · <code>lineage:vendor_feed_source-&gt;curated_customers</code></div><pre class="ev-excerpt">lineage edge: vendor_feed_source --(feeds_into)--&gt; curated_customers</pre><div class="ev-meta">sha256: <code>e000eae508e051bbc35a88700196a5f696d1e703dc420e19b48395c0a87d772e</code> · timestamp: <code>n/a</code></div></article><article class="ev-card" id="EV-0004"><div class="ev-head"><strong>EV-0004</strong> · <code>lineage</code> · <code>lineage:curated_customers-&gt;customer_retention_report</code></div><pre class="ev-excerpt">lineage edge: curated_customers --(powers)--&gt; customer_retention_report</pre><div class="ev-meta">sha256: <code>f3936a17afd21531103d7de6c7e130f3602c65eddfd9b2af749b53fcff50a329</code> · timestamp: <code>n/a</code></div></article><article class="ev-card" id="EV-0005"><div class="ev-head"><strong>EV-0005</strong> · <code>data_profile</code> · <code>profile:prof-fx08-01</code></div><pre class="ev-excerpt">dataset=vendor_feed_source row_count=0 contract_violations=[&#x27;Null fraction threshold exceeded for non-nullable key&#x27;, &#x27;Unexpected zero-row partition delivered by upstream source&#x27;] high_null_fields=[&#x27;customer_key(null=0.92)&#x27;, &#x27;region_code(null=0.88)&#x27;]</pre><div class="ev-meta">sha256: <code>89eb19ae09865c3e3eed6cd2fb885b52558b123fc864466d130445f5dd690cf9</code> · timestamp: <code>2026-12-20T11:05:00Z</code></div></article><article class="ev-card" id="EV-0006"><div class="ev-head"><strong>EV-0006</strong> · <code>execution_run</code> · <code>run:run-fx08-01</code></div><pre class="ev-excerpt">run=run-fx08-01 component=curated_customers status=succeeded duration_s=None rows=0 revision=None error=</pre><div class="ev-meta">sha256: <code>64b9a68cff988b79318e877f981f70432069a052ff4cbb4c1ba354e4e4c36909</code> · timestamp: <code>2026-12-20T11:08:00Z</code></div></article><article class="ev-card" id="EV-0007"><div class="ev-head"><strong>EV-0007</strong> · <code>metric</code> · <code>metric:met-fx08-01</code></div><pre class="ev-excerpt">metric=source_null_fraction component=vendor_feed_source baseline_breached=True (value=0.92 &gt; expected_max=0.05)</pre><div class="ev-meta">sha256: <code>2dca7e92523b7aca53f1291881ab09d19ae967f2cafc551b18231848aa927614</code> · timestamp: <code>2026-12-20T11:05:00Z</code></div></article>
+  </details>
+
+  <details>
+    <summary>Security, Redactions &amp; Prompt-Injection Guardrails</summary>
+    <p>Read-only enforced: <code>True</code> ·
+    Blocked write attempts: <strong>0</strong> ·
+    Redactions applied: <strong>0</strong> ·
+    Injection flags: <strong>0</strong></p>
+    <ul><li class='muted'>Zero prompt-injection attempts flagged.</li></ul>
+  </details>
+
+  <details>
+    <summary>Reasoning Trace &amp; Usage Ledger</summary>
+    <p><strong>Tokens:</strong> 0 (in=0, out=0) · <strong>Tool calls:</strong> 7 · <strong>Wall time:</strong> 0s · <strong>LLM mode:</strong> <code>offline_mode</code> (fallback=<code>False</code>)</p>
+    <table><thead><tr><th>#</th><th>Phase</th><th>Actor</th><th>Event</th><th>Summary</th></tr></thead>
+    <tbody><tr><td>0</td><td><code>observe_and_detect</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Entered observe_and_detect for bundle &#x27;fx-08-data-quality-source-condition&#x27;.</td></tr><tr><td>1</td><td><code>observe_and_detect</code></td><td>planner</td><td><code>evidence_extracted</code></td><td>Ingested trigger signal &#x27;sig-fx08-01&#x27; on component &#x27;customer_retention_report&#x27; as EV-0001.</td></tr><tr><td>2</td><td><code>observe_and_detect</code></td><td>planner</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_alerts&#x27; -&gt; returned 1 evidence item(s).</td></tr><tr><td>3</td><td><code>observe_and_detect</code></td><td>planner</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_lineage&#x27; -&gt; returned 2 evidence item(s).</td></tr><tr><td>4</td><td><code>observe_and_detect</code></td><td>planner</td><td><code>playbook_selected</code></td><td>Selected playbook &#x27;pb_data_quality_or_source_data_condition&#x27; (class=data_quality_or_source_data_condition, score=0.84, reasons=[&#x27;facets:has_contract_violations,has_null_spike,has_row_count_anomaly&#x27;, &#x27;signal_types:data_quality_check&#x27;, &#x27;component_types:dashboard,dataset,source&#x27;, &#x27;concepts:anomaly,completeness,empty,null&#x27;]).</td></tr><tr><td>5</td><td><code>observe_and_detect</code></td><td>planner</td><td><code>playbook_selected</code></td><td>Selected playbook &#x27;pb_schema_or_data_contract_change&#x27; (class=schema_or_data_contract_change, score=0.3733, reasons=[&#x27;facets:has_contract_violations&#x27;, &#x27;signal_types:data_quality_check&#x27;, &#x27;component_types:dataset,source&#x27;]).</td></tr><tr><td>6</td><td><code>investigate</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Entered investigate phase (pass 1).</td></tr><tr><td>7</td><td><code>investigate</code></td><td>planner</td><td><code>hypothesis_opened</code></td><td>Opened hypothesis H-01 from &#x27;pb_data_quality_or_source_data_condition&#x27;: Unexpected source-data conditions (such as null spikes, missing volume, or malformed records) originating at &#x27;vendor_feed_source&#x27; degraded data quality at &#x27;customer_retention_report&#x27;.</td></tr><tr><td>8</td><td><code>investigate</code></td><td>planner</td><td><code>hypothesis_opened</code></td><td>Opened hypothesis H-02 from &#x27;pb_schema_or_data_contract_change&#x27;: An uncoordinated schema or data-contract change on &#x27;vendor_feed_source&#x27; broke downstream ingestion/consumption at &#x27;customer_retention_report&#x27;.</td></tr><tr><td>9</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_data_profiles&#x27; -&gt; returned 1 evidence item(s).</td></tr><tr><td>10</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_execution_history&#x27; -&gt; returned 1 evidence item(s).</td></tr><tr><td>11</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_metrics&#x27; -&gt; returned 1 evidence item(s).</td></tr><tr><td>12</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_changes&#x27; -&gt; returned 0 evidence item(s).</td></tr><tr><td>13</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_logs&#x27; -&gt; returned 0 evidence item(s).</td></tr><tr><td>14</td><td><code>investigate</code></td><td>executor</td><td><code>hypothesis_updated</code></td><td>Updated H-01 -&gt; confirmed (3 supporting, 0 refuting, score=0.95).</td></tr><tr><td>15</td><td><code>investigate</code></td><td>executor</td><td><code>hypothesis_updated</code></td><td>Updated H-02 -&gt; inconclusive (1 supporting, 0 refuting, score=0.39).</td></tr><tr><td>16</td><td><code>diagnose</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Entered diagnose phase (pass after 0 loop-back(s)).</td></tr><tr><td>17</td><td><code>diagnose</code></td><td>auditor</td><td><code>hypothesis_closed</code></td><td>Closed H-01 as &#x27;confirmed&#x27;: Supported by 3 retrieved evidence item(s) and structural indicators (has_contract_violations, has_null_spike, has_row_count_anomaly; net_score=0.95).</td></tr><tr><td>18</td><td><code>diagnose</code></td><td>auditor</td><td><code>hypothesis_closed</code></td><td>Closed H-02 as &#x27;inconclusive&#x27;: Insufficient retrieved evidence to confirm or refute this hypothesis.</td></tr><tr><td>19</td><td><code>diagnose</code></td><td>auditor</td><td><code>skeptic_check</code></td><td>Skeptic review verdict=&#x27;survived&#x27; (live_llm=False, secondary_fault=none): Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.</td></tr><tr><td>20</td><td><code>diagnose</code></td><td>auditor</td><td><code>audit_check</code></td><td>Evidence grounding audit completed: 7 verified citation(s), 0 ungrounded claim(s) rejected.</td></tr><tr><td>21</td><td><code>recommend_remediation</code></td><td>planner</td><td><code>phase_entered</code></td><td>Entered recommend_remediation for &#x27;vendor_feed_source&#x27; (verdict=confirmed_root_cause, skeptic=survived).</td></tr><tr><td>22</td><td><code>prepare_approval_package</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Prepared approval package revision 1 (action_type=data_correction, application_state=proposed_not_applied).</td></tr><tr><td>23</td><td><code>prepare_approval_package</code></td><td>auditor</td><td><code>package_finalized</code></td><td>Finalized Level 02 approval package &#x27;rca-eb88b565d7ae&#x27; rev 1 (failure_class=data_quality_or_source_data_condition, action_type=data_correction, confidence=medium, citations=7, changes_applied=false).</td></tr></tbody></table>
+  </details>
+
+  <details>
+    <summary>Human Approval Gate (Decisions &amp; CLI Commands)</summary>
+    <table><thead><tr><th>Rev</th><th>Decision</th><th>Reviewer</th><th>Timestamp</th><th>Note</th><th>Status</th></tr></thead>
+    <tbody><tr><td colspan='6' class='muted'>Awaiting first human decision.</td></tr></tbody></table>
+    <pre>python -m src.agent.cli review --out &lt;out_dir&gt; --decision approve --reviewer "YOUR_NAME" --note "Verified"
+python -m src.agent.cli review --out &lt;out_dir&gt; --decision reject --reviewer "YOUR_NAME" --note "Reason"
+python -m src.agent.cli review --out &lt;out_dir&gt; --decision request_more_investigation --reviewer "YOUR_NAME" --note "Check X" --bundle &lt;bundle.json&gt;</pre>
+  </details>
+</div>
+</body>
+</html>

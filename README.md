@@ -1,149 +1,75 @@
-# SHAASTRA 2027 — Self-Healing Platform (Level 01: Incident Detection & RCA Agent)
+# SHAASTRA 2027 — Self-Healing Incident Intelligence Platform
 
-Autonomous, read-only **Incident Intelligence Agentic Framework** that ingests an abnormal signal and multi-source telemetry bundle, determines **what went wrong, where, why, and how confident the diagnosis is**, and halts at a mandatory human approval gate with evidence-grounded JSON and human-readable outputs.
+**Team Logix:** Shirish Chaturvedi (Lead) · Thikkavaram Hema Shourya
 
-> **Advisor, never operator:** Every read runs through a strict read-only security gateway (`src/gateway/`). No repository, configuration, database, or cloud resource is ever modified, restarted, or redeployed, and `approval_gate.changes_applied` is schema-locked to `false`.
+An evidence-grounded, strictly read-only Incident Intelligence & Human-in-the-Loop Approval Package platform (`Observe/Detect → Investigate → Diagnose + Skeptic → Recommend → Human Approval Gate`).
 
 ---
 
-## Repository Structure
+## 1. One-Command Setup
 
-```text
-├── config/
-│   └── run.yaml                    # Reproducibility seed, temperature, budgets, model roles
-├── contracts/
-│   ├── incident_bundle.schema.json # Input incident bundle JSON Schema (Draft 2020-12)
-│   ├── rca_report.schema.json      # Output RCA & Approval Package schema
-│   ├── reasoning_trace.schema.json # Step-by-step reasoning trace & loop-back schema
-│   └── usage_ledger.schema.json    # Usage, token/tool budgets & external service schema
-├── docs/
-│   └── architecture.md             # State machine, loop-backs, gateway invariants & limits
-├── fixtures/
-│   ├── incidents/                  # 13 synthetic bundles (9 classes + edge/security cases)
-│   └── target-repo/                # Read-only mock data-platform repo for file citations
-├── scripts/
-│   └── run_level1.ps1              # One-command deterministic batch runner
-├── src/
-│   ├── gateway/                    # ReadOnlyGateway, SecretAndPiiRedactor, PromptInjectionGuard, SecurityGateway
-│   ├── playbooks/                  # 9 failure-class playbooks + generic_fallback + PlaybookRegistry
-│   └── agent/                      # IncidentOrchestrator, Draft 2020-12 validator, deterministic CLI
-└── tests/
-    ├── test_read_only.py           # Read-only enforcement & tool-budget tests
-    ├── test_grounding.py           # Schema validation, SHA-256 grounding, determinism, extensibility
-    └── test_security.py            # Redaction idempotency, injection detection, ordering guarantees
+Requires **Python 3.11+**.
+
+```powershell
+pip install -r requirements.txt
+```
+
+*(Optional for live Gemini reasoning: set `$env:GEMINI_API_KEY = "<your-key>"`. Never commit or log keys. Without a key, `--mode auto` falls back cleanly to the deterministic offline engine.)*
+
+---
+
+## 2. Run Any Incident Bundle & Open the HTML Approval Package
+
+```powershell
+python -m src.agent.cli --bundle fixtures/incidents/02_schema_data_contract_change.json --out artifacts/demo-fx02 --mode offline
+Start-Process artifacts/demo-fx02/approval_package.html
+```
+
+Outputs written strictly inside `--out` (never modifying target repositories):
+- `rca.json` — schema-validated Level 02 approval package (`contracts/rca_report.schema.json`)
+- `summary.md` — concise Markdown executive brief
+- `approval_package.html` — self-contained, zero-CDN, XSS-safe interactive web view
+- `trace.json` — full phase, tool-call, loop-back, and skeptic trace (`contracts/reasoning_trace.schema.json`)
+- `usage_summary.json` — per-incident model, token, tool-call, and latency ledger (`contracts/usage_ledger.schema.json`)
+- `proposed_fix.patch` — minimal patch explicitly labelled `PROPOSED – NOT APPLIED` (omitted on false alarms and inconclusive/escalate cases)
+
+---
+
+## 3. Human Approval Gate Commands
+
+```powershell
+# Approve (records decision only; changes_applied stays false)
+python -m src.agent.cli review --out artifacts/demo-fx02 --decision approve --reviewer "alice" --note "Verified in staging"
+
+# Reject (records rejection and halts)
+python -m src.agent.cli review --out artifacts/demo-fx02 --decision reject --reviewer "bob" --note "Wait for upstream team"
+
+# Request more investigation (sanitizes note, records human_review_loop, increments revision, returns to awaiting_human_decision)
+python -m src.agent.cli review --out artifacts/demo-fx02 --decision request_more_investigation --reviewer "carol" --note "Check schema timing" --bundle fixtures/incidents/02_schema_data_contract_change.json --mode offline
 ```
 
 ---
 
-## Prerequisites & Setup
-
-- **Python**: `3.11+` (tested on Python `3.11.9`)
-- **Dependencies**: Only `PyYAML` is required beyond the Python standard library (no external API keys or paid services are required for deterministic Level 01 verification).
+## 4. Batch Runner, Declarative Playbooks & Evaluation
 
 ```powershell
-# Verify Python version
-python --version
+# Regenerate approval packages, HTML views, traces, and aggregate usage ledger for all 13 practice incidents
+python scripts/run_round2.py --mode offline --fixed-timestamp 2026-12-27T00:00:00Z
 
-# Install minimal runtime dependency (if not already present)
-python -m pip install PyYAML
-```
-
-Optional: if you prefer running the test suite with `pytest`, install it via `python -m pip install pytest`. All tests use `unittest.TestCase` and run out of the box with stdlib `unittest`.
-
----
-
-## Running the Test Suite
-
-Run all 21 tests (read-only enforcement, evidence grounding & schema contracts, redaction & prompt-injection security):
-
-```powershell
+# Run the full unit test suite
 python -m unittest discover -s tests -v
+
+# Run the isolated evaluation harness (dev, mutated_dev, held_out)
+python -m eval.runner --splits dev mutated_dev held_out --mode offline --consistency-runs 5
 ```
 
-Expected result: `Ran 21 tests ... OK`.
+- **Adding a new failure class:** Drop a new `*.yaml` file matching [`contracts/playbook.schema.json`](contracts/playbook.schema.json) into [`playbooks/`](playbooks/). `PlaybookRegistry` auto-loads and validates it at startup with **zero Python or agent code changes**.
 
 ---
 
-## One-Command Level 01 Runner
-
-Run all 13 synthetic fixtures in [fixtures/incidents/](file:///c:/Users/ASUS/Desktop/shaastra-2027-self-healing/fixtures/incidents/) deterministically with a pinned `--fixed-timestamp`:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\run_level1.ps1
-# (Or simply `.\scripts\run_level1.ps1` if local script execution is enabled)
-```
-
-This single command:
-1. Validates each input bundle against [contracts/incident_bundle.schema.json](file:///c:/Users/ASUS/Desktop/shaastra-2027-self-healing/contracts/incident_bundle.schema.json).
-2. Runs `python -m src.agent.cli` with `--config config/run.yaml` and `--fixed-timestamp "2026-12-20T18:00:00+00:00"`.
-3. Validates emitted outputs against [rca_report.schema.json](file:///c:/Users/ASUS/Desktop/shaastra-2027-self-healing/contracts/rca_report.schema.json), [reasoning_trace.schema.json](file:///c:/Users/ASUS/Desktop/shaastra-2027-self-healing/contracts/reasoning_trace.schema.json), and [usage_ledger.schema.json](file:///c:/Users/ASUS/Desktop/shaastra-2027-self-healing/contracts/usage_ledger.schema.json).
-4. Writes per-incident artifacts to `artifacts/<incident_id>/`:
-   - `rca.json` — machine-readable evidence-grounded RCA report
-   - `summary.md` — one-screen executive summary + expandable evidence details
-   - `trace.json` — step-by-step reasoning trace, hypotheses lifecycle, and loop-backs
-   - `usage_summary.json` — per-incident usage & reproducibility ledger
-5. Writes an aggregated batch usage ledger to `artifacts/usage_summary.json` and prints a summary table.
-
-### Running on Any Single Incident Bundle
-
-To run on any unseen/hidden evaluation incident bundle:
-
-```powershell
-python -m src.agent.cli `
-  --bundle path\to\incident_bundle.json `
-  --out artifacts\my-incident `
-  --config config\run.yaml `
-  --fixed-timestamp "2026-12-20T18:00:00+00:00"
-```
-
-Or via the PowerShell wrapper:
-
-```powershell
-.\scripts\run_level1.ps1 -Bundle path\to\incident_bundle.json
-```
-
----
-
-## Extending with a New Failure Class (Zero Agent Rewrites)
-
-Per Rule 5, adding a new failure class requires **registration only** — no changes to `src/agent/`:
-
-```python
-from src.playbooks import (
-    create_default_registry,
-    InvestigationPlaybook,
-    InvestigationStep,
-    HypothesisTemplate,
-)
-
-registry = create_default_registry()
-registry.register(
-    InvestigationPlaybook(
-        playbook_id="pb_custom_streaming_watermark_lag",
-        failure_class="streaming_watermark_lag",
-        failure_domain="stream_processing",
-        title="Streaming Watermark Lag Playbook",
-        description="Investigates streaming watermark lag and checkpoint stalls.",
-        relevant_signal_types=frozenset({"metric_anomaly"}),
-        relevant_change_types=frozenset({"feature_flag"}),
-        relevant_component_types=frozenset({"service"}),
-        relevant_facets=frozenset({"has_metric_deviation", "has_recent_changes"}),
-        domain_concepts=frozenset({"watermark", "checkpoint", "lag", "window"}),
-        steps=(
-            InvestigationStep("wm_metrics", "query_metrics", "Check watermark lag vs baseline.", phase_pass=1, required_for_high_confidence=True),
-            InvestigationStep("wm_changes", "query_changes", "Check checkpoint flag changes.", phase_pass=1, required_for_high_confidence=True),
-        ),
-        hypothesis_templates=(
-            HypothesisTemplate(
-                template_id="hyp_wm_lag",
-                statement_template="A {change_type} update caused watermark lag on '{focus_component}'.",
-                candidate_failure_class="streaming_watermark_lag",
-                supporting_source_types=("metric", "change_record"),
-                supporting_facets=("has_metric_deviation", "has_recent_changes"),
-            ),
-        ),
-    )
-)
-```
-
-For architectural details, state-machine loop-backs, gateway invariants, and known limits, see [docs/architecture.md](file:///c:/Users/ASUS/Desktop/shaastra-2027-self-healing/docs/architecture.md).
+## 5. Key Deliverables & Attribution
+- **Design Document:** [`docs/architecture.md`](docs/architecture.md)
+- **Usage Declaration:** [`docs/USAGE_DECLARATION.md`](docs/USAGE_DECLARATION.md)
+- **5-Minute Demo Script:** [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)
+- **Practice Artifacts Index:** [`artifacts/index.html`](artifacts/index.html) & [`artifacts/usage_summary.json`](artifacts/usage_summary.json)
+- **License & Third-Party Attribution:** [`LICENSE`](LICENSE) (MIT) · [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)

@@ -1,0 +1,88 @@
+playbook_id: pb_schema_or_data_contract_change
+failure_class: schema_or_data_contract_change
+failure_domain: data_contract_and_schema
+title: Schema or Data-Contract Change Playbook
+description: Investigates breaking upstream schema evolution, missing/renamed columns,
+  type mismatches, and violated data contracts across producers and consumers.
+is_fallback: false
+relevant_signal_types:
+- alert
+- data_quality_check
+- pipeline_failure
+relevant_change_types:
+- commit
+- schema
+relevant_component_types:
+- dataset
+- ingestion
+- source
+- transformation
+relevant_artifact_formats:
+- avro
+- json
+- proto
+- protobuf
+- sql
+- yaml
+- yml
+relevant_facets:
+- has_contract_violations
+- has_failed_or_stalled_runs
+- has_schema_change
+domain_concepts:
+- avro
+- cast
+- column
+- contract
+- datatype
+- dtype
+- mismatch
+- parquet
+- protobuf
+- rename
+- schema
+steps:
+- step_id: schema_profiles
+  tool_name: query_data_profiles
+  purpose: Inspect dataset schema snapshots and contract violation records.
+  phase_pass: 1
+  required_for_high_confidence: true
+  params: {}
+- step_id: schema_changes
+  tool_name: query_changes
+  purpose: Inspect recent schema migrations, producer commits, or contract edits.
+  phase_pass: 1
+  required_for_high_confidence: true
+  params: {}
+- step_id: schema_logs
+  tool_name: query_logs
+  purpose: Inspect loader/consumer logs for schema validation or deserialization failures.
+  phase_pass: 1
+  required_for_high_confidence: true
+  params: {}
+- step_id: schema_code_config
+  tool_name: query_code_and_config
+  purpose: Read schema definitions, contract files, and downstream consumer queries.
+  phase_pass: 2
+  required_for_high_confidence: false
+  params: {}
+- step_id: schema_tickets_prs
+  tool_name: query_tickets_and_prs
+  purpose: Check tickets or PRs mentioning upstream producer contract changes.
+  phase_pass: 2
+  required_for_high_confidence: false
+  params: {}
+hypothesis_templates:
+- template_id: hyp_schema_breaking_change
+  statement_template: An uncoordinated schema or data-contract change on '{focus_component}'
+    broke downstream ingestion/consumption at '{symptom_component}'.
+  candidate_failure_class: schema_or_data_contract_change
+  supporting_source_types:
+  - data_profile
+  - change_record
+  - log
+  supporting_facets:
+  - has_contract_violations
+  - has_schema_change
+  refuting_facets:
+  - no_schema_or_contract_signal

@@ -1,6 +1,9 @@
-"""Level 01 Incident Intelligence Agent package."""
+"""SHAASTRA 2027 Incident Intelligence & Self-Healing Approval Package Agent."""
 
-from src.agent.cli import execute_bundle
+from __future__ import annotations
+
+from typing import Any
+
 from src.agent.llm import (
     DEFAULT_GEMINI_MODEL,
     GeminiLLMClient,
@@ -24,6 +27,16 @@ from src.agent.schema_validator import (
     validate_against_schema,
     validate_with_schema_file,
 )
+
+
+def __getattr__(name: str) -> Any:
+    """Lazy-export ``execute_bundle`` to avoid runpy RuntimeWarning on ``python -m src.agent.cli``."""
+    if name == "execute_bundle":
+        from src.agent.cli import execute_bundle
+
+        return execute_bundle
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
 
 __all__ = [
     "ContractValidationError",

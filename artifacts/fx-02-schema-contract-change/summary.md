@@ -4,12 +4,13 @@
 
 | Field | Value |
 |---|---|
-| **Report ID** | `rca-5165b5dd40f6` (`level_01_rca`) |
+| **Report ID** | `rca-ca33fb036285` (`level_02_approval_package`) |
 | **Diagnosis Verdict** | `confirmed_root_cause` (Real Incident: `True`) |
 | **Failure Class** | `schema_or_data_contract_change` |
 | **Severity** | `CRITICAL` (SLA breach: `True`) |
 | **First Affected Component** | `raw_events_stream` (symptom on `revenue_reporting_mart`) |
 | **Confidence** | `high` (`0.95`) — evidence sufficient: `True` |
+| **LLM Execution Mode** | `offline_mode` (fallback: `False`) |
 | **Approval Gate** | `awaiting_human_decision` (`changes_applied=False`) |
 
 - **What went wrong:** Incident classified as 'schema_or_data_contract_change' originating on 'raw_events_stream' and manifesting as a symptom on 'revenue_reporting_mart'.
@@ -22,7 +23,7 @@
 - **Read-Only Enforced:** `True` (blocked write attempts: `0`)
 - **Redactions Applied:** `0` (`{}`)
 - **Untrusted Prompt-Injection Flags:** `0`
-- **Loop-Backs / Tool Calls:** `0` loop-back(s), `8` tool call(s)
+- **Loop-Backs / Tool Calls:** `2` loop-back(s), `11` tool call(s)
 
 <details>
 <summary><strong>Confidence Factors (0.95 / high)</strong></summary>
@@ -32,7 +33,7 @@
 | `evidence_breadth` | `+0.300` | `+0.30` | 6 distinct substantive source type(s) retrieved (alert, change_record, code_or_config, data_profile, execution_run, log). |
 | `root_component_corroboration` | `+0.220` | `+0.22` | 2 distinct fault/change source types corroborate 'raw_events_stream'. |
 | `causal_chain_corroboration` | `+0.180` | `+0.18` | Both pre-fault change record and direct fault-onset telemetry link cause to effect. |
-| `hypothesis_clarity` | `+0.250` | `+0.25` | Leading hypothesis H-01 confirmed with clear evidence-backed margin (0.34). |
+| `hypothesis_clarity` | `+0.250` | `+0.25` | Leading hypothesis H-01 confirmed with clear evidence-backed margin (0.30). |
 | `missing_telemetry_penalty` | `-0.000` | `+0.00` | All 4 core telemetry categories present (0 penalty). |
 | `fallback_or_budget_penalty` | `+0.000` | `+0.00` | Matched domain playbook within tool budget (0 penalty). |
 
@@ -49,10 +50,23 @@
 </details>
 
 <details>
+<summary><strong>Skeptic / Falsification Review (survived)</strong></summary>
+
+- **Challenged Claim:** Root cause 'schema_or_data_contract_change' originating on 'raw_events_stream' (verdict=confirmed_root_cause).
+- **Verdict:** `survived` (live LLM: `False`)
+- **Counter-Hypotheses Tested:** `H-02:data_quality_or_source_data_condition (rejected)`, `H-03:unseen_or_composite_failure (rejected)`
+- **Contradicting Evidence:** none
+- **Secondary Simultaneous Fault:** `none`
+- **Rationale:** Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.
+
+</details>
+
+<details>
 <summary><strong>Hypotheses Evaluated</strong></summary>
 
 - **H-01** (`confirmed`, class=`schema_or_data_contract_change`): An uncoordinated schema or data-contract change on 'raw_events_stream' broke downstream ingestion/consumption at 'revenue_reporting_mart'. — Supported by 3 retrieved evidence item(s) and structural indicators (has_contract_violations, has_schema_change; net_score=1.00). _(supporting: `EV-0005`, `EV-0006`, `EV-0007`; refuting: none)_
 - **H-02** (`rejected`, class=`data_quality_or_source_data_condition`): Unexpected source-data conditions (such as null spikes, missing volume, or malformed records) originating at 'raw_events_stream' degraded data quality at 'revenue_reporting_mart'. — Rejected in favor of stronger corroborated root cause 'schema_or_data_contract_change' (H-01, score=1.00 vs 0.66). _(supporting: `EV-0005`, `EV-0008`; refuting: none)_
+- **H-03** (`rejected`, class=`unseen_or_composite_failure`): An unseen or multi-factor fault originating near 'raw_events_stream' propagated across dependencies to manifest on 'revenue_reporting_mart'. — Rejected in favor of stronger corroborated root cause 'schema_or_data_contract_change' (H-01, score=1.00 vs 0.70). _(supporting: `EV-0005`, `EV-0006`, `EV-0007`, `EV-0008`; refuting: none)_
 
 </details>
 
@@ -89,4 +103,4 @@
 
 </details>
 
-_Artifacts: `rca.json`, `trace.json`, `usage_summary.json` — trace terminal state: `completed_level_01_rca`._
+_Artifacts: `rca.json`, `trace.json`, `usage_summary.json` — trace terminal state: `halted_at_approval_gate`._

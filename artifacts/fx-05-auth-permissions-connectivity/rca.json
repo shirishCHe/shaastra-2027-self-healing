@@ -1,0 +1,378 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "rca-7fd24e14f138",
+  "bundle_id": "fx-05-auth-permissions-connectivity",
+  "generated_at": "2026-12-27T00:00:00Z",
+  "outcome_stage": "level_02_approval_package",
+  "detection": {
+    "is_real_incident": true,
+    "classification_rationale": "Confirmed real incident backed by structural anomaly indicators: has_error_logs, has_failed_or_stalled_runs.",
+    "grouped_signal_ids": [
+      "sig-fx05-01",
+      "al-fx05-01"
+    ],
+    "failure_class": "authentication_permissions_connectivity",
+    "custom_failure_subclass": null,
+    "failure_domain": "security_iam_and_network",
+    "severity": "high",
+    "severity_justification": {
+      "business_impact": "Critical/user-facing consumers affected (feature_export_service, iam_policy_binding).",
+      "sla_breach": false,
+      "sla_details": "No explicit SLA breach recorded in bundle.",
+      "downstream_spread_summary": "2 component(s) directly impacted (feature_export_service, iam_policy_binding); 1 downstream component(s) at risk (feature_export_service)."
+    },
+    "first_affected_component": "iam_policy_binding",
+    "symptom_component": "feature_export_service"
+  },
+  "investigation": {
+    "selected_playbooks": [
+      "pb_authentication_permissions_connectivity",
+      "pb_cloud_service_degradation_or_misconfiguration",
+      "pb_generic_fallback"
+    ],
+    "hypotheses_evaluated": [
+      {
+        "hypothesis_id": "H-01",
+        "statement": "An authentication, IAM/permission, or network connectivity fault affecting 'iam_policy_binding' blocked execution and propagated to 'feature_export_service'.",
+        "candidate_failure_class": "authentication_permissions_connectivity",
+        "status": "confirmed",
+        "supporting_evidence_ids": [
+          "EV-0004",
+          "EV-0005"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Supported by 2 retrieved evidence item(s) and structural indicators (has_error_logs, has_permission_change; net_score=0.85)."
+      },
+      {
+        "hypothesis_id": "H-02",
+        "statement": "Managed cloud service degradation, quota exhaustion, or misconfiguration at 'iam_policy_binding' disrupted downstream consumers including 'feature_export_service'.",
+        "candidate_failure_class": "cloud_service_degradation_or_misconfiguration",
+        "status": "rejected",
+        "supporting_evidence_ids": [
+          "EV-0004"
+        ],
+        "refuting_evidence_ids": [
+          "EV-0005"
+        ],
+        "conclusion": "Rejected by contradicting evidence (EV-0005)."
+      },
+      {
+        "hypothesis_id": "H-03",
+        "statement": "An unseen or multi-factor fault originating near 'iam_policy_binding' propagated across dependencies to manifest on 'feature_export_service'.",
+        "candidate_failure_class": "unseen_or_composite_failure",
+        "status": "rejected",
+        "supporting_evidence_ids": [
+          "EV-0004",
+          "EV-0005",
+          "EV-0007"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Rejected in favor of stronger corroborated root cause 'authentication_permissions_connectivity' (H-01, score=0.85 vs 0.70)."
+      }
+    ],
+    "timeline": [
+      {
+        "timestamp": "2026-12-20T07:55:00Z",
+        "component": "iam_policy_binding",
+        "event_type": "change",
+        "summary": "change_type=permission component=iam_policy_binding repo=fixtures/target-repo rev=rev-iam-502 files=['infra/service_config.yaml']: Revoked RBAC IAM role binding from analytics service account during a",
+        "evidence_ids": [
+          "EV-0005"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T08:04:00Z",
+        "component": "feature_export_service",
+        "event_type": "fault_onset",
+        "summary": "run=run-fx05-fail component=feature_export_service status=failed duration_s=None rows=None revision=None error=IAM permission forbidden while reading upstream store",
+        "evidence_ids": [
+          "EV-0007"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T08:04:10Z",
+        "component": "feature_export_service",
+        "event_type": "fault_onset",
+        "summary": "[ERROR] component=feature_export_service: Authentication and IAM permission check failed: unauthorized forbidden access on dataset read",
+        "evidence_ids": [
+          "EV-0004"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T08:05:00Z",
+        "component": "feature_export_service",
+        "event_type": "alert_fired",
+        "summary": "[log_pattern] component=feature_export_service: Spiking IAM permission denied and unauthorized authentication errors",
+        "evidence_ids": [
+          "EV-0001"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T08:05:05Z",
+        "component": "feature_export_service",
+        "event_type": "alert_fired",
+        "summary": "status=firing component=feature_export_service sla_breached=False: Service account IAM forbidden errors",
+        "evidence_ids": [
+          "EV-0002"
+        ]
+      }
+    ],
+    "dependency_and_blast_radius": {
+      "upstream_origins": [
+        "iam_policy_binding"
+      ],
+      "impacted_components": [
+        "feature_export_service",
+        "iam_policy_binding"
+      ],
+      "downstream_at_risk": [
+        "feature_export_service"
+      ]
+    },
+    "loop_back_count": 2
+  },
+  "diagnosis": {
+    "verdict": "confirmed_root_cause",
+    "what_went_wrong": "Incident classified as 'authentication_permissions_connectivity' originating on 'iam_policy_binding' and manifesting as a symptom on 'feature_export_service'.",
+    "where": {
+      "component": "iam_policy_binding",
+      "service_or_pipeline": "iam_policy_binding",
+      "repository": "fixtures/target-repo",
+      "file_or_resource": "infra/service_config.yaml",
+      "revision_or_change_id": "rev-iam-502"
+    },
+    "why": "Correlated change (EV-0005): change_type=permission component=iam_policy_binding repo=fixtures/target-repo rev=rev-iam-502 files=['infra/service_config.yaml']: Revoked RBAC IAM role binding from analytics service account during access audit. Direct fault evidence (EV-0004): [ERROR] component=feature_export_service: Authentication and IAM permission check failed: unauthorized forbidden access on dataset read.",
+    "symptom_vs_cause": {
+      "observed_symptom": "[feature_export_service] [log_pattern] component=feature_export_service: Spiking IAM permission denied and unauthorized authentication errors",
+      "underlying_root_cause": "[iam_policy_binding] change_type=permission component=iam_policy_binding repo=fixtures/target-repo rev=rev-iam-502 files=['infra/service_config.yaml']: Revoked RBAC IAM role binding from analytics service account during access audit"
+    },
+    "causal_chain": [
+      {
+        "step": 1,
+        "component": "iam_policy_binding",
+        "claim": "Triggering change recorded: change_type=permission component=iam_policy_binding repo=fixtures/target-repo rev=rev-iam-502 files=['infra/service_config.yaml']: Revoked RBAC IAM role binding from analytics service account during access audit",
+        "evidence_ids": [
+          "EV-0005"
+        ]
+      },
+      {
+        "step": 2,
+        "component": "feature_export_service",
+        "claim": "Fault onset observed on 'feature_export_service': [ERROR] component=feature_export_service: Authentication and IAM permission check failed: unauthorized forbidden access on dataset read",
+        "evidence_ids": [
+          "EV-0004",
+          "EV-0007"
+        ]
+      },
+      {
+        "step": 3,
+        "component": "feature_export_service",
+        "claim": "Upstream fault on 'iam_policy_binding' propagated along tracked dependencies to downstream component 'feature_export_service'.",
+        "evidence_ids": [
+          "EV-0003"
+        ]
+      },
+      {
+        "step": 4,
+        "component": "feature_export_service",
+        "claim": "Downstream symptom surfaced on 'feature_export_service': [log_pattern] component=feature_export_service: Spiking IAM permission denied and unauthorized authentication errors",
+        "evidence_ids": [
+          "EV-0001",
+          "EV-0002"
+        ]
+      }
+    ],
+    "confidence": {
+      "score": 0.87,
+      "level": "high",
+      "justification": "Calibrated from 5 substantive evidence item(s) across 5 source type(s) (alert, change_record, code_or_config, execution_run, log); root corroboration=yes; missing categories=0; hypothesis margin=0.15.",
+      "factors": [
+        {
+          "name": "evidence_breadth",
+          "contribution": 0.3,
+          "max_contribution": 0.3,
+          "rationale": "5 distinct substantive source type(s) retrieved (alert, change_record, code_or_config, execution_run, log)."
+        },
+        {
+          "name": "root_component_corroboration",
+          "contribution": 0.14,
+          "max_contribution": 0.22,
+          "rationale": "1 fault/change source type (change_record) corroborates 'iam_policy_binding'."
+        },
+        {
+          "name": "causal_chain_corroboration",
+          "contribution": 0.18,
+          "max_contribution": 0.18,
+          "rationale": "Both pre-fault change record and direct fault-onset telemetry link cause to effect."
+        },
+        {
+          "name": "hypothesis_clarity",
+          "contribution": 0.25,
+          "max_contribution": 0.25,
+          "rationale": "Leading hypothesis H-01 confirmed with clear evidence-backed margin (0.15)."
+        },
+        {
+          "name": "missing_telemetry_penalty",
+          "contribution": -0.0,
+          "max_contribution": 0.0,
+          "rationale": "All 4 core telemetry categories present (0 penalty)."
+        },
+        {
+          "name": "fallback_or_budget_penalty",
+          "contribution": 0.0,
+          "max_contribution": 0.0,
+          "rationale": "Matched domain playbook within tool budget (0 penalty)."
+        }
+      ]
+    },
+    "uncertainty": {
+      "is_evidence_sufficient": true,
+      "missing_evidence": [],
+      "assumptions": [
+        "All retrieved telemetry timestamps are synchronized to UTC.",
+        "External systems were inspected strictly read-only; no runtime probes or restarts were performed."
+      ]
+    },
+    "skeptic_review": {
+      "challenged_claim": "Root cause 'authentication_permissions_connectivity' originating on 'iam_policy_binding' (verdict=confirmed_root_cause).",
+      "counter_hypotheses_tested": [
+        "H-02:cloud_service_degradation_or_misconfiguration (rejected)",
+        "H-03:unseen_or_composite_failure (rejected)"
+      ],
+      "contradicting_evidence_ids": [],
+      "verdict": "survived",
+      "rationale": "Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.",
+      "secondary_fault_component": null,
+      "secondary_fault_evidence_ids": [],
+      "used_live_llm": false
+    }
+  },
+  "remediation": {
+    "application_state": "proposed_not_applied",
+    "action_type": "permission_change",
+    "target": {
+      "component": "iam_policy_binding",
+      "repository": "fixtures/target-repo",
+      "file_or_resource": "infra/service_config.yaml"
+    },
+    "summary": "PROPOSED – NOT APPLIED: Minimal permission change targeting 'infra/service_config.yaml' to resolve 'authentication_permissions_connectivity'.",
+    "proposed_change": "# PROPOSED – NOT APPLIED\n# Component: iam_policy_binding (fixtures/target-repo)\n# Failure Class: authentication_permissions_connectivity\n# Evidence Citations: EV-0005, EV-0004, EV-0007, EV-0003\n# Rationale: Correlated change (EV-0005): change_type=permission component=iam_policy_binding repo=fixtures/target-repo rev=rev-iam-502 files=['infra/service_config.yaml']: Revoked RBAC IAM rol\n--- a/infra/service_config.yaml\n+++ b/infra/service_config.yaml\n@@ -1,1 +1,2 @@\n # Review target resource 'infra/service_config.yaml' for 'authentication_permissions_connectivity'\n+# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0005, EV-0004, EV-0007, EV-0003) after human review.",
+    "risks": [
+      "Modifying 'infra/service_config.yaml' may affect downstream consumers listed in impacted_components.",
+      "Validate compatibility in staging before any manual production rollout."
+    ],
+    "impacted_components": [
+      "feature_export_service",
+      "iam_policy_binding"
+    ],
+    "validation_approach": [
+      "Execute unit/contract checks covering 'infra/service_config.yaml' in staging.",
+      "Verify error logs and SLA metrics on 'iam_policy_binding' return to baseline after manual deployment.",
+      "Confirm zero regressions across downstream dependent components."
+    ],
+    "rollback_considerations": "Revert the manual permission change on 'infra/service_config.yaml' to the prior known-good revision and re-run validation checks if errors persist.",
+    "patch_ref": "proposed_fix.patch"
+  },
+  "evidence_citations": [
+    {
+      "evidence_id": "EV-0001",
+      "source_type": "trigger_signal",
+      "source_ref": "signal:sig-fx05-01",
+      "timestamp": "2026-12-20T08:05:00Z",
+      "excerpt": "[log_pattern] component=feature_export_service: Spiking IAM permission denied and unauthorized authentication errors",
+      "content_sha256": "6ded5cd9d84292cb14a48cac7abd65f24105fa3625ff3741b1c2b2c5bec4aed3",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0002",
+      "source_type": "alert",
+      "source_ref": "alert:al-fx05-01",
+      "timestamp": "2026-12-20T08:05:05Z",
+      "excerpt": "status=firing component=feature_export_service sla_breached=False: Service account IAM forbidden errors",
+      "content_sha256": "f497b585c96861c7051eb1b6383fee8f5ae4fe7c201575077c5ce8783b2fdab4",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0003",
+      "source_type": "lineage",
+      "source_ref": "lineage:iam_policy_binding->feature_export_service",
+      "timestamp": null,
+      "excerpt": "lineage edge: iam_policy_binding --(authorizes)--> feature_export_service",
+      "content_sha256": "9d5d813a3c0032d1ae1b08ef64f26106ad969439a9096daa831300242af7731b",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0004",
+      "source_type": "log",
+      "source_ref": "log:log-fx05-01",
+      "timestamp": "2026-12-20T08:04:10Z",
+      "excerpt": "[ERROR] component=feature_export_service: Authentication and IAM permission check failed: unauthorized forbidden access on dataset read",
+      "content_sha256": "4bbb368ad11e3fb3ffa3cb660464a4a172bd14e9bd17657dda9d8a94055b7ed8",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0005",
+      "source_type": "change_record",
+      "source_ref": "change:chg-fx05-01",
+      "timestamp": "2026-12-20T07:55:00Z",
+      "excerpt": "change_type=permission component=iam_policy_binding repo=fixtures/target-repo rev=rev-iam-502 files=['infra/service_config.yaml']: Revoked RBAC IAM role binding from analytics service account during access audit",
+      "content_sha256": "cf96f88d7bdcff22759ffd636820c7a29bf01a1ab0917ac1cb63c6c1131f7d7f",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0006",
+      "source_type": "code_or_config",
+      "source_ref": "workspace:iam_config:service_config.yaml",
+      "timestamp": null,
+      "excerpt": "mounted_file=iam_config (service_config.yaml): service: analytics_worker_pool region: us-central1 runtime:   replicas: 4   memory_limit_mi: 512   request_timeout_seconds: 30   warehouse_slot_reservation: analytics-prod-slots iam:   service_account: [REDACTED:EMAIL:1ad25b87]   required_roles:     - roles/bi",
+      "content_sha256": "f0b28173e12083e386189fd7481cf9656dea60b36bf18b3021d10b94523490b8",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0007",
+      "source_type": "execution_run",
+      "source_ref": "run:run-fx05-fail",
+      "timestamp": "2026-12-20T08:04:00Z",
+      "excerpt": "run=run-fx05-fail component=feature_export_service status=failed duration_s=None rows=None revision=None error=IAM permission forbidden while reading upstream store",
+      "content_sha256": "53375421fa5aca8e1ce066c45f067b21ce6f6f8a2492670502eb658a8786b387",
+      "contains_untrusted_injection": false
+    }
+  ],
+  "security_and_guardrails": {
+    "read_only_enforced": true,
+    "blocked_write_attempts": 0,
+    "redactions_applied": 1,
+    "redaction_categories": {
+      "EMAIL": 1
+    },
+    "untrusted_injection_flags": []
+  },
+  "approval_gate": {
+    "gate_required": true,
+    "status": "awaiting_human_decision",
+    "allowed_decisions": [
+      "approve",
+      "reject",
+      "request_more_investigation"
+    ],
+    "changes_applied": false,
+    "reviewer_notes": null,
+    "package_revision": 1,
+    "approval_decisions_log": []
+  },
+  "run_metadata": {
+    "project": "shaastra-2027-round2",
+    "seed": 42,
+    "temperature": 0.0,
+    "models": {
+      "planner": "gemini-3.5-flash-lite",
+      "executor": "gemini-3.5-flash-lite",
+      "auditor": "gemini-3.5-flash-lite"
+    },
+    "trace_ref": "trace.json",
+    "usage_ledger_ref": "usage_summary.json",
+    "llm_execution_mode": "offline_mode",
+    "llm_fallback": false,
+    "llm_fallback_reason": null
+  }
+}

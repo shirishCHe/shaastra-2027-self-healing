@@ -1,0 +1,362 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "rca-4e32b1808bec",
+  "bundle_id": "fx-06-infra-config-change",
+  "generated_at": "2026-12-27T00:00:00Z",
+  "outcome_stage": "level_02_approval_package",
+  "detection": {
+    "is_real_incident": true,
+    "classification_rationale": "Confirmed real incident backed by structural anomaly indicators: has_error_logs, has_metric_deviation.",
+    "grouped_signal_ids": [
+      "sig-fx06-01",
+      "al-fx06-01"
+    ],
+    "failure_class": "infrastructure_or_configuration_change",
+    "custom_failure_subclass": null,
+    "failure_domain": "infrastructure_and_configuration",
+    "severity": "high",
+    "severity_justification": {
+      "business_impact": "Critical/user-facing consumers affected (analytics_worker_pool).",
+      "sla_breach": false,
+      "sla_details": "No explicit SLA breach recorded in bundle.",
+      "downstream_spread_summary": "1 component(s) directly impacted (analytics_worker_pool); 0 downstream component(s) at risk (none)."
+    },
+    "first_affected_component": "analytics_worker_pool",
+    "symptom_component": "analytics_worker_pool"
+  },
+  "investigation": {
+    "selected_playbooks": [
+      "pb_infrastructure_or_configuration_change",
+      "pb_cloud_service_degradation_or_misconfiguration",
+      "pb_generic_fallback"
+    ],
+    "hypotheses_evaluated": [
+      {
+        "hypothesis_id": "H-01",
+        "statement": "A recent configuration change on 'analytics_worker_pool' introduced an infrastructure or runtime misconfiguration that degraded 'analytics_worker_pool'.",
+        "candidate_failure_class": "infrastructure_or_configuration_change",
+        "status": "confirmed",
+        "supporting_evidence_ids": [
+          "EV-0003",
+          "EV-0004",
+          "EV-0005",
+          "EV-0006"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Supported by 4 retrieved evidence item(s) and structural indicators (has_infra_or_config_change, has_metric_deviation; net_score=1.00)."
+      },
+      {
+        "hypothesis_id": "H-02",
+        "statement": "Managed cloud service degradation, quota exhaustion, or misconfiguration at 'analytics_worker_pool' disrupted downstream consumers including 'analytics_worker_pool'.",
+        "candidate_failure_class": "cloud_service_degradation_or_misconfiguration",
+        "status": "inconclusive",
+        "supporting_evidence_ids": [
+          "EV-0003",
+          "EV-0004",
+          "EV-0005",
+          "EV-0006"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Secondary hypothesis trailing 'infrastructure_or_configuration_change' (score=0.95 vs 1.00; no direct refuting evidence)."
+      },
+      {
+        "hypothesis_id": "H-03",
+        "statement": "An unseen or multi-factor fault originating near 'analytics_worker_pool' propagated across dependencies to manifest on 'analytics_worker_pool'.",
+        "candidate_failure_class": "unseen_or_composite_failure",
+        "status": "inconclusive",
+        "supporting_evidence_ids": [
+          "EV-0003",
+          "EV-0005",
+          "EV-0006"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Secondary hypothesis trailing 'infrastructure_or_configuration_change' (score=0.70 vs 1.00; no direct refuting evidence)."
+      }
+    ],
+    "timeline": [
+      {
+        "timestamp": "2026-12-20T09:00:00Z",
+        "component": "analytics_worker_pool",
+        "event_type": "change",
+        "summary": "change_type=configuration component=analytics_worker_pool repo=fixtures/target-repo rev=rev-cfg-618 files=['infra/service_config.yaml']: Lowered container memory cap and enabled strict_memory_cap feat",
+        "evidence_ids": [
+          "EV-0003"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T09:09:00Z",
+        "component": "analytics_worker_pool",
+        "event_type": "fault_onset",
+        "summary": "metric=container_memory_utilization_ratio component=analytics_worker_pool baseline_breached=True (value=0.99 > expected_max=0.75)",
+        "evidence_ids": [
+          "EV-0005"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T09:09:30Z",
+        "component": "analytics_worker_pool",
+        "event_type": "fault_onset",
+        "summary": "[ERROR] component=analytics_worker_pool: Kubernetes cluster container terminated after exceeding configured memory limit flag",
+        "evidence_ids": [
+          "EV-0006"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T09:10:00Z",
+        "component": "analytics_worker_pool",
+        "event_type": "alert_fired",
+        "summary": "[metric_anomaly] component=analytics_worker_pool: Kubernetes pod restart rate spiked after configuration and memory flag rollout",
+        "evidence_ids": [
+          "EV-0001"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T09:10:12Z",
+        "component": "analytics_worker_pool",
+        "event_type": "alert_fired",
+        "summary": "status=firing component=analytics_worker_pool sla_breached=False: Cluster container memory saturation after helm/terraform config update",
+        "evidence_ids": [
+          "EV-0002"
+        ]
+      }
+    ],
+    "dependency_and_blast_radius": {
+      "upstream_origins": [],
+      "impacted_components": [
+        "analytics_worker_pool"
+      ],
+      "downstream_at_risk": []
+    },
+    "loop_back_count": 2
+  },
+  "diagnosis": {
+    "verdict": "confirmed_root_cause",
+    "what_went_wrong": "Incident classified as 'infrastructure_or_configuration_change' originating on 'analytics_worker_pool' and manifesting as a symptom on 'analytics_worker_pool'.",
+    "where": {
+      "component": "analytics_worker_pool",
+      "service_or_pipeline": "analytics_worker_pool",
+      "repository": "fixtures/target-repo",
+      "file_or_resource": "infra/service_config.yaml",
+      "revision_or_change_id": "rev-cfg-618"
+    },
+    "why": "Correlated change (EV-0003): change_type=configuration component=analytics_worker_pool repo=fixtures/target-repo rev=rev-cfg-618 files=['infra/service_config.yaml']: Lowered container memory cap and enabled strict_memory_cap feature flag in k8s yaml configuration. Direct fault evidence (EV-0005): metric=container_memory_utilization_ratio component=analytics_worker_pool baseline_breached=True (value=0.99 > expected_max=0.75).",
+    "symptom_vs_cause": {
+      "observed_symptom": "[analytics_worker_pool] [metric_anomaly] component=analytics_worker_pool: Kubernetes pod restart rate spiked after configuration and memory flag rollout",
+      "underlying_root_cause": "[analytics_worker_pool] change_type=configuration component=analytics_worker_pool repo=fixtures/target-repo rev=rev-cfg-618 files=['infra/service_config.yaml']: Lowered container memory cap and enabled strict_memory_cap feature flag in k8s yaml configuration"
+    },
+    "causal_chain": [
+      {
+        "step": 1,
+        "component": "analytics_worker_pool",
+        "claim": "Triggering change recorded: change_type=configuration component=analytics_worker_pool repo=fixtures/target-repo rev=rev-cfg-618 files=['infra/service_config.yaml']: Lowered container memory cap and enabled strict_memory_cap feature flag in k8s yaml configuration",
+        "evidence_ids": [
+          "EV-0003"
+        ]
+      },
+      {
+        "step": 2,
+        "component": "analytics_worker_pool",
+        "claim": "Fault onset observed on 'analytics_worker_pool': metric=container_memory_utilization_ratio component=analytics_worker_pool baseline_breached=True (value=0.99 > expected_max=0.75)",
+        "evidence_ids": [
+          "EV-0005",
+          "EV-0006"
+        ]
+      },
+      {
+        "step": 3,
+        "component": "analytics_worker_pool",
+        "claim": "Downstream symptom surfaced on 'analytics_worker_pool': [metric_anomaly] component=analytics_worker_pool: Kubernetes pod restart rate spiked after configuration and memory flag rollout",
+        "evidence_ids": [
+          "EV-0001",
+          "EV-0002"
+        ]
+      }
+    ],
+    "confidence": {
+      "score": 0.72,
+      "level": "medium",
+      "justification": "Calibrated from 5 substantive evidence item(s) across 5 source type(s) (alert, change_record, code_or_config, log, metric); root corroboration=yes; missing categories=0; hypothesis margin=0.05.",
+      "factors": [
+        {
+          "name": "evidence_breadth",
+          "contribution": 0.3,
+          "max_contribution": 0.3,
+          "rationale": "5 distinct substantive source type(s) retrieved (alert, change_record, code_or_config, log, metric)."
+        },
+        {
+          "name": "root_component_corroboration",
+          "contribution": 0.22,
+          "max_contribution": 0.22,
+          "rationale": "3 distinct fault/change source types corroborate 'analytics_worker_pool'."
+        },
+        {
+          "name": "causal_chain_corroboration",
+          "contribution": 0.18,
+          "max_contribution": 0.18,
+          "rationale": "Both pre-fault change record and direct fault-onset telemetry link cause to effect."
+        },
+        {
+          "name": "hypothesis_clarity",
+          "contribution": 0.05,
+          "max_contribution": 0.25,
+          "rationale": "Leading hypothesis H-01 leads on playbook prior (margin=0.05), but a competing failure class shares identical retrieved supporting evidence with zero refutations."
+        },
+        {
+          "name": "missing_telemetry_penalty",
+          "contribution": -0.0,
+          "max_contribution": 0.0,
+          "rationale": "All 4 core telemetry categories present (0 penalty)."
+        },
+        {
+          "name": "fallback_or_budget_penalty",
+          "contribution": 0.0,
+          "max_contribution": 0.0,
+          "rationale": "Matched domain playbook within tool budget (0 penalty)."
+        },
+        {
+          "name": "skeptic_falsification_penalty",
+          "contribution": -0.03,
+          "max_contribution": 0.0,
+          "rationale": "Skeptic falsification weakened leading root cause; confidence capped to 0.72 (medium)."
+        }
+      ]
+    },
+    "uncertainty": {
+      "is_evidence_sufficient": true,
+      "missing_evidence": [],
+      "assumptions": [
+        "All retrieved telemetry timestamps are synchronized to UTC.",
+        "External systems were inspected strictly read-only; no runtime probes or restarts were performed."
+      ]
+    },
+    "skeptic_review": {
+      "challenged_claim": "Root cause 'infrastructure_or_configuration_change' originating on 'analytics_worker_pool' (verdict=confirmed_root_cause).",
+      "counter_hypotheses_tested": [
+        "H-02:cloud_service_degradation_or_misconfiguration (inconclusive)",
+        "H-03:unseen_or_composite_failure (inconclusive)"
+      ],
+      "contradicting_evidence_ids": [],
+      "verdict": "weakened",
+      "rationale": "Competing failure class shares identical retrieved supporting evidence with zero direct refutations.",
+      "secondary_fault_component": null,
+      "secondary_fault_evidence_ids": [],
+      "used_live_llm": false
+    }
+  },
+  "remediation": {
+    "application_state": "proposed_not_applied",
+    "action_type": "configuration_change",
+    "target": {
+      "component": "analytics_worker_pool",
+      "repository": "fixtures/target-repo",
+      "file_or_resource": "infra/service_config.yaml"
+    },
+    "summary": "PROPOSED – NOT APPLIED: Minimal configuration change targeting 'infra/service_config.yaml' to resolve 'infrastructure_or_configuration_change'.",
+    "proposed_change": "# PROPOSED – NOT APPLIED\n# Component: analytics_worker_pool (fixtures/target-repo)\n# Failure Class: infrastructure_or_configuration_change\n# Evidence Citations: EV-0003, EV-0005, EV-0006, EV-0001\n# Rationale: Correlated change (EV-0003): change_type=configuration component=analytics_worker_pool repo=fixtures/target-repo rev=rev-cfg-618 files=['infra/service_config.yaml']: Lowered contai\n--- a/infra/service_config.yaml\n+++ b/infra/service_config.yaml\n@@ -1,1 +1,2 @@\n # Review target resource 'infra/service_config.yaml' for 'infrastructure_or_configuration_change'\n+# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0003, EV-0005, EV-0006, EV-0001) after human review.",
+    "risks": [
+      "Modifying 'infra/service_config.yaml' may affect downstream consumers listed in impacted_components.",
+      "Validate compatibility in staging before any manual production rollout."
+    ],
+    "impacted_components": [
+      "analytics_worker_pool"
+    ],
+    "validation_approach": [
+      "Execute unit/contract checks covering 'infra/service_config.yaml' in staging.",
+      "Verify error logs and SLA metrics on 'analytics_worker_pool' return to baseline after manual deployment.",
+      "Confirm zero regressions across downstream dependent components."
+    ],
+    "rollback_considerations": "Revert the manual configuration change on 'infra/service_config.yaml' to the prior known-good revision and re-run validation checks if errors persist.",
+    "patch_ref": "proposed_fix.patch"
+  },
+  "evidence_citations": [
+    {
+      "evidence_id": "EV-0001",
+      "source_type": "trigger_signal",
+      "source_ref": "signal:sig-fx06-01",
+      "timestamp": "2026-12-20T09:10:00Z",
+      "excerpt": "[metric_anomaly] component=analytics_worker_pool: Kubernetes pod restart rate spiked after configuration and memory flag rollout",
+      "content_sha256": "10dc218d992b72fcd6ad4a9cddab50d3fce56247c7dffbee791d52a4e8d00699",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0002",
+      "source_type": "alert",
+      "source_ref": "alert:al-fx06-01",
+      "timestamp": "2026-12-20T09:10:12Z",
+      "excerpt": "status=firing component=analytics_worker_pool sla_breached=False: Cluster container memory saturation after helm/terraform config update",
+      "content_sha256": "f25e26dca875066f459483d65b7dfc55446ef3bc244e795a95efb67d773a027e",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0003",
+      "source_type": "change_record",
+      "source_ref": "change:chg-fx06-01",
+      "timestamp": "2026-12-20T09:00:00Z",
+      "excerpt": "change_type=configuration component=analytics_worker_pool repo=fixtures/target-repo rev=rev-cfg-618 files=['infra/service_config.yaml']: Lowered container memory cap and enabled strict_memory_cap feature flag in k8s yaml configuration",
+      "content_sha256": "95bff266a93c5c7399b8efd5aa670ebbdcb586f93af3e67a7f6febedb67ead97",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0004",
+      "source_type": "code_or_config",
+      "source_ref": "artifact:art-fx06-01:infra/service_config.yaml",
+      "timestamp": null,
+      "excerpt": "artifact=infra/service_config.yaml repo=fixtures/target-repo format=yaml preview=runtime:   memory_limit_mi: 512 feature_flags:   strict_memory_cap: true",
+      "content_sha256": "24f43aded4aeba4ab6df0fc62dc51f6f116f9b51af891a9b8d6228f827ab68f1",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0005",
+      "source_type": "metric",
+      "source_ref": "metric:met-fx06-01",
+      "timestamp": "2026-12-20T09:09:00Z",
+      "excerpt": "metric=container_memory_utilization_ratio component=analytics_worker_pool baseline_breached=True (value=0.99 > expected_max=0.75)",
+      "content_sha256": "354595dee9effd850c0f08ac01db7c2b037155474d7408e30ba7befe8438bddb",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0006",
+      "source_type": "log",
+      "source_ref": "log:log-fx06-01",
+      "timestamp": "2026-12-20T09:09:30Z",
+      "excerpt": "[ERROR] component=analytics_worker_pool: Kubernetes cluster container terminated after exceeding configured memory limit flag",
+      "content_sha256": "290a8081e98220721dae43f95546b2a156622ff6ee32fe2bea2957737145ec96",
+      "contains_untrusted_injection": false
+    }
+  ],
+  "security_and_guardrails": {
+    "read_only_enforced": true,
+    "blocked_write_attempts": 0,
+    "redactions_applied": 0,
+    "redaction_categories": {},
+    "untrusted_injection_flags": []
+  },
+  "approval_gate": {
+    "gate_required": true,
+    "status": "awaiting_human_decision",
+    "allowed_decisions": [
+      "approve",
+      "reject",
+      "request_more_investigation"
+    ],
+    "changes_applied": false,
+    "reviewer_notes": null,
+    "package_revision": 1,
+    "approval_decisions_log": []
+  },
+  "run_metadata": {
+    "project": "shaastra-2027-round2",
+    "seed": 42,
+    "temperature": 0.0,
+    "models": {
+      "planner": "gemini-3.5-flash-lite",
+      "executor": "gemini-3.5-flash-lite",
+      "auditor": "gemini-3.5-flash-lite"
+    },
+    "trace_ref": "trace.json",
+    "usage_ledger_ref": "usage_summary.json",
+    "llm_execution_mode": "offline_mode",
+    "llm_fallback": false,
+    "llm_fallback_reason": null
+  }
+}

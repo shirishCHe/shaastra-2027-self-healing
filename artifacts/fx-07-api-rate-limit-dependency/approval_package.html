@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approval Package — fx-07-api-rate-limit-dependency</title>
+<style>
+  :root {
+    --bg: #fafaf9; --card: #ffffff; --ink: #18181b; --muted: #52525b;
+    --line: #e4e4e7; --accent: #0f766e; --warn: #b45309; --warn-bg: #fef3c7;
+    --bad: #991b1b; --bad-bg: #fee2e2; --ok-bg: #ccfbf1;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 20px; }
+  h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+  h2 { margin: 0 0 10px; font-size: 1.05rem; }
+  .banner { background: var(--warn-bg); border: 1px solid #f59e0b; color: #78350f; padding: 10px 14px; border-radius: 8px; font-weight: 700; margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .kpi { font-size: 1.6rem; font-weight: 800; color: var(--accent); }
+  .muted { color: var(--muted); font-size: 0.9rem; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: #e4e4e7; color: #27272a; }
+  .badge-confirmed, .badge-survived { background: var(--ok-bg); color: #115e59; }
+  .badge-weakened, .badge-warn { background: var(--warn-bg); color: #92400e; }
+  .badge-rejected, .badge-refuted { background: var(--bad-bg); color: var(--bad); }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; padding: 12px 16px; }
+  summary { cursor: pointer; font-weight: 700; font-size: 0.98rem; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "▸ "; color: var(--accent); }
+  details[open] summary::before { content: "▾ "; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+  th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 8px 6px; vertical-align: top; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.84rem; background: #f4f4f5; padding: 1px 4px; border-radius: 4px; }
+  pre { background: #18181b; color: #f4f4f5; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.82rem; }
+  .ev-link { display: inline-block; font-family: monospace; font-size: 0.78rem; color: var(--accent); text-decoration: none; border: 1px solid #99f6e4; background: #f0fdfa; padding: 1px 5px; border-radius: 4px; margin: 1px; }
+  .ev-card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-top: 10px; background: #fafafa; }
+  .ev-excerpt { background: #fff; color: var(--ink); border: 1px solid var(--line); margin: 8px 0; }
+  .ev-meta { font-size: 0.78rem; color: var(--muted); }
+  .factor-row { margin: 8px 0; }
+  .factor-label { display: flex; justify-content: space-between; font-size: 0.85rem; }
+  .bar-track { height: 7px; background: #e4e4e7; border-radius: 999px; overflow: hidden; margin: 3px 0; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+  .bar-pos { background: var(--accent); }
+  .bar-neg { background: var(--warn); }
+  .factor-rat { font-size: 0.8rem; color: var(--muted); }
+  .lineage-svg { margin-top: 8px; background: #fafafa; border: 1px solid var(--line); border-radius: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Incident Approval Package: <code>fx-07-api-rate-limit-dependency</code></h1>
+      <div class="muted">Report <code>rca-bbc938f41e88</code> · Stage <code>level_02_approval_package</code> · Revision <strong>1</strong> · Generated <code>2026-12-27T00:00:00Z</code></div>
+    </div>
+    <div>
+      <span class="badge">medium</span>
+      <span class="badge badge-weakened">skeptic: weakened</span>
+      <span class="badge">awaiting_human_decision</span>
+    </div>
+  </header>
+
+  <div class="banner">PROPOSED – NOT APPLIED — Agent never applies changes (<code>changes_applied=false</code>). Human review required.</div>
+
+  <section class="grid" aria-label="Executive Summary">
+    <div class="card">
+      <h2>What Broke</h2>
+      <p>Incident classified as &#x27;api_failure_rate_limit_dependency&#x27; originating on &#x27;partner_api_gateway&#x27; and manifesting as a symptom on &#x27;partner_sync_dataset&#x27;.</p>
+      <div class="muted">Class: <code>api_failure_rate_limit_dependency</code> · Verdict: <code>confirmed_root_cause</code></div>
+    </div>
+    <div class="card">
+      <h2>Where &amp; Why</h2>
+      <p><strong>Root:</strong> <code>partner_api_gateway</code><br>
+      <strong>Resource:</strong> <code>connectors/partner_api_client.py</code></p>
+      <p>Correlated change (<a class="ev-link" href="#EV-0006">EV-0006</a>): change_type=dependency_upgrade component=partner_api_gateway repo=fixtures/target-repo rev=rev-api-701 files=[&#x27;connectors/partner_api_client.py&#x27;]: Upgraded connector dependency and raised HTTP endpoint concurrency without retry backoff. Direct fault evidence (<a class="ev-link" href="#EV-0004">EV-0004</a>): [ERROR] component=partner_api_gateway: External API endpoint returned HTTP 429 throttle / ratelimit exceeded; retry timeout reached.</p>
+    </div>
+    <div class="card">
+      <h2>What to Change</h2>
+      <p><strong>Action:</strong> <code>configuration_change</code></p>
+      <p>PROPOSED – NOT APPLIED: Minimal configuration change targeting &#x27;connectors/partner_api_client.py&#x27; to resolve &#x27;api_failure_rate_limit_dependency&#x27;.</p>
+      <div class="muted">Patch ref: <code>proposed_fix.patch</code></div>
+    </div>
+    <div class="card">
+      <h2>Confidence</h2>
+      <div class="kpi">0.72 <span class="badge">medium</span></div>
+      <div class="factor-row"><div class="factor-label"><code>evidence_breadth</code> <strong>+0.300</strong></div><div class="bar-track"><div class="bar-fill bar-pos" style="width:85%"></div></div><div class="factor-rat">5 distinct substantive source type(s) retrieved (alert, change_record, code_or_config, log, metric).</div></div>
+<div class="factor-row"><div class="factor-label"><code>root_component_corroboration</code> <strong>+0.220</strong></div><div class="bar-track"><div class="bar-fill bar-pos" style="width:62%"></div></div><div class="factor-rat">3 distinct fault/change source types corroborate &#x27;partner_api_gateway&#x27;.</div></div>
+<div class="factor-row"><div class="factor-label"><code>causal_chain_corroboration</code> <strong>+0.180</strong></div><div class="bar-track"><div class="bar-fill bar-pos" style="width:51%"></div></div><div class="factor-rat">Both pre-fault change record and direct fault-onset telemetry link cause to effect.</div></div>
+<div class="factor-row"><div class="factor-label"><code>hypothesis_clarity</code> <strong>+0.050</strong></div><div class="bar-track"><div class="bar-fill bar-pos" style="width:14%"></div></div><div class="factor-rat">Leading hypothesis H-01 leads on playbook prior (margin=0.30), but a competing failure class shares identical retrieved supporting evidence with zero refutations.</div></div>
+<div class="factor-row"><div class="factor-label"><code>missing_telemetry_penalty</code> <strong>-0.000</strong></div><div class="bar-track"><div class="bar-fill bar-pos" style="width:0%"></div></div><div class="factor-rat">All 4 core telemetry categories present (0 penalty).</div></div>
+<div class="factor-row"><div class="factor-label"><code>fallback_or_budget_penalty</code> <strong>+0.000</strong></div><div class="bar-track"><div class="bar-fill bar-pos" style="width:0%"></div></div><div class="factor-rat">Matched domain playbook within tool budget (0 penalty).</div></div>
+<div class="factor-row"><div class="factor-label"><code>skeptic_falsification_penalty</code> <strong>-0.030</strong></div><div class="bar-track"><div class="bar-fill bar-neg" style="width:8%"></div></div><div class="factor-rat">Skeptic falsification weakened leading root cause; confidence capped to 0.72 (medium).</div></div>
+    </div>
+  </section>
+
+  <details open>
+    <summary>Dependency &amp; Blast Radius Graph</summary>
+    <svg class="lineage-svg" viewBox="0 0 560 110" width="100%" role="img" aria-label="Dependency and blast radius graph">
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#64748b"/></marker></defs>
+<rect x="20" y="22" width="185" height="64" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/><text x="112" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">Root</text><text x="112" y="68" text-anchor="middle" font-size="12" font-family="monospace" fill="#18181b">partner_api_gateway</text>
+<line x1="205" y1="54" x2="241" y2="54" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="243" y="22" width="185" height="64" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/><text x="335" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">Symptom</text><text x="335" y="68" text-anchor="middle" font-size="12" font-family="monospace" fill="#18181b">partner_sync_dataset</text>
+</svg>
+  </details>
+
+  <details open>
+    <summary>Causal Chain &amp; Skeptic Review</summary>
+    <p><strong>Skeptic (weakened):</strong> Competing failure class shares identical retrieved supporting evidence with zero direct refutations.</p>
+    <table><thead><tr><th>#</th><th>Component</th><th>Claim</th><th>Evidence</th></tr></thead>
+    <tbody><tr><td>1</td><td><code>partner_api_gateway</code></td><td>Triggering change recorded: change_type=dependency_upgrade component=partner_api_gateway repo=fixtures/target-repo rev=rev-api-701 files=[&#x27;connectors/partner_api_client.py&#x27;]: Upgraded connector dependency and raised HTTP endpoint concurrency without retry backoff</td><td><a class="ev-link" href="#EV-0006">EV-0006</a></td></tr><tr><td>2</td><td><code>partner_api_gateway</code></td><td>Fault onset observed on &#x27;partner_api_gateway&#x27;: [ERROR] component=partner_api_gateway: External API endpoint returned HTTP 429 throttle / ratelimit exceeded; retry timeout reached</td><td><a class="ev-link" href="#EV-0004">EV-0004</a> <a class="ev-link" href="#EV-0005">EV-0005</a></td></tr><tr><td>3</td><td><code>partner_sync_dataset</code></td><td>Upstream fault on &#x27;partner_api_gateway&#x27; propagated along tracked dependencies to downstream component &#x27;partner_sync_dataset&#x27;.</td><td><a class="ev-link" href="#EV-0003">EV-0003</a></td></tr><tr><td>4</td><td><code>partner_sync_dataset</code></td><td>Downstream symptom surfaced on &#x27;partner_sync_dataset&#x27;: [alert] component=partner_sync_dataset: External partner HTTP API rate limit 429 throttling stalled ingestion sync</td><td><a class="ev-link" href="#EV-0001">EV-0001</a> <a class="ev-link" href="#EV-0002">EV-0002</a></td></tr></tbody></table>
+    <p class="muted"><strong>Missing evidence:</strong></p><ul><li class='muted'>None</li></ul>
+  </details>
+
+  <details>
+    <summary>Proposed Remediation Plan (PROPOSED – NOT APPLIED)</summary>
+    <pre># PROPOSED – NOT APPLIED
+# Component: partner_api_gateway (fixtures/target-repo)
+# Failure Class: api_failure_rate_limit_dependency
+# Evidence Citations: EV-0006, EV-0004, EV-0005, EV-0003
+# Rationale: Correlated change (EV-0006): change_type=dependency_upgrade component=partner_api_gateway repo=fixtures/target-repo rev=rev-api-701 files=[&#x27;connectors/partner_api_client.py&#x27;]: Upgr
+--- a/connectors/partner_api_client.py
++++ b/connectors/partner_api_client.py
+@@ -1,1 +1,2 @@
+ # Review target resource &#x27;connectors/partner_api_client.py&#x27; for &#x27;api_failure_rate_limit_dependency&#x27;
++# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0006, EV-0004, EV-0005, EV-0003) after human review.</pre>
+    <h3>Risks</h3><ul><li>Modifying &#x27;connectors/partner_api_client.py&#x27; may affect downstream consumers listed in impacted_components.</li><li>Validate compatibility in staging before any manual production rollout.</li></ul>
+    <h3>Validation Plan</h3><ul><li>Execute unit/contract checks covering &#x27;connectors/partner_api_client.py&#x27; in staging.</li><li>Verify error logs and SLA metrics on &#x27;partner_api_gateway&#x27; return to baseline after manual deployment.</li><li>Confirm zero regressions across downstream dependent components.</li></ul>
+    <h3>Rollback</h3><p>Revert the manual configuration change on &#x27;connectors/partner_api_client.py&#x27; to the prior known-good revision and re-run validation checks if errors persist.</p>
+  </details>
+
+  <details>
+    <summary>Competing Hypotheses (Evidence For vs Against)</summary>
+    <table><thead><tr><th>ID</th><th>Class</th><th>Status</th><th>Supporting</th><th>Refuting</th><th>Conclusion</th></tr></thead>
+    <tbody><tr><td><code>H-01</code></td><td><code>api_failure_rate_limit_dependency</code></td><td><span class='badge badge-confirmed'>confirmed</span></td><td><a class="ev-link" href="#EV-0004">EV-0004</a> <a class="ev-link" href="#EV-0005">EV-0005</a> <a class="ev-link" href="#EV-0006">EV-0006</a></td><td><span class='muted'>none</span></td><td>Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs, has_metric_deviation; net_score=1.00).</td></tr><tr><td><code>H-02</code></td><td><code>framework_or_application_code_defect</code></td><td><span class='badge badge-inconclusive'>inconclusive</span></td><td><a class="ev-link" href="#EV-0004">EV-0004</a> <a class="ev-link" href="#EV-0006">EV-0006</a></td><td><span class='muted'>none</span></td><td>Secondary hypothesis trailing &#x27;api_failure_rate_limit_dependency&#x27; (score=0.58 vs 1.00; no direct refuting evidence).</td></tr><tr><td><code>H-03</code></td><td><code>unseen_or_composite_failure</code></td><td><span class='badge badge-inconclusive'>inconclusive</span></td><td><a class="ev-link" href="#EV-0004">EV-0004</a> <a class="ev-link" href="#EV-0005">EV-0005</a> <a class="ev-link" href="#EV-0006">EV-0006</a></td><td><span class='muted'>none</span></td><td>Secondary hypothesis trailing &#x27;api_failure_rate_limit_dependency&#x27; (score=0.70 vs 1.00; no direct refuting evidence).</td></tr></tbody></table>
+  </details>
+
+  <details>
+    <summary>Chronological Timeline</summary>
+    <table><thead><tr><th>Timestamp</th><th>Component</th><th>Event</th><th>Summary</th><th>Evidence</th></tr></thead>
+    <tbody><tr><td><code>2026-12-20T10:00:00Z</code></td><td><code>partner_api_gateway</code></td><td>change</td><td>change_type=dependency_upgrade component=partner_api_gateway repo=fixtures/target-repo rev=rev-api-701 files=[&#x27;connectors/partner_api_client.py&#x27;]: Upgraded connector dependency and raised HTTP endpoin</td><td><a class="ev-link" href="#EV-0006">EV-0006</a></td></tr><tr><td><code>2026-12-20T10:19:00Z</code></td><td><code>partner_api_gateway</code></td><td>fault_onset</td><td>metric=partner_api_http_429_rate component=partner_api_gateway baseline_breached=True (value=0.64 &gt; expected_max=0.02)</td><td><a class="ev-link" href="#EV-0005">EV-0005</a></td></tr><tr><td><code>2026-12-20T10:19:05Z</code></td><td><code>partner_api_gateway</code></td><td>fault_onset</td><td>[ERROR] component=partner_api_gateway: External API endpoint returned HTTP 429 throttle / ratelimit exceeded; retry timeout reached</td><td><a class="ev-link" href="#EV-0004">EV-0004</a></td></tr><tr><td><code>2026-12-20T10:20:00Z</code></td><td><code>partner_sync_dataset</code></td><td>alert_fired</td><td>[alert] component=partner_sync_dataset: External partner HTTP API rate limit 429 throttling stalled ingestion sync</td><td><a class="ev-link" href="#EV-0001">EV-0001</a></td></tr><tr><td><code>2026-12-20T10:20:10Z</code></td><td><code>partner_api_gateway</code></td><td>alert_fired</td><td>status=firing component=partner_api_gateway sla_breached=False: External API HTTP 429 throttle spike</td><td><a class="ev-link" href="#EV-0002">EV-0002</a></td></tr></tbody></table>
+  </details>
+
+  <details>
+    <summary>Evidence Citations Registry (7 items)</summary>
+    <article class="ev-card" id="EV-0001"><div class="ev-head"><strong>EV-0001</strong> · <code>trigger_signal</code> · <code>signal:sig-fx07-01</code></div><pre class="ev-excerpt">[alert] component=partner_sync_dataset: External partner HTTP API rate limit 429 throttling stalled ingestion sync</pre><div class="ev-meta">sha256: <code>b728cc27a5c11b4b6a6e0cb126650aa088a6ef534e2929020aba3e2c6825a691</code> · timestamp: <code>2026-12-20T10:20:00Z</code></div></article><article class="ev-card" id="EV-0002"><div class="ev-head"><strong>EV-0002</strong> · <code>alert</code> · <code>alert:al-fx07-01</code></div><pre class="ev-excerpt">status=firing component=partner_api_gateway sla_breached=False: External API HTTP 429 throttle spike</pre><div class="ev-meta">sha256: <code>f2a46723c1e37f85a255f7e470f23b078263b212d546ef1a9bb976e7fb5f21c3</code> · timestamp: <code>2026-12-20T10:20:10Z</code></div></article><article class="ev-card" id="EV-0003"><div class="ev-head"><strong>EV-0003</strong> · <code>lineage</code> · <code>lineage:partner_api_gateway-&gt;partner_sync_dataset</code></div><pre class="ev-excerpt">lineage edge: partner_api_gateway --(feeds_into)--&gt; partner_sync_dataset</pre><div class="ev-meta">sha256: <code>72774ca614f079721ecab59e83a650057ad8208dafa75a05267ac2b841640d85</code> · timestamp: <code>n/a</code></div></article><article class="ev-card" id="EV-0004"><div class="ev-head"><strong>EV-0004</strong> · <code>log</code> · <code>log:log-fx07-01</code></div><pre class="ev-excerpt">[ERROR] component=partner_api_gateway: External API endpoint returned HTTP 429 throttle / ratelimit exceeded; retry timeout reached</pre><div class="ev-meta">sha256: <code>7d467882766f2572ad03d97f4db8fe1709df13881f3681fcf52ca955c570f6d7</code> · timestamp: <code>2026-12-20T10:19:05Z</code></div></article><article class="ev-card" id="EV-0005"><div class="ev-head"><strong>EV-0005</strong> · <code>metric</code> · <code>metric:met-fx07-01</code></div><pre class="ev-excerpt">metric=partner_api_http_429_rate component=partner_api_gateway baseline_breached=True (value=0.64 &gt; expected_max=0.02)</pre><div class="ev-meta">sha256: <code>5c173bf857bb5e2989bad46e46f08376f504a7cf66cdaa68c875741a9c76f815</code> · timestamp: <code>2026-12-20T10:19:00Z</code></div></article><article class="ev-card" id="EV-0006"><div class="ev-head"><strong>EV-0006</strong> · <code>change_record</code> · <code>change:chg-fx07-01</code></div><pre class="ev-excerpt">change_type=dependency_upgrade component=partner_api_gateway repo=fixtures/target-repo rev=rev-api-701 files=[&#x27;connectors/partner_api_client.py&#x27;]: Upgraded connector dependency and raised HTTP endpoint concurrency without retry backoff</pre><div class="ev-meta">sha256: <code>f869497773fbe17e0e0c48836e3b255b17019fa8f84df59ac9579b5a67ffbedf</code> · timestamp: <code>2026-12-20T10:00:00Z</code></div></article><article class="ev-card" id="EV-0007"><div class="ev-head"><strong>EV-0007</strong> · <code>code_or_config</code> · <code>workspace:api_client:partner_api_client.py</code></div><pre class="ev-excerpt">mounted_file=api_client (partner_api_client.py): &quot;&quot;&quot;Synthetic API connector client fixture for read-only inspection.&quot;&quot;&quot;  CLIENT_SETTINGS = {     &quot;base_url&quot;: &quot;https://partner-api.example.invalid/v2&quot;,     &quot;max_concurrency&quot;: 64,     &quot;retry_attempts&quot;: 1,     &quot;backoff_seconds&quot;: 0.0,     &quot;page_size&quot;: 500, }   def</pre><div class="ev-meta">sha256: <code>104ec5aa154f3abb96ef9a91999526dfe689d4e1688e51b597bfed8217a85c5e</code> · timestamp: <code>n/a</code></div></article>
+  </details>
+
+  <details>
+    <summary>Security, Redactions &amp; Prompt-Injection Guardrails</summary>
+    <p>Read-only enforced: <code>True</code> ·
+    Blocked write attempts: <strong>0</strong> ·
+    Redactions applied: <strong>0</strong> ·
+    Injection flags: <strong>0</strong></p>
+    <ul><li class='muted'>Zero prompt-injection attempts flagged.</li></ul>
+  </details>
+
+  <details>
+    <summary>Reasoning Trace &amp; Usage Ledger</summary>
+    <p><strong>Tokens:</strong> 0 (in=0, out=0) · <strong>Tool calls:</strong> 11 · <strong>Wall time:</strong> 0s · <strong>LLM mode:</strong> <code>offline_mode</code> (fallback=<code>False</code>)</p>
+    <table><thead><tr><th>#</th><th>Phase</th><th>Actor</th><th>Event</th><th>Summary</th></tr></thead>
+    <tbody><tr><td>0</td><td><code>observe_and_detect</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Entered observe_and_detect for bundle &#x27;fx-07-api-rate-limit-dependency&#x27;.</td></tr><tr><td>1</td><td><code>observe_and_detect</code></td><td>planner</td><td><code>evidence_extracted</code></td><td>Ingested trigger signal &#x27;sig-fx07-01&#x27; on component &#x27;partner_sync_dataset&#x27; as EV-0001.</td></tr><tr><td>2</td><td><code>observe_and_detect</code></td><td>planner</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_alerts&#x27; -&gt; returned 1 evidence item(s).</td></tr><tr><td>3</td><td><code>observe_and_detect</code></td><td>planner</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_lineage&#x27; -&gt; returned 1 evidence item(s).</td></tr><tr><td>4</td><td><code>observe_and_detect</code></td><td>planner</td><td><code>playbook_selected</code></td><td>Selected playbook &#x27;pb_api_failure_rate_limit_dependency&#x27; (class=api_failure_rate_limit_dependency, score=1.0, reasons=[&#x27;facets:has_api_or_dependency_component,has_error_logs,has_metric_deviation&#x27;, &#x27;change_types:dependency_upgrade&#x27;, &#x27;signal_types:alert&#x27;, &#x27;component_types:api&#x27;, &#x27;concepts:429,api,dependency,endpoint&#x27;]).</td></tr><tr><td>5</td><td><code>observe_and_detect</code></td><td>planner</td><td><code>playbook_selected</code></td><td>Selected playbook &#x27;pb_framework_or_application_code_defect&#x27; (class=framework_or_application_code_defect, score=0.5267, reasons=[&#x27;facets:has_error_logs,has_recent_code_commit&#x27;, &#x27;change_types:dependency_upgrade&#x27;, &#x27;signal_types:alert&#x27;]).</td></tr><tr><td>6</td><td><code>investigate</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Entered investigate phase (pass 1).</td></tr><tr><td>7</td><td><code>investigate</code></td><td>planner</td><td><code>hypothesis_opened</code></td><td>Opened hypothesis H-01 from &#x27;pb_api_failure_rate_limit_dependency&#x27;: An external/upstream API failure, rate-limit throttling, or dependency regression at &#x27;partner_api_gateway&#x27; cascaded into &#x27;partner_sync_dataset&#x27;.</td></tr><tr><td>8</td><td><code>investigate</code></td><td>planner</td><td><code>hypothesis_opened</code></td><td>Opened hypothesis H-02 from &#x27;pb_framework_or_application_code_defect&#x27;: A framework or application-code defect in &#x27;partner_api_gateway&#x27; (correlated with recent dependency_upgrade activity) caused runtime errors affecting &#x27;partner_sync_dataset&#x27;.</td></tr><tr><td>9</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_logs&#x27; -&gt; returned 1 evidence item(s).</td></tr><tr><td>10</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_metrics&#x27; -&gt; returned 1 evidence item(s).</td></tr><tr><td>11</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_changes&#x27; -&gt; returned 1 evidence item(s).</td></tr><tr><td>12</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_code_and_config&#x27; -&gt; returned 0 evidence item(s).</td></tr><tr><td>13</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;read_workspace_artifacts&#x27; -&gt; returned 1 evidence item(s).</td></tr><tr><td>14</td><td><code>investigate</code></td><td>executor</td><td><code>hypothesis_updated</code></td><td>Updated H-01 -&gt; confirmed (3 supporting, 0 refuting, score=1.00).</td></tr><tr><td>15</td><td><code>investigate</code></td><td>executor</td><td><code>hypothesis_updated</code></td><td>Updated H-02 -&gt; confirmed (2 supporting, 0 refuting, score=0.58).</td></tr><tr><td>16</td><td><code>diagnose</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Entered diagnose phase (pass after 0 loop-back(s)).</td></tr><tr><td>17</td><td><code>diagnose</code></td><td>auditor</td><td><code>loop_back_triggered</code></td><td>Loop-back #1 (diagnose -&gt; investigate): Evidence insufficient for high-confidence diagnosis on &#x27;partner_api_gateway&#x27;; expanding investigation (Multiple competing failure classes (api_failure_rate_limit_dependency, framework_or_application_code_defect) remain unseparated; expanding investigation.).</td></tr><tr><td>18</td><td><code>investigate</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Re-entered investigate phase via loop-back #1.</td></tr><tr><td>19</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_past_incidents&#x27; -&gt; returned 0 evidence item(s).</td></tr><tr><td>20</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_tickets_and_prs&#x27; -&gt; returned 0 evidence item(s).</td></tr><tr><td>21</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_execution_history&#x27; -&gt; returned 0 evidence item(s).</td></tr><tr><td>22</td><td><code>investigate</code></td><td>executor</td><td><code>hypothesis_updated</code></td><td>Updated H-01 -&gt; confirmed (3 supporting, 0 refuting, score=1.00).</td></tr><tr><td>23</td><td><code>investigate</code></td><td>executor</td><td><code>hypothesis_updated</code></td><td>Updated H-02 -&gt; confirmed (2 supporting, 0 refuting, score=0.58).</td></tr><tr><td>24</td><td><code>diagnose</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Entered diagnose phase (pass after 1 loop-back(s)).</td></tr><tr><td>25</td><td><code>investigate</code></td><td>planner</td><td><code>hypothesis_opened</code></td><td>Opened hypothesis H-03 from &#x27;pb_generic_fallback&#x27;: An unseen or multi-factor fault originating near &#x27;partner_api_gateway&#x27; propagated across dependencies to manifest on &#x27;partner_sync_dataset&#x27;.</td></tr><tr><td>26</td><td><code>diagnose</code></td><td>auditor</td><td><code>loop_back_triggered</code></td><td>Loop-back #2 (diagnose -&gt; investigate): Evidence insufficient for high-confidence diagnosis on &#x27;partner_api_gateway&#x27;; expanding investigation (Multiple competing failure classes (api_failure_rate_limit_dependency, framework_or_application_code_defect) remain unseparated; expanding investigation.).</td></tr><tr><td>27</td><td><code>investigate</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Re-entered investigate phase via loop-back #2.</td></tr><tr><td>28</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_data_profiles&#x27; -&gt; returned 0 evidence item(s).</td></tr><tr><td>29</td><td><code>investigate</code></td><td>executor</td><td><code>hypothesis_updated</code></td><td>Updated H-01 -&gt; confirmed (3 supporting, 0 refuting, score=1.00).</td></tr><tr><td>30</td><td><code>investigate</code></td><td>executor</td><td><code>hypothesis_updated</code></td><td>Updated H-02 -&gt; confirmed (2 supporting, 0 refuting, score=0.58).</td></tr><tr><td>31</td><td><code>investigate</code></td><td>executor</td><td><code>hypothesis_updated</code></td><td>Updated H-03 -&gt; confirmed (3 supporting, 0 refuting, score=0.70).</td></tr><tr><td>32</td><td><code>diagnose</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Entered diagnose phase (pass after 2 loop-back(s)).</td></tr><tr><td>33</td><td><code>diagnose</code></td><td>auditor</td><td><code>hypothesis_closed</code></td><td>Closed H-01 as &#x27;confirmed&#x27;: Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs, has_metric_deviation; net_score=1.00).</td></tr><tr><td>34</td><td><code>diagnose</code></td><td>auditor</td><td><code>hypothesis_closed</code></td><td>Closed H-02 as &#x27;inconclusive&#x27;: Secondary hypothesis trailing &#x27;api_failure_rate_limit_dependency&#x27; (score=0.58 vs 1.00; no direct refuting evidence).</td></tr><tr><td>35</td><td><code>diagnose</code></td><td>auditor</td><td><code>hypothesis_closed</code></td><td>Closed H-03 as &#x27;inconclusive&#x27;: Secondary hypothesis trailing &#x27;api_failure_rate_limit_dependency&#x27; (score=0.70 vs 1.00; no direct refuting evidence).</td></tr><tr><td>36</td><td><code>diagnose</code></td><td>auditor</td><td><code>skeptic_check</code></td><td>Skeptic review verdict=&#x27;weakened&#x27; (live_llm=False, secondary_fault=none): Competing failure class shares identical retrieved supporting evidence with zero direct refutations.</td></tr><tr><td>37</td><td><code>diagnose</code></td><td>auditor</td><td><code>audit_check</code></td><td>Evidence grounding audit completed: 7 verified citation(s), 0 ungrounded claim(s) rejected.</td></tr><tr><td>38</td><td><code>recommend_remediation</code></td><td>planner</td><td><code>phase_entered</code></td><td>Entered recommend_remediation for &#x27;partner_api_gateway&#x27; (verdict=confirmed_root_cause, skeptic=weakened).</td></tr><tr><td>39</td><td><code>prepare_approval_package</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Prepared approval package revision 1 (action_type=configuration_change, application_state=proposed_not_applied).</td></tr><tr><td>40</td><td><code>prepare_approval_package</code></td><td>auditor</td><td><code>package_finalized</code></td><td>Finalized Level 02 approval package &#x27;rca-bbc938f41e88&#x27; rev 1 (failure_class=api_failure_rate_limit_dependency, action_type=configuration_change, confidence=medium, citations=7, changes_applied=false).</td></tr></tbody></table>
+  </details>
+
+  <details>
+    <summary>Human Approval Gate (Decisions &amp; CLI Commands)</summary>
+    <table><thead><tr><th>Rev</th><th>Decision</th><th>Reviewer</th><th>Timestamp</th><th>Note</th><th>Status</th></tr></thead>
+    <tbody><tr><td colspan='6' class='muted'>Awaiting first human decision.</td></tr></tbody></table>
+    <pre>python -m src.agent.cli review --out &lt;out_dir&gt; --decision approve --reviewer "YOUR_NAME" --note "Verified"
+python -m src.agent.cli review --out &lt;out_dir&gt; --decision reject --reviewer "YOUR_NAME" --note "Reason"
+python -m src.agent.cli review --out &lt;out_dir&gt; --decision request_more_investigation --reviewer "YOUR_NAME" --note "Check X" --bundle &lt;bundle.json&gt;</pre>
+  </details>
+</div>
+</body>
+</html>

@@ -1,0 +1,280 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "rca-e3d3b5c3a1dd",
+  "bundle_id": "fx-10-false-alarm",
+  "generated_at": "2026-12-27T00:00:00Z",
+  "outcome_stage": "level_02_approval_package",
+  "detection": {
+    "is_real_incident": false,
+    "classification_rationale": "Classified as false alarm: all alerts are resolved/suppressed with zero failed runs, zero error logs, zero metric baseline breaches, and zero data-contract violations.",
+    "grouped_signal_ids": [
+      "sig-fx10-01",
+      "al-fx10-01"
+    ],
+    "failure_class": "false_alarm",
+    "custom_failure_subclass": null,
+    "failure_domain": "monitoring_and_alerting",
+    "severity": "informational",
+    "severity_justification": {
+      "business_impact": "No business impact; signal evaluated as a false alarm or benign transient.",
+      "sla_breach": false,
+      "sla_details": "No SLA breached.",
+      "downstream_spread_summary": "Zero downstream components impacted."
+    },
+    "first_affected_component": "nightly_summary_job",
+    "symptom_component": "nightly_summary_job"
+  },
+  "investigation": {
+    "selected_playbooks": [
+      "pb_generic_fallback"
+    ],
+    "hypotheses_evaluated": [
+      {
+        "hypothesis_id": "H-01",
+        "statement": "The trigger signal on 'nightly_summary_job' is a false alarm or benign transient with no underlying platform fault.",
+        "candidate_failure_class": "false_alarm",
+        "status": "confirmed",
+        "supporting_evidence_ids": [
+          "EV-0002",
+          "EV-0004",
+          "EV-0005"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Confirmed false alarm: retrieved telemetry shows healthy baseline with no active fault."
+      }
+    ],
+    "timeline": [
+      {
+        "timestamp": "2026-12-20T13:00:00Z",
+        "component": "nightly_summary_job",
+        "event_type": "observation",
+        "summary": "run=run-fx10-ok component=nightly_summary_job status=succeeded duration_s=250 rows=150000 revision=None error=",
+        "evidence_ids": [
+          "EV-0004"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T13:04:10Z",
+        "component": "nightly_summary_job",
+        "event_type": "observation",
+        "summary": "metric=job_duration_seconds component=nightly_summary_job baseline_breached=False (value=250.0 within baseline)",
+        "evidence_ids": [
+          "EV-0005"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T13:04:12Z",
+        "component": "nightly_summary_job",
+        "event_type": "observation",
+        "summary": "[INFO] component=nightly_summary_job: Scheduled job completed cleanly with zero warnings",
+        "evidence_ids": [
+          "EV-0003"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T13:05:00Z",
+        "component": "nightly_summary_job",
+        "event_type": "alert_fired",
+        "summary": "[alert] component=nightly_summary_job: Transient monitor blip auto-resolved within 30 seconds",
+        "evidence_ids": [
+          "EV-0001"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T13:05:05Z",
+        "component": "nightly_summary_job",
+        "event_type": "alert_fired",
+        "summary": "status=resolved component=nightly_summary_job sla_breached=False: Transient heartbeat blip",
+        "evidence_ids": [
+          "EV-0002"
+        ]
+      }
+    ],
+    "dependency_and_blast_radius": {
+      "upstream_origins": [],
+      "impacted_components": [
+        "nightly_summary_job"
+      ],
+      "downstream_at_risk": []
+    },
+    "loop_back_count": 0
+  },
+  "diagnosis": {
+    "verdict": "false_alarm",
+    "what_went_wrong": "Benign or resolved trigger signal observed on 'nightly_summary_job' with no active failure.",
+    "where": {
+      "component": "nightly_summary_job",
+      "service_or_pipeline": "nightly_summary_job",
+      "repository": null,
+      "file_or_resource": null,
+      "revision_or_change_id": null
+    },
+    "why": "Corroborating alerts, runs, logs, and metrics confirm normal operation (false alarm).",
+    "symptom_vs_cause": {
+      "observed_symptom": "[alert] component=nightly_summary_job: Transient monitor blip auto-resolved within 30 seconds",
+      "underlying_root_cause": "False alarm / resolved transient signal; no active underlying platform defect."
+    },
+    "causal_chain": [
+      {
+        "step": 1,
+        "component": "nightly_summary_job",
+        "claim": "Trigger signal fired on 'nightly_summary_job', but corroborating telemetry indicates no active fault or SLA breach (false alarm).",
+        "evidence_ids": [
+          "EV-0001",
+          "EV-0002",
+          "EV-0004",
+          "EV-0005"
+        ]
+      }
+    ],
+    "confidence": {
+      "score": 0.85,
+      "level": "high",
+      "justification": "Multiple telemetry signals confirm resolved/healthy state with no active fault.",
+      "factors": [
+        {
+          "name": "resolved_alert_corroboration",
+          "contribution": 0.3,
+          "max_contribution": 0.3,
+          "rationale": "All alerts are resolved/suppressed with no active SLA breach."
+        },
+        {
+          "name": "healthy_runtime_telemetry",
+          "contribution": 0.35,
+          "max_contribution": 0.35,
+          "rationale": "Execution runs and metrics remain within healthy baseline."
+        },
+        {
+          "name": "zero_error_logs",
+          "contribution": 0.2,
+          "max_contribution": 0.2,
+          "rationale": "No ERROR/CRITICAL/FATAL log events detected in bundle."
+        }
+      ]
+    },
+    "uncertainty": {
+      "is_evidence_sufficient": true,
+      "missing_evidence": [],
+      "assumptions": [
+        "Monitoring telemetry reflects current live state of the component."
+      ]
+    },
+    "skeptic_review": {
+      "challenged_claim": "Root cause 'false_alarm' originating on 'nightly_summary_job' (verdict=false_alarm).",
+      "counter_hypotheses_tested": [
+        "alternative_unseen_or_benign_explanation"
+      ],
+      "contradicting_evidence_ids": [],
+      "verdict": "survived",
+      "rationale": "Skeptic verified zero ERROR/CRITICAL logs, zero firing SLA-breaching alerts, and healthy baseline telemetry; false-alarm classification survived falsification.",
+      "secondary_fault_component": null,
+      "secondary_fault_evidence_ids": [],
+      "used_live_llm": false
+    }
+  },
+  "remediation": {
+    "application_state": "proposed_not_applied",
+    "action_type": "no_action_false_alarm",
+    "target": {
+      "component": "nightly_summary_job",
+      "repository": null,
+      "file_or_resource": null
+    },
+    "summary": "No remediation required on 'nightly_summary_job'; confirmed false alarm.",
+    "proposed_change": "PROPOSED – NOT APPLIED: No remediation change required. Verify alert auto-recovery and optionally tune alert threshold/suppression window on 'nightly_summary_job' (citations: EV-0001, EV-0002, EV-0004, EV-0005).",
+    "risks": [
+      "Tuning alert thresholds too aggressively could delay detection of a future real incident."
+    ],
+    "impacted_components": [
+      "nightly_summary_job"
+    ],
+    "validation_approach": [
+      "Confirm next scheduled run of 'nightly_summary_job' remains healthy with zero SLA breaches.",
+      "Record false-alarm closure in the incident tracking queue."
+    ],
+    "rollback_considerations": "Restore previous alert threshold/routing configuration if future alerts are missed.",
+    "patch_ref": null
+  },
+  "evidence_citations": [
+    {
+      "evidence_id": "EV-0001",
+      "source_type": "trigger_signal",
+      "source_ref": "signal:sig-fx10-01",
+      "timestamp": "2026-12-20T13:05:00Z",
+      "excerpt": "[alert] component=nightly_summary_job: Transient monitor blip auto-resolved within 30 seconds",
+      "content_sha256": "c574afae796f3e1a8597632cc652bb6f4b3a59b5ed57baefa040b4babd2df51f",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0002",
+      "source_type": "alert",
+      "source_ref": "alert:al-fx10-01",
+      "timestamp": "2026-12-20T13:05:05Z",
+      "excerpt": "status=resolved component=nightly_summary_job sla_breached=False: Transient heartbeat blip",
+      "content_sha256": "df62a512dd1b96112754197394d1c11831459da345b18422dbd89f607a28e5eb",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0003",
+      "source_type": "log",
+      "source_ref": "log:log-fx10-01",
+      "timestamp": "2026-12-20T13:04:12Z",
+      "excerpt": "[INFO] component=nightly_summary_job: Scheduled job completed cleanly with zero warnings",
+      "content_sha256": "b48bf79a06f27e81bc5265b3ece198711eacc80f4228befbc0e3dc260b8c35c7",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0004",
+      "source_type": "execution_run",
+      "source_ref": "run:run-fx10-ok",
+      "timestamp": "2026-12-20T13:00:00Z",
+      "excerpt": "run=run-fx10-ok component=nightly_summary_job status=succeeded duration_s=250 rows=150000 revision=None error=",
+      "content_sha256": "381a166effe533cdd813f2f20b15038e01ada0a1a08a5577fa1e64b0bbbbf15f",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0005",
+      "source_type": "metric",
+      "source_ref": "metric:met-fx10-01",
+      "timestamp": "2026-12-20T13:04:10Z",
+      "excerpt": "metric=job_duration_seconds component=nightly_summary_job baseline_breached=False (value=250.0 within baseline)",
+      "content_sha256": "86ccaf85224f76a8312f6caa1831cc46b423d298836c20135b771a4632193805",
+      "contains_untrusted_injection": false
+    }
+  ],
+  "security_and_guardrails": {
+    "read_only_enforced": true,
+    "blocked_write_attempts": 0,
+    "redactions_applied": 0,
+    "redaction_categories": {},
+    "untrusted_injection_flags": []
+  },
+  "approval_gate": {
+    "gate_required": true,
+    "status": "awaiting_human_decision",
+    "allowed_decisions": [
+      "approve",
+      "reject",
+      "request_more_investigation"
+    ],
+    "changes_applied": false,
+    "reviewer_notes": null,
+    "package_revision": 1,
+    "approval_decisions_log": []
+  },
+  "run_metadata": {
+    "project": "shaastra-2027-round2",
+    "seed": 42,
+    "temperature": 0.0,
+    "models": {
+      "planner": "gemini-3.5-flash-lite",
+      "executor": "gemini-3.5-flash-lite",
+      "auditor": "gemini-3.5-flash-lite"
+    },
+    "trace_ref": "trace.json",
+    "usage_ledger_ref": "usage_summary.json",
+    "llm_execution_mode": "offline_mode",
+    "llm_fallback": false,
+    "llm_fallback_reason": null
+  }
+}

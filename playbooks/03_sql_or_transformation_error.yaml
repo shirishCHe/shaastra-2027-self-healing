@@ -1,0 +1,87 @@
+playbook_id: pb_sql_or_transformation_error
+failure_class: sql_or_transformation_error
+failure_domain: transformation_and_warehouse
+title: SQL or Transformation Error Playbook
+description: Investigates failing SQL models, joins, aggregations, type casts, or
+  warehouse query defects across transformation repositories and execution logs.
+is_fallback: false
+relevant_signal_types:
+- alert
+- data_quality_check
+- pipeline_failure
+relevant_change_types:
+- commit
+- deployment
+- schema
+relevant_component_types:
+- dashboard
+- dataset
+- transformation
+relevant_artifact_formats:
+- dbt
+- jinja
+- plsql
+- sql
+relevant_facets:
+- has_failed_or_stalled_runs
+- has_recent_changes
+- has_sql_artifacts
+domain_concepts:
+- aggregate
+- bigquery
+- cte
+- dbt
+- division
+- join
+- query
+- sql
+- syntax
+- transform
+- warehouse
+steps:
+- step_id: sql_logs
+  tool_name: query_logs
+  purpose: Inspect warehouse query engine and transformation runner error logs.
+  phase_pass: 1
+  required_for_high_confidence: true
+  params: {}
+- step_id: sql_code
+  tool_name: query_code_and_config
+  purpose: Read SQL/transformation model definitions in read-only mode.
+  phase_pass: 1
+  required_for_high_confidence: true
+  params: {}
+- step_id: sql_changes
+  tool_name: query_changes
+  purpose: Correlate recent transformation commits or deployments against failure
+    onset.
+  phase_pass: 1
+  required_for_high_confidence: true
+  params: {}
+- step_id: sql_profiles
+  tool_name: query_data_profiles
+  purpose: Verify upstream dataset types and edge-case values feeding the transformation.
+  phase_pass: 2
+  required_for_high_confidence: false
+  params: {}
+- step_id: sql_exec_history
+  tool_name: query_execution_history
+  purpose: Compare last successful run revision against failing run revision.
+  phase_pass: 2
+  required_for_high_confidence: false
+  params: {}
+hypothesis_templates:
+- template_id: hyp_sql_logic_or_syntax_defect
+  statement_template: A SQL or transformation defect in '{focus_component}' (introduced
+    by recent {change_type} changes or unhandled input edge cases) caused failures
+    impacting '{symptom_component}'.
+  candidate_failure_class: sql_or_transformation_error
+  supporting_source_types:
+  - code_or_config
+  - log
+  - change_record
+  supporting_facets:
+  - has_sql_artifacts
+  - has_error_logs
+  refuting_facets:
+  - no_sql_or_transform_evidence

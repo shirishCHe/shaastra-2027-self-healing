@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0.0",
-  "report_id": "rca-286ae01af934",
+  "report_id": "rca-d2dd4be5ee94",
   "bundle_id": "fx-11-thin-evidence",
-  "generated_at": "2026-12-20T18:00:00+00:00",
-  "outcome_stage": "level_01_rca",
+  "generated_at": "2026-12-27T00:00:00Z",
+  "outcome_stage": "level_02_approval_package",
   "detection": {
     "is_real_incident": true,
     "classification_rationale": "Treated as candidate real incident pending corroboration (trigger signal active with no refuting healthy baseline).",
@@ -138,7 +138,42 @@
         "All retrieved telemetry timestamps are synchronized to UTC.",
         "External systems were inspected strictly read-only; no runtime probes or restarts were performed."
       ]
+    },
+    "skeptic_review": {
+      "challenged_claim": "Root cause 'unseen_or_composite_failure' originating on 'uninstrumented_legacy_sync' (verdict=inconclusive).",
+      "counter_hypotheses_tested": [
+        "alternative_unseen_or_benign_explanation"
+      ],
+      "contradicting_evidence_ids": [],
+      "verdict": "survived",
+      "rationale": "Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.",
+      "secondary_fault_component": null,
+      "secondary_fault_evidence_ids": [],
+      "used_live_llm": false
     }
+  },
+  "remediation": {
+    "application_state": "proposed_not_applied",
+    "action_type": "escalate",
+    "target": {
+      "component": "uninstrumented_legacy_sync",
+      "repository": null,
+      "file_or_resource": null
+    },
+    "summary": "Escalate 'uninstrumented_legacy_sync' for manual investigation before proposing any change.",
+    "proposed_change": "PROPOSED – NOT APPLIED: Evidence is insufficient or unclassifiable to propose a safe code/config change. Escalate 'uninstrumented_legacy_sync' to the owning service team to collect missing runtime logs, change diffs, and dependency metrics (citations: EV-0001).",
+    "risks": [
+      "Applying a speculative fix without corroborating root-cause evidence risks masking the true fault or introducing regressions."
+    ],
+    "impacted_components": [
+      "uninstrumented_legacy_sync"
+    ],
+    "validation_approach": [
+      "Collect missing logs, metrics, and recent change history for 'uninstrumented_legacy_sync'.",
+      "Re-run the incident agent once missing telemetry is attached."
+    ],
+    "rollback_considerations": "No system changes are proposed; no rollback is required.",
+    "patch_ref": null
   },
   "evidence_citations": [
     {
@@ -167,18 +202,23 @@
       "request_more_investigation"
     ],
     "changes_applied": false,
-    "reviewer_notes": null
+    "reviewer_notes": null,
+    "package_revision": 1,
+    "approval_decisions_log": []
   },
   "run_metadata": {
-    "project": "shaastra-2027-level1",
+    "project": "shaastra-2027-round2",
     "seed": 42,
     "temperature": 0.0,
     "models": {
-      "planner": "gemini-neon",
-      "executor": "gemini-hydrogen",
-      "auditor": "gemini-carbon"
+      "planner": "gemini-3.5-flash-lite",
+      "executor": "gemini-3.5-flash-lite",
+      "auditor": "gemini-3.5-flash-lite"
     },
     "trace_ref": "trace.json",
-    "usage_ledger_ref": "usage_summary.json"
+    "usage_ledger_ref": "usage_summary.json",
+    "llm_execution_mode": "offline_mode",
+    "llm_fallback": false,
+    "llm_fallback_reason": null
   }
 }

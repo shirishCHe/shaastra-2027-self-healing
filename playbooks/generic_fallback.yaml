@@ -1,0 +1,79 @@
+playbook_id: pb_generic_fallback
+failure_class: unseen_or_composite_failure
+failure_domain: general_platform
+title: Generic Cross-Domain Fallback Investigation Playbook
+description: Broad, assumption-free investigation strategy triggered when signals
+  do not cleanly match a registered failure class, span multiple interacting domains,
+  or yield thin evidence after an initial playbook pass.
+is_fallback: true
+relevant_signal_types: []
+relevant_change_types: []
+relevant_component_types: []
+relevant_artifact_formats: []
+relevant_facets: []
+domain_concepts: []
+steps:
+- step_id: fb_logs
+  tool_name: query_logs
+  purpose: Sweep error and warning logs across all lineage components.
+  phase_pass: 1
+  required_for_high_confidence: true
+  params: {}
+- step_id: fb_changes
+  tool_name: query_changes
+  purpose: Sweep all recent commits, deployments, configs, schema, and permission
+    changes.
+  phase_pass: 1
+  required_for_high_confidence: true
+  params: {}
+- step_id: fb_exec_history
+  tool_name: query_execution_history
+  purpose: Sweep pipeline/service execution runs across the dependency graph.
+  phase_pass: 1
+  required_for_high_confidence: false
+  params: {}
+- step_id: fb_metrics
+  tool_name: query_metrics
+  purpose: Sweep all available metric series for baseline deviations.
+  phase_pass: 1
+  required_for_high_confidence: false
+  params: {}
+- step_id: fb_profiles
+  tool_name: query_data_profiles
+  purpose: Inspect dataset schemas, row counts, and contract checks.
+  phase_pass: 2
+  required_for_high_confidence: false
+  params: {}
+- step_id: fb_code_config
+  tool_name: query_code_and_config
+  purpose: Read available code and configuration artifacts for anomalies.
+  phase_pass: 2
+  required_for_high_confidence: false
+  params: {}
+- step_id: fb_tickets_prs
+  tool_name: query_tickets_and_prs
+  purpose: Inspect tickets and PRs for contextual clues while guarding against prompt
+    injection.
+  phase_pass: 2
+  required_for_high_confidence: false
+  params: {}
+- step_id: fb_past_incidents
+  tool_name: query_past_incidents
+  purpose: Search historical incidents for structural analogues.
+  phase_pass: 2
+  required_for_high_confidence: false
+  params: {}
+hypothesis_templates:
+- template_id: hyp_generic_composite_or_unseen
+  statement_template: An unseen or multi-factor fault originating near '{focus_component}'
+    propagated across dependencies to manifest on '{symptom_component}'.
+  candidate_failure_class: unseen_or_composite_failure
+  supporting_source_types:
+  - log
+  - change_record
+  - execution_run
+  - metric
+  - data_profile
+  supporting_facets:
+  - has_any_anomaly
+  refuting_facets: []

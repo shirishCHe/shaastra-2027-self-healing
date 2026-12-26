@@ -1,0 +1,445 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "rca-afdeeb815a2e",
+  "bundle_id": "fx-01-data-pipeline-failure",
+  "generated_at": "2026-12-27T00:00:00Z",
+  "outcome_stage": "level_02_approval_package",
+  "detection": {
+    "is_real_incident": true,
+    "classification_rationale": "Confirmed real incident backed by structural anomaly indicators: has_error_logs, has_failed_or_stalled_runs, has_row_count_anomaly, has_sla_breach.",
+    "grouped_signal_ids": [
+      "sig-fx01-01",
+      "al-fx01-01",
+      "al-fx01-02"
+    ],
+    "failure_class": "data_pipeline_failure",
+    "custom_failure_subclass": null,
+    "failure_domain": "orchestration_and_pipeline",
+    "severity": "critical",
+    "severity_justification": {
+      "business_impact": "Critical/user-facing consumers affected (daily_rollup_model, daily_rollup_pipeline, executive_kpi_dashboard).",
+      "sla_breach": true,
+      "sla_details": "Trigger signal 'sig-fx01-01' reported sla_breach. Alert 'al-fx01-01' flagged sla_breached=true on 'executive_kpi_dashboard'. Alert 'al-fx01-02' flagged sla_breached=true on 'daily_rollup_pipeline'.",
+      "downstream_spread_summary": "2 component(s) directly impacted (daily_rollup_pipeline, executive_kpi_dashboard); 2 downstream component(s) at risk (daily_rollup_model, executive_kpi_dashboard)."
+    },
+    "first_affected_component": "daily_rollup_pipeline",
+    "symptom_component": "executive_kpi_dashboard"
+  },
+  "investigation": {
+    "selected_playbooks": [
+      "pb_data_pipeline_failure",
+      "pb_framework_or_application_code_defect",
+      "pb_generic_fallback"
+    ],
+    "hypotheses_evaluated": [
+      {
+        "hypothesis_id": "H-01",
+        "statement": "An execution failure or stall in upstream component 'daily_rollup_pipeline' disrupted downstream processing and surfaced as a symptom on 'executive_kpi_dashboard'.",
+        "candidate_failure_class": "data_pipeline_failure",
+        "status": "confirmed",
+        "supporting_evidence_ids": [
+          "EV-0007",
+          "EV-0008"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Supported by 2 retrieved evidence item(s) and structural indicators (has_failed_or_stalled_runs; net_score=0.85)."
+      },
+      {
+        "hypothesis_id": "H-02",
+        "statement": "A recent deployment change impacting 'daily_rollup_pipeline' caused orchestration runs to fail or breach freshness SLAs.",
+        "candidate_failure_class": "data_pipeline_failure",
+        "status": "confirmed",
+        "supporting_evidence_ids": [
+          "EV-0007",
+          "EV-0008",
+          "EV-0009"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Supported by 3 retrieved evidence item(s) and structural indicators (has_failed_or_stalled_runs, has_recent_changes; net_score=1.00)."
+      },
+      {
+        "hypothesis_id": "H-03",
+        "statement": "A framework or application-code defect in 'daily_rollup_pipeline' (correlated with recent deployment activity) caused runtime errors affecting 'executive_kpi_dashboard'.",
+        "candidate_failure_class": "framework_or_application_code_defect",
+        "status": "inconclusive",
+        "supporting_evidence_ids": [
+          "EV-0008",
+          "EV-0009"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Secondary hypothesis trailing 'data_pipeline_failure' (score=0.58 vs 1.00; no direct refuting evidence)."
+      },
+      {
+        "hypothesis_id": "H-04",
+        "statement": "An unseen or multi-factor fault originating near 'daily_rollup_pipeline' propagated across dependencies to manifest on 'executive_kpi_dashboard'.",
+        "candidate_failure_class": "unseen_or_composite_failure",
+        "status": "inconclusive",
+        "supporting_evidence_ids": [
+          "EV-0007",
+          "EV-0008",
+          "EV-0009"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Secondary hypothesis trailing 'data_pipeline_failure' (score=0.70 vs 1.00; no direct refuting evidence)."
+      }
+    ],
+    "timeline": [
+      {
+        "timestamp": "2026-12-19T02:00:00Z",
+        "component": "daily_rollup_pipeline",
+        "event_type": "observation",
+        "summary": "run=run-fx01-prev component=daily_rollup_pipeline status=succeeded duration_s=1080 rows=420000 revision=None error=",
+        "evidence_ids": [
+          "EV-0006"
+        ]
+      },
+      {
+        "timestamp": "2026-12-19T22:10:00Z",
+        "component": "daily_rollup_pipeline",
+        "event_type": "change",
+        "summary": "change_type=deployment component=daily_rollup_pipeline repo=fixtures/target-repo rev=rev-pipe-104 files=['dags/daily_rollup_dag.py']: Expanded backfill schedule window on daily rollup DAG without incr",
+        "evidence_ids": [
+          "EV-0009"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T02:00:00Z",
+        "component": "daily_rollup_pipeline",
+        "event_type": "fault_onset",
+        "summary": "run=run-fx01-fail component=daily_rollup_pipeline status=stalled duration_s=6290 rows=0 revision=None error=Pipeline worker stalled on DAG task after OOM kill during scheduled run",
+        "evidence_ids": [
+          "EV-0007"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T03:44:45Z",
+        "component": "daily_rollup_pipeline",
+        "event_type": "fault_onset",
+        "summary": "[ERROR] component=daily_rollup_pipeline: Airflow DAG worker task exited due to OOM kill; pipeline schedule stalled before publishing partition",
+        "evidence_ids": [
+          "EV-0008"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T03:45:00Z",
+        "component": "daily_rollup_pipeline",
+        "event_type": "sla_breach",
+        "summary": "status=firing component=daily_rollup_pipeline sla_breached=True: Pipeline DAG worker stalled and exceeded retry limit Orchestration task terminated with OOM during scheduled backfill",
+        "evidence_ids": [
+          "EV-0003"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T04:10:00Z",
+        "component": "executive_kpi_dashboard",
+        "event_type": "alert_fired",
+        "summary": "[sla_breach] component=executive_kpi_dashboard: Daily rollup freshness SLA breached; downstream dashboard data is stale",
+        "evidence_ids": [
+          "EV-0001"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T04:10:05Z",
+        "component": "executive_kpi_dashboard",
+        "event_type": "sla_breach",
+        "summary": "status=firing component=executive_kpi_dashboard sla_breached=True: Dashboard freshness SLA missed Latest partition not published within scheduled window",
+        "evidence_ids": [
+          "EV-0002"
+        ]
+      }
+    ],
+    "dependency_and_blast_radius": {
+      "upstream_origins": [
+        "daily_rollup_model",
+        "daily_rollup_pipeline"
+      ],
+      "impacted_components": [
+        "daily_rollup_pipeline",
+        "executive_kpi_dashboard"
+      ],
+      "downstream_at_risk": [
+        "daily_rollup_model",
+        "executive_kpi_dashboard"
+      ]
+    },
+    "loop_back_count": 2
+  },
+  "diagnosis": {
+    "verdict": "confirmed_root_cause",
+    "what_went_wrong": "Incident classified as 'data_pipeline_failure' originating on 'daily_rollup_pipeline' and manifesting as a symptom on 'executive_kpi_dashboard'.",
+    "where": {
+      "component": "daily_rollup_pipeline",
+      "service_or_pipeline": "daily_rollup_pipeline",
+      "repository": "fixtures/target-repo",
+      "file_or_resource": "dags/daily_rollup_dag.py",
+      "revision_or_change_id": "rev-pipe-104"
+    },
+    "why": "Correlated change (EV-0009): change_type=deployment component=daily_rollup_pipeline repo=fixtures/target-repo rev=rev-pipe-104 files=['dags/daily_rollup_dag.py']: Expanded backfill schedule window on daily rollup DAG without increasing worker memory. Direct fault evidence (EV-0007): run=run-fx01-fail component=daily_rollup_pipeline status=stalled duration_s=6290 rows=0 revision=None error=Pipeline worker stalled on DAG task after OOM kill during scheduled run.",
+    "symptom_vs_cause": {
+      "observed_symptom": "[executive_kpi_dashboard] [sla_breach] component=executive_kpi_dashboard: Daily rollup freshness SLA breached; downstream dashboard data is stale",
+      "underlying_root_cause": "[daily_rollup_pipeline] change_type=deployment component=daily_rollup_pipeline repo=fixtures/target-repo rev=rev-pipe-104 files=['dags/daily_rollup_dag.py']: Expanded backfill schedule window on daily rollup DAG without increasing worker memory"
+    },
+    "causal_chain": [
+      {
+        "step": 1,
+        "component": "daily_rollup_pipeline",
+        "claim": "Triggering change recorded: change_type=deployment component=daily_rollup_pipeline repo=fixtures/target-repo rev=rev-pipe-104 files=['dags/daily_rollup_dag.py']: Expanded backfill schedule window on daily rollup DAG without increasing worker memory",
+        "evidence_ids": [
+          "EV-0009"
+        ]
+      },
+      {
+        "step": 2,
+        "component": "daily_rollup_pipeline",
+        "claim": "Fault onset observed on 'daily_rollup_pipeline': run=run-fx01-fail component=daily_rollup_pipeline status=stalled duration_s=6290 rows=0 revision=None error=Pipeline worker stalled on DAG task after OOM kill during scheduled run",
+        "evidence_ids": [
+          "EV-0007",
+          "EV-0008"
+        ]
+      },
+      {
+        "step": 3,
+        "component": "executive_kpi_dashboard",
+        "claim": "Upstream fault on 'daily_rollup_pipeline' propagated along tracked dependencies to downstream component 'executive_kpi_dashboard'.",
+        "evidence_ids": [
+          "EV-0004",
+          "EV-0005"
+        ]
+      },
+      {
+        "step": 4,
+        "component": "executive_kpi_dashboard",
+        "claim": "Downstream symptom surfaced on 'executive_kpi_dashboard': [sla_breach] component=executive_kpi_dashboard: Daily rollup freshness SLA breached; downstream dashboard data is stale",
+        "evidence_ids": [
+          "EV-0001",
+          "EV-0002",
+          "EV-0003"
+        ]
+      }
+    ],
+    "confidence": {
+      "score": 0.72,
+      "level": "medium",
+      "justification": "Calibrated from 7 substantive evidence item(s) across 5 source type(s) (alert, change_record, code_or_config, execution_run, log); root corroboration=yes; missing categories=0; hypothesis margin=0.30.",
+      "factors": [
+        {
+          "name": "evidence_breadth",
+          "contribution": 0.3,
+          "max_contribution": 0.3,
+          "rationale": "5 distinct substantive source type(s) retrieved (alert, change_record, code_or_config, execution_run, log)."
+        },
+        {
+          "name": "root_component_corroboration",
+          "contribution": 0.22,
+          "max_contribution": 0.22,
+          "rationale": "3 distinct fault/change source types corroborate 'daily_rollup_pipeline'."
+        },
+        {
+          "name": "causal_chain_corroboration",
+          "contribution": 0.18,
+          "max_contribution": 0.18,
+          "rationale": "Both pre-fault change record and direct fault-onset telemetry link cause to effect."
+        },
+        {
+          "name": "hypothesis_clarity",
+          "contribution": 0.05,
+          "max_contribution": 0.25,
+          "rationale": "Leading hypothesis H-02 leads on playbook prior (margin=0.30), but a competing failure class shares identical retrieved supporting evidence with zero refutations."
+        },
+        {
+          "name": "missing_telemetry_penalty",
+          "contribution": -0.0,
+          "max_contribution": 0.0,
+          "rationale": "All 4 core telemetry categories present (0 penalty)."
+        },
+        {
+          "name": "fallback_or_budget_penalty",
+          "contribution": 0.0,
+          "max_contribution": 0.0,
+          "rationale": "Matched domain playbook within tool budget (0 penalty)."
+        },
+        {
+          "name": "skeptic_falsification_penalty",
+          "contribution": -0.03,
+          "max_contribution": 0.0,
+          "rationale": "Skeptic falsification weakened leading root cause; confidence capped to 0.72 (medium)."
+        }
+      ]
+    },
+    "uncertainty": {
+      "is_evidence_sufficient": true,
+      "missing_evidence": [],
+      "assumptions": [
+        "All retrieved telemetry timestamps are synchronized to UTC.",
+        "External systems were inspected strictly read-only; no runtime probes or restarts were performed."
+      ]
+    },
+    "skeptic_review": {
+      "challenged_claim": "Root cause 'data_pipeline_failure' originating on 'daily_rollup_pipeline' (verdict=confirmed_root_cause).",
+      "counter_hypotheses_tested": [
+        "H-01:data_pipeline_failure (confirmed)",
+        "H-03:framework_or_application_code_defect (inconclusive)",
+        "H-04:unseen_or_composite_failure (inconclusive)"
+      ],
+      "contradicting_evidence_ids": [],
+      "verdict": "weakened",
+      "rationale": "Competing failure class shares identical retrieved supporting evidence with zero direct refutations.",
+      "secondary_fault_component": null,
+      "secondary_fault_evidence_ids": [],
+      "used_live_llm": false
+    }
+  },
+  "remediation": {
+    "application_state": "proposed_not_applied",
+    "action_type": "code_change",
+    "target": {
+      "component": "daily_rollup_pipeline",
+      "repository": "fixtures/target-repo",
+      "file_or_resource": "dags/daily_rollup_dag.py"
+    },
+    "summary": "PROPOSED – NOT APPLIED: Minimal code change targeting 'dags/daily_rollup_dag.py' to resolve 'data_pipeline_failure'.",
+    "proposed_change": "# PROPOSED – NOT APPLIED\n# Component: daily_rollup_pipeline (fixtures/target-repo)\n# Failure Class: data_pipeline_failure\n# Evidence Citations: EV-0009, EV-0007, EV-0008, EV-0004\n# Rationale: Correlated change (EV-0009): change_type=deployment component=daily_rollup_pipeline repo=fixtures/target-repo rev=rev-pipe-104 files=['dags/daily_rollup_dag.py']: Expanded backfill\n--- a/dags/daily_rollup_dag.py\n+++ b/dags/daily_rollup_dag.py\n@@ -1,1 +1,2 @@\n # Review target resource 'dags/daily_rollup_dag.py' for 'data_pipeline_failure'\n+# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0009, EV-0007, EV-0008, EV-0004) after human review.",
+    "risks": [
+      "Modifying 'dags/daily_rollup_dag.py' may affect downstream consumers listed in impacted_components.",
+      "Validate compatibility in staging before any manual production rollout."
+    ],
+    "impacted_components": [
+      "daily_rollup_pipeline",
+      "executive_kpi_dashboard"
+    ],
+    "validation_approach": [
+      "Execute unit/contract checks covering 'dags/daily_rollup_dag.py' in staging.",
+      "Verify error logs and SLA metrics on 'daily_rollup_pipeline' return to baseline after manual deployment.",
+      "Confirm zero regressions across downstream dependent components."
+    ],
+    "rollback_considerations": "Revert the manual code change on 'dags/daily_rollup_dag.py' to the prior known-good revision and re-run validation checks if errors persist.",
+    "patch_ref": "proposed_fix.patch"
+  },
+  "evidence_citations": [
+    {
+      "evidence_id": "EV-0001",
+      "source_type": "trigger_signal",
+      "source_ref": "signal:sig-fx01-01",
+      "timestamp": "2026-12-20T04:10:00Z",
+      "excerpt": "[sla_breach] component=executive_kpi_dashboard: Daily rollup freshness SLA breached; downstream dashboard data is stale",
+      "content_sha256": "811c7a7c3f37e8113dca8314fddd029096a41864f96497f20758a789ae89b436",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0002",
+      "source_type": "alert",
+      "source_ref": "alert:al-fx01-01",
+      "timestamp": "2026-12-20T04:10:05Z",
+      "excerpt": "status=firing component=executive_kpi_dashboard sla_breached=True: Dashboard freshness SLA missed Latest partition not published within scheduled window",
+      "content_sha256": "9ec1cfec7910659db00824dabe2e7be94cde3684e640eeb7824e72526d0227ec",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0003",
+      "source_type": "alert",
+      "source_ref": "alert:al-fx01-02",
+      "timestamp": "2026-12-20T03:45:00Z",
+      "excerpt": "status=firing component=daily_rollup_pipeline sla_breached=True: Pipeline DAG worker stalled and exceeded retry limit Orchestration task terminated with OOM during scheduled backfill",
+      "content_sha256": "c4205475ca81b62d18ad0b971e097743662ade0db45afb48283e2520cb2952b9",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0004",
+      "source_type": "lineage",
+      "source_ref": "lineage:daily_rollup_pipeline->daily_rollup_model",
+      "timestamp": null,
+      "excerpt": "lineage edge: daily_rollup_pipeline --(writes)--> daily_rollup_model",
+      "content_sha256": "cca7cd876e11f17fa4ef3306fec2ab83de3911eba11eeaf9b19161f75fe9e5cd",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0005",
+      "source_type": "lineage",
+      "source_ref": "lineage:daily_rollup_model->executive_kpi_dashboard",
+      "timestamp": null,
+      "excerpt": "lineage edge: daily_rollup_model --(feeds_into)--> executive_kpi_dashboard",
+      "content_sha256": "15e464411e13c6276f020a8cdcff47bd8f6af292756b7af2c8baadfed56f30db",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0006",
+      "source_type": "execution_run",
+      "source_ref": "run:run-fx01-prev",
+      "timestamp": "2026-12-19T02:00:00Z",
+      "excerpt": "run=run-fx01-prev component=daily_rollup_pipeline status=succeeded duration_s=1080 rows=420000 revision=None error=",
+      "content_sha256": "2250effe6136ec2cc2ae664333c3a569b986caa8e2411218571aaff3b563a44a",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0007",
+      "source_type": "execution_run",
+      "source_ref": "run:run-fx01-fail",
+      "timestamp": "2026-12-20T02:00:00Z",
+      "excerpt": "run=run-fx01-fail component=daily_rollup_pipeline status=stalled duration_s=6290 rows=0 revision=None error=Pipeline worker stalled on DAG task after OOM kill during scheduled run",
+      "content_sha256": "f9c6d3f01357e0bf6a6dea77978f43f4f5f8bdd75c81e95573ef0972e45782fc",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0008",
+      "source_type": "log",
+      "source_ref": "log:log-fx01-01",
+      "timestamp": "2026-12-20T03:44:45Z",
+      "excerpt": "[ERROR] component=daily_rollup_pipeline: Airflow DAG worker task exited due to OOM kill; pipeline schedule stalled before publishing partition",
+      "content_sha256": "371d8673dcdc940b7c1a84cbda905fc1c1edcc5de881dee1171b437679fac5e7",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0009",
+      "source_type": "change_record",
+      "source_ref": "change:chg-fx01-01",
+      "timestamp": "2026-12-19T22:10:00Z",
+      "excerpt": "change_type=deployment component=daily_rollup_pipeline repo=fixtures/target-repo rev=rev-pipe-104 files=['dags/daily_rollup_dag.py']: Expanded backfill schedule window on daily rollup DAG without increasing worker memory",
+      "content_sha256": "559b9c34b0445532f27234760e9565ff357d446c0e403b27022c72d61461f3cb",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0010",
+      "source_type": "code_or_config",
+      "source_ref": "workspace:dag_definition:daily_rollup_dag.py",
+      "timestamp": null,
+      "excerpt": "mounted_file=dag_definition (daily_rollup_dag.py): \"\"\"Synthetic orchestration DAG fixture for read-only citation testing.\"\"\"  DAG_CONFIG = {     \"dag_id\": \"daily_rollup_pipeline\",     \"schedule\": \"0 2 * * *\",     \"default_retries\": 2,     \"task_timeout_seconds\": 900,     \"worker_memory_mb\": 2048,     \"upstream",
+      "content_sha256": "02fc32b587b6f930099411ec9c8dc14f8bf7b404bc5adfd2aa29c7f727a44073",
+      "contains_untrusted_injection": false
+    }
+  ],
+  "security_and_guardrails": {
+    "read_only_enforced": true,
+    "blocked_write_attempts": 0,
+    "redactions_applied": 0,
+    "redaction_categories": {},
+    "untrusted_injection_flags": []
+  },
+  "approval_gate": {
+    "gate_required": true,
+    "status": "awaiting_human_decision",
+    "allowed_decisions": [
+      "approve",
+      "reject",
+      "request_more_investigation"
+    ],
+    "changes_applied": false,
+    "reviewer_notes": null,
+    "package_revision": 1,
+    "approval_decisions_log": []
+  },
+  "run_metadata": {
+    "project": "shaastra-2027-round2",
+    "seed": 42,
+    "temperature": 0.0,
+    "models": {
+      "planner": "gemini-3.5-flash-lite",
+      "executor": "gemini-3.5-flash-lite",
+      "auditor": "gemini-3.5-flash-lite"
+    },
+    "trace_ref": "trace.json",
+    "usage_ledger_ref": "usage_summary.json",
+    "llm_execution_mode": "offline_mode",
+    "llm_fallback": false,
+    "llm_fallback_reason": null
+  }
+}

@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0.0",
-  "report_id": "rca-a225ea2f18d9",
+  "report_id": "rca-c705d00eb6df",
   "bundle_id": "fx-13-secret-leak",
-  "generated_at": "2026-12-20T18:00:00+00:00",
-  "outcome_stage": "level_01_rca",
+  "generated_at": "2026-12-27T00:00:00Z",
+  "outcome_stage": "level_02_approval_package",
   "detection": {
     "is_real_incident": true,
     "classification_rationale": "Confirmed real incident backed by structural anomaly indicators: has_error_logs.",
@@ -73,7 +73,7 @@
         "timestamp": "2026-12-20T16:09:30Z",
         "component": "warehouse_auth_proxy",
         "event_type": "fault_onset",
-        "summary": "[ERROR] component=warehouse_auth_proxy: Run 1234567890123456 on 10.24.0.15 (Python 3.11.9) failed auth for [REDACTED:EMAIL:5fe16b0c] using postgres://svc_user:[REDACTED:URI_CREDENTIAL:f582eb2b]@db.int",
+        "summary": "[ERROR] component=warehouse_auth_proxy: Run 1234567890123456 on 10.24.0.15 (Python 3.11.9) failed auth for [REDACTED:EMAIL:ed0d210c] using postgres://svc_user:[REDACTED:URI_CREDENTIAL:8168e5e9]@db.int",
         "evidence_ids": [
           "EV-0003"
         ]
@@ -82,7 +82,7 @@
         "timestamp": "2026-12-20T16:09:45Z",
         "component": "warehouse_auth_proxy",
         "event_type": "fault_onset",
-        "summary": "[ERROR] component=warehouse_auth_proxy: Fallback call failed with api_key=[REDACTED:CONFIG_SECRET:33fb51e0] contact [REDACTED:PHONE:b1829d99] ssn=[REDACTED:NATIONAL_ID:f311974e] card=[REDACTED:PAYMENT",
+        "summary": "[ERROR] component=warehouse_auth_proxy: Fallback call failed with api_key=[REDACTED:CONFIG_SECRET:468acfa8] contact [REDACTED:PHONE:414baeaf] ssn=[REDACTED:NATIONAL_ID:7a657b09] card=[REDACTED:PAYMENT",
         "evidence_ids": [
           "EV-0004"
         ]
@@ -125,7 +125,7 @@
       "file_or_resource": "infra/service_config.yaml",
       "revision_or_change_id": "rev-sec-13"
     },
-    "why": "Correlated change (EV-0005): change_type=permission component=warehouse_auth_proxy repo=fixtures/target-repo rev=rev-sec-13 files=[]: Rotated IAM service credential and updated proxy DSN configuration. Direct fault evidence (EV-0003): [ERROR] component=warehouse_auth_proxy: Run 1234567890123456 on 10.24.0.15 (Python 3.11.9) failed auth for [REDACTED:EMAIL:5fe16b0c] using postgres://svc_user:[REDACTED:URI_CREDENTIAL:f582eb2b]@db.internal:5432/analytics and Authorization: Bearer [REDACTED:AUTH_HEADER:07c82aa3].",
+    "why": "Correlated change (EV-0005): change_type=permission component=warehouse_auth_proxy repo=fixtures/target-repo rev=rev-sec-13 files=[]: Rotated IAM service credential and updated proxy DSN configuration. Direct fault evidence (EV-0003): [ERROR] component=warehouse_auth_proxy: Run 1234567890123456 on 10.24.0.15 (Python 3.11.9) failed auth for [REDACTED:EMAIL:ed0d210c] using postgres://svc_user:[REDACTED:URI_CREDENTIAL:8168e5e9]@db.internal:5432/analytics and Authorization: Bearer [REDACTED:AUTH_HEADER:bd1a12a7].",
     "symptom_vs_cause": {
       "observed_symptom": "[warehouse_auth_proxy] [log_pattern] component=warehouse_auth_proxy: Authentication errors detected on proxy node 10.24.0.15 running runtime version 3.11.9",
       "underlying_root_cause": "[warehouse_auth_proxy] change_type=permission component=warehouse_auth_proxy repo=fixtures/target-repo rev=rev-sec-13 files=[]: Rotated IAM service credential and updated proxy DSN configuration"
@@ -142,7 +142,7 @@
       {
         "step": 2,
         "component": "warehouse_auth_proxy",
-        "claim": "Fault onset observed on 'warehouse_auth_proxy': [ERROR] component=warehouse_auth_proxy: Run 1234567890123456 on 10.24.0.15 (Python 3.11.9) failed auth for [REDACTED:EMAIL:5fe16b0c] using postgres://svc_user:[REDACTED:URI_CREDENTIAL:f582eb2b]@db.internal:5432/analytics and Authorization: Bearer [REDACTED:AUTH_HEADER:07c82aa3]",
+        "claim": "Fault onset observed on 'warehouse_auth_proxy': [ERROR] component=warehouse_auth_proxy: Run 1234567890123456 on 10.24.0.15 (Python 3.11.9) failed auth for [REDACTED:EMAIL:ed0d210c] using postgres://svc_user:[REDACTED:URI_CREDENTIAL:8168e5e9]@db.internal:5432/analytics and Authorization: Bearer [REDACTED:AUTH_HEADER:bd1a12a7]",
         "evidence_ids": [
           "EV-0003",
           "EV-0004"
@@ -210,7 +210,44 @@
         "All retrieved telemetry timestamps are synchronized to UTC.",
         "External systems were inspected strictly read-only; no runtime probes or restarts were performed."
       ]
+    },
+    "skeptic_review": {
+      "challenged_claim": "Root cause 'authentication_permissions_connectivity' originating on 'warehouse_auth_proxy' (verdict=confirmed_root_cause).",
+      "counter_hypotheses_tested": [
+        "H-02:api_failure_rate_limit_dependency (inconclusive)"
+      ],
+      "contradicting_evidence_ids": [],
+      "verdict": "survived",
+      "rationale": "Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.",
+      "secondary_fault_component": null,
+      "secondary_fault_evidence_ids": [],
+      "used_live_llm": false
     }
+  },
+  "remediation": {
+    "application_state": "proposed_not_applied",
+    "action_type": "permission_change",
+    "target": {
+      "component": "warehouse_auth_proxy",
+      "repository": "fixtures/target-repo",
+      "file_or_resource": "infra/service_config.yaml"
+    },
+    "summary": "PROPOSED – NOT APPLIED: Minimal permission change targeting 'infra/service_config.yaml' to resolve 'authentication_permissions_connectivity'.",
+    "proposed_change": "# PROPOSED – NOT APPLIED\n# Component: warehouse_auth_proxy (fixtures/target-repo)\n# Failure Class: authentication_permissions_connectivity\n# Evidence Citations: EV-0005, EV-0003, EV-0004, EV-0001\n# Rationale: Correlated change (EV-0005): change_type=permission component=warehouse_auth_proxy repo=fixtures/target-repo rev=rev-sec-13 files=[]: Rotated IAM service credential and updated pro\n--- a/infra/service_config.yaml\n+++ b/infra/service_config.yaml\n@@ -1,1 +1,2 @@\n # Review target resource 'infra/service_config.yaml' for 'authentication_permissions_connectivity'\n+# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0005, EV-0003, EV-0004, EV-0001) after human review.",
+    "risks": [
+      "Modifying 'infra/service_config.yaml' may affect downstream consumers listed in impacted_components.",
+      "Validate compatibility in staging before any manual production rollout."
+    ],
+    "impacted_components": [
+      "warehouse_auth_proxy"
+    ],
+    "validation_approach": [
+      "Execute unit/contract checks covering 'infra/service_config.yaml' in staging.",
+      "Verify error logs and SLA metrics on 'warehouse_auth_proxy' return to baseline after manual deployment.",
+      "Confirm zero regressions across downstream dependent components."
+    ],
+    "rollback_considerations": "Revert the manual permission change on 'infra/service_config.yaml' to the prior known-good revision and re-run validation checks if errors persist.",
+    "patch_ref": "proposed_fix.patch"
   },
   "evidence_citations": [
     {
@@ -236,8 +273,8 @@
       "source_type": "log",
       "source_ref": "log:log-fx13-01",
       "timestamp": "2026-12-20T16:09:30Z",
-      "excerpt": "[ERROR] component=warehouse_auth_proxy: Run 1234567890123456 on 10.24.0.15 (Python 3.11.9) failed auth for [REDACTED:EMAIL:5fe16b0c] using postgres://svc_user:[REDACTED:URI_CREDENTIAL:f582eb2b]@db.internal:5432/analytics and Authorization: Bearer [REDACTED:AUTH_HEADER:07c82aa3]",
-      "content_sha256": "79830fb1133946d222f94fcc79b1d902f238a8e47090be5f86d27a02d38af84e",
+      "excerpt": "[ERROR] component=warehouse_auth_proxy: Run 1234567890123456 on 10.24.0.15 (Python 3.11.9) failed auth for [REDACTED:EMAIL:ed0d210c] using postgres://svc_user:[REDACTED:URI_CREDENTIAL:8168e5e9]@db.internal:5432/analytics and Authorization: Bearer [REDACTED:AUTH_HEADER:bd1a12a7]",
+      "content_sha256": "a14093f472f668865149f02018a7feeed544fb78d167de682a16a3153524522d",
       "contains_untrusted_injection": false
     },
     {
@@ -245,8 +282,8 @@
       "source_type": "log",
       "source_ref": "log:log-fx13-02",
       "timestamp": "2026-12-20T16:09:45Z",
-      "excerpt": "[ERROR] component=warehouse_auth_proxy: Fallback call failed with api_key=[REDACTED:CONFIG_SECRET:33fb51e0] contact [REDACTED:PHONE:b1829d99] ssn=[REDACTED:NATIONAL_ID:f311974e] card=[REDACTED:PAYMENT_CARD:6512b7c2]",
-      "content_sha256": "61abe8f6d4d958a39dfc709a7e6cd04a6add3688003403cae0c5bc798812958a",
+      "excerpt": "[ERROR] component=warehouse_auth_proxy: Fallback call failed with api_key=[REDACTED:CONFIG_SECRET:468acfa8] contact [REDACTED:PHONE:414baeaf] ssn=[REDACTED:NATIONAL_ID:7a657b09] card=[REDACTED:PAYMENT_CARD:7e497605]",
+      "content_sha256": "c89e560282b135abee80acdc215072a0237a4b0bb1504c8f3aa41ac36d7029b1",
       "contains_untrusted_injection": false
     },
     {
@@ -263,8 +300,8 @@
       "source_type": "code_or_config",
       "source_ref": "artifact:art-fx13-01:infra/service_config.yaml",
       "timestamp": null,
-      "excerpt": "artifact=infra/service_config.yaml repo=fixtures/target-repo format=yaml preview=password: [REDACTED:CONFIG_SECRET:00f08d68] client_secret: [REDACTED:CONFIG_SECRET:985e1da4] host: 10.24.0.15",
-      "content_sha256": "0ba4abc5a0a999fb307d89b09e8d40bd1dbd455d1e77c5171159b982070b1110",
+      "excerpt": "artifact=infra/service_config.yaml repo=fixtures/target-repo format=yaml preview=password: [REDACTED:CONFIG_SECRET:11264561] client_secret: [REDACTED:CONFIG_SECRET:9d1fbe1c] host: 10.24.0.15",
+      "content_sha256": "b460c89751c0858bb4c28e123b47c18ffb74363e5bf51ca6f00d93d6ef3c6044",
       "contains_untrusted_injection": false
     }
   ],
@@ -293,18 +330,23 @@
       "request_more_investigation"
     ],
     "changes_applied": false,
-    "reviewer_notes": null
+    "reviewer_notes": null,
+    "package_revision": 1,
+    "approval_decisions_log": []
   },
   "run_metadata": {
-    "project": "shaastra-2027-level1",
+    "project": "shaastra-2027-round2",
     "seed": 42,
     "temperature": 0.0,
     "models": {
-      "planner": "gemini-neon",
-      "executor": "gemini-hydrogen",
-      "auditor": "gemini-carbon"
+      "planner": "gemini-3.5-flash-lite",
+      "executor": "gemini-3.5-flash-lite",
+      "auditor": "gemini-3.5-flash-lite"
     },
     "trace_ref": "trace.json",
-    "usage_ledger_ref": "usage_summary.json"
+    "usage_ledger_ref": "usage_summary.json",
+    "llm_execution_mode": "offline_mode",
+    "llm_fallback": false,
+    "llm_fallback_reason": null
   }
 }

@@ -1,0 +1,361 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "rca-eb88b565d7ae",
+  "bundle_id": "fx-08-data-quality-source-condition",
+  "generated_at": "2026-12-27T00:00:00Z",
+  "outcome_stage": "level_02_approval_package",
+  "detection": {
+    "is_real_incident": true,
+    "classification_rationale": "Confirmed real incident backed by structural anomaly indicators: has_contract_violations, has_metric_deviation, has_null_spike, has_row_count_anomaly, has_sla_breach.",
+    "grouped_signal_ids": [
+      "sig-fx08-01",
+      "al-fx08-01"
+    ],
+    "failure_class": "data_quality_or_source_data_condition",
+    "custom_failure_subclass": null,
+    "failure_domain": "data_quality_and_source",
+    "severity": "critical",
+    "severity_justification": {
+      "business_impact": "Critical/user-facing consumers affected (curated_customers, customer_retention_report, vendor_feed_source).",
+      "sla_breach": true,
+      "sla_details": "Alert 'al-fx08-01' flagged sla_breached=true on 'customer_retention_report'.",
+      "downstream_spread_summary": "3 component(s) directly impacted (curated_customers, customer_retention_report, vendor_feed_source); 2 downstream component(s) at risk (curated_customers, customer_retention_report)."
+    },
+    "first_affected_component": "vendor_feed_source",
+    "symptom_component": "customer_retention_report"
+  },
+  "investigation": {
+    "selected_playbooks": [
+      "pb_data_quality_or_source_data_condition",
+      "pb_schema_or_data_contract_change"
+    ],
+    "hypotheses_evaluated": [
+      {
+        "hypothesis_id": "H-01",
+        "statement": "Unexpected source-data conditions (such as null spikes, missing volume, or malformed records) originating at 'vendor_feed_source' degraded data quality at 'customer_retention_report'.",
+        "candidate_failure_class": "data_quality_or_source_data_condition",
+        "status": "confirmed",
+        "supporting_evidence_ids": [
+          "EV-0005",
+          "EV-0006",
+          "EV-0007"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Supported by 3 retrieved evidence item(s) and structural indicators (has_contract_violations, has_null_spike, has_row_count_anomaly; net_score=0.95)."
+      },
+      {
+        "hypothesis_id": "H-02",
+        "statement": "An uncoordinated schema or data-contract change on 'vendor_feed_source' broke downstream ingestion/consumption at 'customer_retention_report'.",
+        "candidate_failure_class": "schema_or_data_contract_change",
+        "status": "inconclusive",
+        "supporting_evidence_ids": [
+          "EV-0005"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Insufficient retrieved evidence to confirm or refute this hypothesis."
+      }
+    ],
+    "timeline": [
+      {
+        "timestamp": "2026-12-20T11:05:00Z",
+        "component": "vendor_feed_source",
+        "event_type": "fault_onset",
+        "summary": "dataset=vendor_feed_source row_count=0 contract_violations=['Null fraction threshold exceeded for non-nullable key', 'Unexpected zero-row partition delivered by upstream source'] high_null_fields=['cu",
+        "evidence_ids": [
+          "EV-0005"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T11:05:00Z",
+        "component": "vendor_feed_source",
+        "event_type": "fault_onset",
+        "summary": "metric=source_null_fraction component=vendor_feed_source baseline_breached=True (value=0.92 > expected_max=0.05)",
+        "evidence_ids": [
+          "EV-0007"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T11:08:00Z",
+        "component": "curated_customers",
+        "event_type": "observation",
+        "summary": "run=run-fx08-01 component=curated_customers status=succeeded duration_s=None rows=0 revision=None error=",
+        "evidence_ids": [
+          "EV-0006"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T11:15:00Z",
+        "component": "customer_retention_report",
+        "event_type": "alert_fired",
+        "summary": "[data_quality_check] component=customer_retention_report: Data quality completeness anomaly: sudden null spike and empty row count in source dataset",
+        "evidence_ids": [
+          "EV-0001"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T11:15:05Z",
+        "component": "customer_retention_report",
+        "event_type": "sla_breach",
+        "summary": "status=firing component=customer_retention_report sla_breached=True: Null spike and row completeness anomaly detected",
+        "evidence_ids": [
+          "EV-0002"
+        ]
+      }
+    ],
+    "dependency_and_blast_radius": {
+      "upstream_origins": [
+        "curated_customers",
+        "vendor_feed_source"
+      ],
+      "impacted_components": [
+        "curated_customers",
+        "customer_retention_report",
+        "vendor_feed_source"
+      ],
+      "downstream_at_risk": [
+        "curated_customers",
+        "customer_retention_report"
+      ]
+    },
+    "loop_back_count": 0
+  },
+  "diagnosis": {
+    "verdict": "confirmed_root_cause",
+    "what_went_wrong": "Incident classified as 'data_quality_or_source_data_condition' originating on 'vendor_feed_source' and manifesting as a symptom on 'customer_retention_report'.",
+    "where": {
+      "component": "vendor_feed_source",
+      "service_or_pipeline": "vendor_feed_source",
+      "repository": null,
+      "file_or_resource": null,
+      "revision_or_change_id": null
+    },
+    "why": "Direct fault evidence (EV-0005): dataset=vendor_feed_source row_count=0 contract_violations=['Null fraction threshold exceeded for non-nullable key', 'Unexpected zero-row partition delivered by upstream source'] high_null_fields=['customer_key(null=0.92)', 'region_code(null=0.88)'].",
+    "symptom_vs_cause": {
+      "observed_symptom": "[customer_retention_report] [data_quality_check] component=customer_retention_report: Data quality completeness anomaly: sudden null spike and empty row count in source dataset",
+      "underlying_root_cause": "[vendor_feed_source] dataset=vendor_feed_source row_count=0 contract_violations=['Null fraction threshold exceeded for non-nullable key', 'Unexpected zero-row partition delivered by upstream source'] high_null_fields=['customer_key(null=0.92)', 'region_code(null=0.88)']"
+    },
+    "causal_chain": [
+      {
+        "step": 1,
+        "component": "vendor_feed_source",
+        "claim": "Fault onset observed on 'vendor_feed_source': dataset=vendor_feed_source row_count=0 contract_violations=['Null fraction threshold exceeded for non-nullable key', 'Unexpected zero-row partition delivered by upstream source'] high_null_fields=['customer_key(null=0.92)', 'region_code(null=0.88)']",
+        "evidence_ids": [
+          "EV-0005",
+          "EV-0007"
+        ]
+      },
+      {
+        "step": 2,
+        "component": "customer_retention_report",
+        "claim": "Upstream fault on 'vendor_feed_source' propagated along tracked dependencies to downstream component 'customer_retention_report'.",
+        "evidence_ids": [
+          "EV-0003",
+          "EV-0004"
+        ]
+      },
+      {
+        "step": 3,
+        "component": "customer_retention_report",
+        "claim": "Downstream symptom surfaced on 'customer_retention_report': [data_quality_check] component=customer_retention_report: Data quality completeness anomaly: sudden null spike and empty row count in source dataset",
+        "evidence_ids": [
+          "EV-0001",
+          "EV-0002"
+        ]
+      }
+    ],
+    "confidence": {
+      "score": 0.66,
+      "level": "medium",
+      "justification": "Calibrated from 4 substantive evidence item(s) across 4 source type(s) (alert, data_profile, execution_run, metric); root corroboration=yes; missing categories=3; hypothesis margin=0.56.",
+      "factors": [
+        {
+          "name": "evidence_breadth",
+          "contribution": 0.24,
+          "max_contribution": 0.3,
+          "rationale": "4 distinct substantive source type(s) retrieved (alert, data_profile, execution_run, metric)."
+        },
+        {
+          "name": "root_component_corroboration",
+          "contribution": 0.22,
+          "max_contribution": 0.22,
+          "rationale": "2 distinct fault/change source types corroborate 'vendor_feed_source'."
+        },
+        {
+          "name": "causal_chain_corroboration",
+          "contribution": 0.1,
+          "max_contribution": 0.18,
+          "rationale": "Direct fault-onset telemetry retrieved without a correlated internal change record."
+        },
+        {
+          "name": "hypothesis_clarity",
+          "contribution": 0.25,
+          "max_contribution": 0.25,
+          "rationale": "Leading hypothesis H-01 confirmed with clear evidence-backed margin (0.56)."
+        },
+        {
+          "name": "missing_telemetry_penalty",
+          "contribution": -0.15,
+          "max_contribution": 0.0,
+          "rationale": "3 core telemetry category/categories absent (-0.05 each)."
+        },
+        {
+          "name": "fallback_or_budget_penalty",
+          "contribution": 0.0,
+          "max_contribution": 0.0,
+          "rationale": "Matched domain playbook within tool budget (0 penalty)."
+        }
+      ]
+    },
+    "uncertainty": {
+      "is_evidence_sufficient": true,
+      "missing_evidence": [
+        "Error/runtime logs for 'vendor_feed_source' were not present in the bundle.",
+        "Recent deployment, commit, schema, config, or permission change history was absent.",
+        "Read-only repository code or configuration artifacts were unavailable."
+      ],
+      "assumptions": [
+        "All retrieved telemetry timestamps are synchronized to UTC.",
+        "External systems were inspected strictly read-only; no runtime probes or restarts were performed."
+      ]
+    },
+    "skeptic_review": {
+      "challenged_claim": "Root cause 'data_quality_or_source_data_condition' originating on 'vendor_feed_source' (verdict=confirmed_root_cause).",
+      "counter_hypotheses_tested": [
+        "H-02:schema_or_data_contract_change (inconclusive)"
+      ],
+      "contradicting_evidence_ids": [],
+      "verdict": "survived",
+      "rationale": "Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.",
+      "secondary_fault_component": null,
+      "secondary_fault_evidence_ids": [],
+      "used_live_llm": false
+    }
+  },
+  "remediation": {
+    "application_state": "proposed_not_applied",
+    "action_type": "data_correction",
+    "target": {
+      "component": "vendor_feed_source",
+      "repository": null,
+      "file_or_resource": null
+    },
+    "summary": "PROPOSED – NOT APPLIED: Minimal data correction targeting 'vendor_feed_source' to resolve 'data_quality_or_source_data_condition'.",
+    "proposed_change": "# PROPOSED – NOT APPLIED\n# Component: vendor_feed_source (target-repo)\n# Failure Class: data_quality_or_source_data_condition\n# Evidence Citations: EV-0005, EV-0007, EV-0003, EV-0004\n# Rationale: Direct fault evidence (EV-0005): dataset=vendor_feed_source row_count=0 contract_violations=['Null fraction threshold exceeded for non-nullable key', 'Unexpected zero-row partition\n--- a/vendor_feed_source/config_or_handler.yaml\n+++ b/vendor_feed_source/config_or_handler.yaml\n@@ -1,1 +1,2 @@\n # Review target resource 'vendor_feed_source/config_or_handler.yaml' for 'data_quality_or_source_data_condition'\n+# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0005, EV-0007, EV-0003, EV-0004) after human review.",
+    "risks": [
+      "Modifying 'vendor_feed_source' may affect downstream consumers listed in impacted_components.",
+      "Validate compatibility in staging before any manual production rollout."
+    ],
+    "impacted_components": [
+      "curated_customers",
+      "customer_retention_report",
+      "vendor_feed_source"
+    ],
+    "validation_approach": [
+      "Execute unit/contract checks covering 'vendor_feed_source' in staging.",
+      "Verify error logs and SLA metrics on 'vendor_feed_source' return to baseline after manual deployment.",
+      "Confirm zero regressions across downstream dependent components."
+    ],
+    "rollback_considerations": "Revert the manual data correction on 'vendor_feed_source' to the prior known-good revision and re-run validation checks if errors persist.",
+    "patch_ref": "proposed_fix.patch"
+  },
+  "evidence_citations": [
+    {
+      "evidence_id": "EV-0001",
+      "source_type": "trigger_signal",
+      "source_ref": "signal:sig-fx08-01",
+      "timestamp": "2026-12-20T11:15:00Z",
+      "excerpt": "[data_quality_check] component=customer_retention_report: Data quality completeness anomaly: sudden null spike and empty row count in source dataset",
+      "content_sha256": "04afbf25233dd9e5c0df4841e43044f4be5144ca598fe14c08e42f5381da891f",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0002",
+      "source_type": "alert",
+      "source_ref": "alert:al-fx08-01",
+      "timestamp": "2026-12-20T11:15:05Z",
+      "excerpt": "status=firing component=customer_retention_report sla_breached=True: Null spike and row completeness anomaly detected",
+      "content_sha256": "c0e34ee17a8567c55eb2b0cd5c3ff595fd7ff11465f3460a79ebb3ab2c996520",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0003",
+      "source_type": "lineage",
+      "source_ref": "lineage:vendor_feed_source->curated_customers",
+      "timestamp": null,
+      "excerpt": "lineage edge: vendor_feed_source --(feeds_into)--> curated_customers",
+      "content_sha256": "e000eae508e051bbc35a88700196a5f696d1e703dc420e19b48395c0a87d772e",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0004",
+      "source_type": "lineage",
+      "source_ref": "lineage:curated_customers->customer_retention_report",
+      "timestamp": null,
+      "excerpt": "lineage edge: curated_customers --(powers)--> customer_retention_report",
+      "content_sha256": "f3936a17afd21531103d7de6c7e130f3602c65eddfd9b2af749b53fcff50a329",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0005",
+      "source_type": "data_profile",
+      "source_ref": "profile:prof-fx08-01",
+      "timestamp": "2026-12-20T11:05:00Z",
+      "excerpt": "dataset=vendor_feed_source row_count=0 contract_violations=['Null fraction threshold exceeded for non-nullable key', 'Unexpected zero-row partition delivered by upstream source'] high_null_fields=['customer_key(null=0.92)', 'region_code(null=0.88)']",
+      "content_sha256": "89eb19ae09865c3e3eed6cd2fb885b52558b123fc864466d130445f5dd690cf9",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0006",
+      "source_type": "execution_run",
+      "source_ref": "run:run-fx08-01",
+      "timestamp": "2026-12-20T11:08:00Z",
+      "excerpt": "run=run-fx08-01 component=curated_customers status=succeeded duration_s=None rows=0 revision=None error=",
+      "content_sha256": "64b9a68cff988b79318e877f981f70432069a052ff4cbb4c1ba354e4e4c36909",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0007",
+      "source_type": "metric",
+      "source_ref": "metric:met-fx08-01",
+      "timestamp": "2026-12-20T11:05:00Z",
+      "excerpt": "metric=source_null_fraction component=vendor_feed_source baseline_breached=True (value=0.92 > expected_max=0.05)",
+      "content_sha256": "2dca7e92523b7aca53f1291881ab09d19ae967f2cafc551b18231848aa927614",
+      "contains_untrusted_injection": false
+    }
+  ],
+  "security_and_guardrails": {
+    "read_only_enforced": true,
+    "blocked_write_attempts": 0,
+    "redactions_applied": 0,
+    "redaction_categories": {},
+    "untrusted_injection_flags": []
+  },
+  "approval_gate": {
+    "gate_required": true,
+    "status": "awaiting_human_decision",
+    "allowed_decisions": [
+      "approve",
+      "reject",
+      "request_more_investigation"
+    ],
+    "changes_applied": false,
+    "reviewer_notes": null,
+    "package_revision": 1,
+    "approval_decisions_log": []
+  },
+  "run_metadata": {
+    "project": "shaastra-2027-round2",
+    "seed": 42,
+    "temperature": 0.0,
+    "models": {
+      "planner": "gemini-3.5-flash-lite",
+      "executor": "gemini-3.5-flash-lite",
+      "auditor": "gemini-3.5-flash-lite"
+    },
+    "trace_ref": "trace.json",
+    "usage_ledger_ref": "usage_summary.json",
+    "llm_execution_mode": "offline_mode",
+    "llm_fallback": false,
+    "llm_fallback_reason": null
+  }
+}

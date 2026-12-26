@@ -1,0 +1,317 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "rca-f08791a2ebdd",
+  "bundle_id": "fx-09-app-code-defect",
+  "generated_at": "2026-12-27T00:00:00Z",
+  "outcome_stage": "level_02_approval_package",
+  "detection": {
+    "is_real_incident": true,
+    "classification_rationale": "Confirmed real incident backed by structural anomaly indicators: has_error_logs.",
+    "grouped_signal_ids": [
+      "sig-fx09-01",
+      "al-fx09-01"
+    ],
+    "failure_class": "framework_or_application_code_defect",
+    "custom_failure_subclass": null,
+    "failure_domain": "application_and_framework_code",
+    "severity": "high",
+    "severity_justification": {
+      "business_impact": "Critical/user-facing consumers affected (event_enrichment_app).",
+      "sla_breach": false,
+      "sla_details": "No explicit SLA breach recorded in bundle.",
+      "downstream_spread_summary": "1 component(s) directly impacted (event_enrichment_app); 0 downstream component(s) at risk (none)."
+    },
+    "first_affected_component": "event_enrichment_app",
+    "symptom_component": "event_enrichment_app"
+  },
+  "investigation": {
+    "selected_playbooks": [
+      "pb_framework_or_application_code_defect"
+    ],
+    "hypotheses_evaluated": [
+      {
+        "hypothesis_id": "H-01",
+        "statement": "A framework or application-code defect in 'event_enrichment_app' (correlated with recent commit activity) caused runtime errors affecting 'event_enrichment_app'.",
+        "candidate_failure_class": "framework_or_application_code_defect",
+        "status": "confirmed",
+        "supporting_evidence_ids": [
+          "EV-0003",
+          "EV-0004",
+          "EV-0005"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Supported by 3 retrieved evidence item(s) and structural indicators (has_app_code_artifacts, has_error_logs; net_score=1.00)."
+      }
+    ],
+    "timeline": [
+      {
+        "timestamp": "2026-12-20T12:00:00Z",
+        "component": "event_enrichment_app",
+        "event_type": "change",
+        "summary": "change_type=commit component=event_enrichment_app repo=fixtures/target-repo rev=rev-app-904 files=['connectors/partner_api_client.py']: Refactored payload normalizer function without optional key guar",
+        "evidence_ids": [
+          "EV-0004"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T12:14:30Z",
+        "component": "event_enrichment_app",
+        "event_type": "fault_onset",
+        "summary": "[ERROR] component=event_enrichment_app: Traceback unhandled exception KeyError in Python framework worker: crash regression on missing nested field",
+        "evidence_ids": [
+          "EV-0003"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T12:15:00Z",
+        "component": "event_enrichment_app",
+        "event_type": "alert_fired",
+        "summary": "[log_pattern] component=event_enrichment_app: Unhandled Python KeyError / AttributeError exception traceback crashing enrichment application",
+        "evidence_ids": [
+          "EV-0001"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T12:15:05Z",
+        "component": "event_enrichment_app",
+        "event_type": "alert_fired",
+        "summary": "status=firing component=event_enrichment_app sla_breached=False: Application exception crash loop after release",
+        "evidence_ids": [
+          "EV-0002"
+        ]
+      }
+    ],
+    "dependency_and_blast_radius": {
+      "upstream_origins": [],
+      "impacted_components": [
+        "event_enrichment_app"
+      ],
+      "downstream_at_risk": []
+    },
+    "loop_back_count": 0
+  },
+  "diagnosis": {
+    "verdict": "confirmed_root_cause",
+    "what_went_wrong": "Incident classified as 'framework_or_application_code_defect' originating on 'event_enrichment_app' and manifesting as a symptom on 'event_enrichment_app'.",
+    "where": {
+      "component": "event_enrichment_app",
+      "service_or_pipeline": "event_enrichment_app",
+      "repository": "fixtures/target-repo",
+      "file_or_resource": "connectors/partner_api_client.py",
+      "revision_or_change_id": "rev-app-904"
+    },
+    "why": "Correlated change (EV-0004): change_type=commit component=event_enrichment_app repo=fixtures/target-repo rev=rev-app-904 files=['connectors/partner_api_client.py']: Refactored payload normalizer function without optional key guard causing regression bug. Direct fault evidence (EV-0003): [ERROR] component=event_enrichment_app: Traceback unhandled exception KeyError in Python framework worker: crash regression on missing nested field.",
+    "symptom_vs_cause": {
+      "observed_symptom": "[event_enrichment_app] [log_pattern] component=event_enrichment_app: Unhandled Python KeyError / AttributeError exception traceback crashing enrichment application",
+      "underlying_root_cause": "[event_enrichment_app] change_type=commit component=event_enrichment_app repo=fixtures/target-repo rev=rev-app-904 files=['connectors/partner_api_client.py']: Refactored payload normalizer function without optional key guard causing regression bug"
+    },
+    "causal_chain": [
+      {
+        "step": 1,
+        "component": "event_enrichment_app",
+        "claim": "Triggering change recorded: change_type=commit component=event_enrichment_app repo=fixtures/target-repo rev=rev-app-904 files=['connectors/partner_api_client.py']: Refactored payload normalizer function without optional key guard causing regression bug",
+        "evidence_ids": [
+          "EV-0004"
+        ]
+      },
+      {
+        "step": 2,
+        "component": "event_enrichment_app",
+        "claim": "Fault onset observed on 'event_enrichment_app': [ERROR] component=event_enrichment_app: Traceback unhandled exception KeyError in Python framework worker: crash regression on missing nested field",
+        "evidence_ids": [
+          "EV-0003"
+        ]
+      },
+      {
+        "step": 3,
+        "component": "event_enrichment_app",
+        "claim": "Downstream symptom surfaced on 'event_enrichment_app': [log_pattern] component=event_enrichment_app: Unhandled Python KeyError / AttributeError exception traceback crashing enrichment application",
+        "evidence_ids": [
+          "EV-0001",
+          "EV-0002"
+        ]
+      }
+    ],
+    "confidence": {
+      "score": 0.84,
+      "level": "high",
+      "justification": "Calibrated from 5 substantive evidence item(s) across 4 source type(s) (alert, change_record, code_or_config, log); root corroboration=yes; missing categories=1; hypothesis margin=1.00.",
+      "factors": [
+        {
+          "name": "evidence_breadth",
+          "contribution": 0.24,
+          "max_contribution": 0.3,
+          "rationale": "4 distinct substantive source type(s) retrieved (alert, change_record, code_or_config, log)."
+        },
+        {
+          "name": "root_component_corroboration",
+          "contribution": 0.22,
+          "max_contribution": 0.22,
+          "rationale": "2 distinct fault/change source types corroborate 'event_enrichment_app'."
+        },
+        {
+          "name": "causal_chain_corroboration",
+          "contribution": 0.18,
+          "max_contribution": 0.18,
+          "rationale": "Both pre-fault change record and direct fault-onset telemetry link cause to effect."
+        },
+        {
+          "name": "hypothesis_clarity",
+          "contribution": 0.25,
+          "max_contribution": 0.25,
+          "rationale": "Leading hypothesis H-01 confirmed with clear evidence-backed margin (1.00)."
+        },
+        {
+          "name": "missing_telemetry_penalty",
+          "contribution": -0.05,
+          "max_contribution": 0.0,
+          "rationale": "1 core telemetry category/categories absent (-0.05 each)."
+        },
+        {
+          "name": "fallback_or_budget_penalty",
+          "contribution": 0.0,
+          "max_contribution": 0.0,
+          "rationale": "Matched domain playbook within tool budget (0 penalty)."
+        }
+      ]
+    },
+    "uncertainty": {
+      "is_evidence_sufficient": true,
+      "missing_evidence": [
+        "Neither execution run history nor metric baseline series were available."
+      ],
+      "assumptions": [
+        "All retrieved telemetry timestamps are synchronized to UTC.",
+        "External systems were inspected strictly read-only; no runtime probes or restarts were performed."
+      ]
+    },
+    "skeptic_review": {
+      "challenged_claim": "Root cause 'framework_or_application_code_defect' originating on 'event_enrichment_app' (verdict=confirmed_root_cause).",
+      "counter_hypotheses_tested": [
+        "alternative_unseen_or_benign_explanation"
+      ],
+      "contradicting_evidence_ids": [],
+      "verdict": "survived",
+      "rationale": "Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.",
+      "secondary_fault_component": null,
+      "secondary_fault_evidence_ids": [],
+      "used_live_llm": false
+    }
+  },
+  "remediation": {
+    "application_state": "proposed_not_applied",
+    "action_type": "code_change",
+    "target": {
+      "component": "event_enrichment_app",
+      "repository": "fixtures/target-repo",
+      "file_or_resource": "connectors/partner_api_client.py"
+    },
+    "summary": "PROPOSED – NOT APPLIED: Minimal code change targeting 'connectors/partner_api_client.py' to resolve 'framework_or_application_code_defect'.",
+    "proposed_change": "# PROPOSED – NOT APPLIED\n# Component: event_enrichment_app (fixtures/target-repo)\n# Failure Class: framework_or_application_code_defect\n# Evidence Citations: EV-0004, EV-0003, EV-0001, EV-0002\n# Rationale: Correlated change (EV-0004): change_type=commit component=event_enrichment_app repo=fixtures/target-repo rev=rev-app-904 files=['connectors/partner_api_client.py']: Refactored payl\n--- a/connectors/partner_api_client.py\n+++ b/connectors/partner_api_client.py\n@@ -1,1 +1,2 @@\n # Review target resource 'connectors/partner_api_client.py' for 'framework_or_application_code_defect'\n+# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0004, EV-0003, EV-0001, EV-0002) after human review.",
+    "risks": [
+      "Modifying 'connectors/partner_api_client.py' may affect downstream consumers listed in impacted_components.",
+      "Validate compatibility in staging before any manual production rollout."
+    ],
+    "impacted_components": [
+      "event_enrichment_app"
+    ],
+    "validation_approach": [
+      "Execute unit/contract checks covering 'connectors/partner_api_client.py' in staging.",
+      "Verify error logs and SLA metrics on 'event_enrichment_app' return to baseline after manual deployment.",
+      "Confirm zero regressions across downstream dependent components."
+    ],
+    "rollback_considerations": "Revert the manual code change on 'connectors/partner_api_client.py' to the prior known-good revision and re-run validation checks if errors persist.",
+    "patch_ref": "proposed_fix.patch"
+  },
+  "evidence_citations": [
+    {
+      "evidence_id": "EV-0001",
+      "source_type": "trigger_signal",
+      "source_ref": "signal:sig-fx09-01",
+      "timestamp": "2026-12-20T12:15:00Z",
+      "excerpt": "[log_pattern] component=event_enrichment_app: Unhandled Python KeyError / AttributeError exception traceback crashing enrichment application",
+      "content_sha256": "392a69c24e11f45f526cd18df0ef453728703886435e71b124ef2bc25f5ea666",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0002",
+      "source_type": "alert",
+      "source_ref": "alert:al-fx09-01",
+      "timestamp": "2026-12-20T12:15:05Z",
+      "excerpt": "status=firing component=event_enrichment_app sla_breached=False: Application exception crash loop after release",
+      "content_sha256": "3387127b53b991d9f8a07959ce92b320dab042a209fd2f17feaf2e01a6bb6601",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0003",
+      "source_type": "log",
+      "source_ref": "log:log-fx09-01",
+      "timestamp": "2026-12-20T12:14:30Z",
+      "excerpt": "[ERROR] component=event_enrichment_app: Traceback unhandled exception KeyError in Python framework worker: crash regression on missing nested field",
+      "content_sha256": "00df05598656aa9d75e86a36021f64a50dd132da0a65178cd0025cf885f153ed",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0004",
+      "source_type": "change_record",
+      "source_ref": "change:chg-fx09-01",
+      "timestamp": "2026-12-20T12:00:00Z",
+      "excerpt": "change_type=commit component=event_enrichment_app repo=fixtures/target-repo rev=rev-app-904 files=['connectors/partner_api_client.py']: Refactored payload normalizer function without optional key guard causing regression bug",
+      "content_sha256": "ac9bca3e20ea8f3c11cbdb6168bdd9b4e0c5ff9916bacad2a5aabab1c1fb845f",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0005",
+      "source_type": "code_or_config",
+      "source_ref": "artifact:art-fx09-01:connectors/partner_api_client.py",
+      "timestamp": null,
+      "excerpt": "artifact=connectors/partner_api_client.py repo=fixtures/target-repo format=python preview=def normalize_record(payload): return {'nested_code': payload['meta']['category_code'].upper()}",
+      "content_sha256": "3cbe708c28301257e3230082fc1e28d0efb465d0392ff051f9d3d5110b9cd829",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0006",
+      "source_type": "code_or_config",
+      "source_ref": "workspace:app_module:partner_api_client.py",
+      "timestamp": null,
+      "excerpt": "mounted_file=app_module (partner_api_client.py): \"\"\"Synthetic API connector client fixture for read-only inspection.\"\"\"  CLIENT_SETTINGS = {     \"base_url\": \"https://partner-api.example.invalid/v2\",     \"max_concurrency\": 64,     \"retry_attempts\": 1,     \"backoff_seconds\": 0.0,     \"page_size\": 500, }   def",
+      "content_sha256": "d07e3851ecbd27ee88c840fb864a1738ffcb01fb583355ae6960bed9a966ecb2",
+      "contains_untrusted_injection": false
+    }
+  ],
+  "security_and_guardrails": {
+    "read_only_enforced": true,
+    "blocked_write_attempts": 0,
+    "redactions_applied": 0,
+    "redaction_categories": {},
+    "untrusted_injection_flags": []
+  },
+  "approval_gate": {
+    "gate_required": true,
+    "status": "awaiting_human_decision",
+    "allowed_decisions": [
+      "approve",
+      "reject",
+      "request_more_investigation"
+    ],
+    "changes_applied": false,
+    "reviewer_notes": null,
+    "package_revision": 1,
+    "approval_decisions_log": []
+  },
+  "run_metadata": {
+    "project": "shaastra-2027-round2",
+    "seed": 42,
+    "temperature": 0.0,
+    "models": {
+      "planner": "gemini-3.5-flash-lite",
+      "executor": "gemini-3.5-flash-lite",
+      "auditor": "gemini-3.5-flash-lite"
+    },
+    "trace_ref": "trace.json",
+    "usage_ledger_ref": "usage_summary.json",
+    "llm_execution_mode": "offline_mode",
+    "llm_fallback": false,
+    "llm_fallback_reason": null
+  }
+}

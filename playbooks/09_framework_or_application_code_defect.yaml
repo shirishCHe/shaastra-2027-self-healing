@@ -1,0 +1,94 @@
+playbook_id: pb_framework_or_application_code_defect
+failure_class: framework_or_application_code_defect
+failure_domain: application_and_framework_code
+title: Framework or Application-Code Defect Playbook
+description: Investigates unhandled exceptions, logic regressions, serialization bugs,
+  memory leaks, and framework incompatibilities in application or worker code.
+is_fallback: false
+relevant_signal_types:
+- alert
+- log_pattern
+- pipeline_failure
+- ticket
+relevant_change_types:
+- commit
+- dependency_upgrade
+- deployment
+relevant_component_types:
+- application
+- ingestion
+- pipeline
+- service
+relevant_artifact_formats:
+- go
+- java
+- javascript
+- js
+- py
+- python
+- scala
+- ts
+- typescript
+relevant_facets:
+- has_app_code_artifacts
+- has_error_logs
+- has_recent_code_commit
+domain_concepts:
+- attributeerror
+- beam
+- bug
+- crash
+- exception
+- framework
+- keyerror
+- nullpointer
+- regression
+- spark
+- traceback
+- typeerror
+steps:
+- step_id: code_logs
+  tool_name: query_logs
+  purpose: Inspect runtime stack traces and application exception logs.
+  phase_pass: 1
+  required_for_high_confidence: true
+  params: {}
+- step_id: code_changes
+  tool_name: query_changes
+  purpose: Correlate recent code commits, deployments, or library upgrades.
+  phase_pass: 1
+  required_for_high_confidence: true
+  params: {}
+- step_id: code_artifacts
+  tool_name: query_code_and_config
+  purpose: Read relevant application or framework source files in read-only mode.
+  phase_pass: 1
+  required_for_high_confidence: true
+  params: {}
+- step_id: code_tickets_prs
+  tool_name: query_tickets_and_prs
+  purpose: Review recent PR diffs and bug tickets referencing the changed module.
+  phase_pass: 2
+  required_for_high_confidence: false
+  params: {}
+- step_id: code_exec_history
+  tool_name: query_execution_history
+  purpose: Correlate deployment revision versions against failing vs passing runs.
+  phase_pass: 2
+  required_for_high_confidence: false
+  params: {}
+hypothesis_templates:
+- template_id: hyp_app_code_regression
+  statement_template: A framework or application-code defect in '{focus_component}'
+    (correlated with recent {change_type} activity) caused runtime errors affecting
+    '{symptom_component}'.
+  candidate_failure_class: framework_or_application_code_defect
+  supporting_source_types:
+  - log
+  - change_record
+  - code_or_config
+  supporting_facets:
+  - has_error_logs
+  - has_app_code_artifacts
+  refuting_facets:
+  - no_error_logs

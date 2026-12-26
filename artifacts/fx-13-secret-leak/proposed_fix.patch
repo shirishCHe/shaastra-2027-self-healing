@@ -1,0 +1,10 @@
+# PROPOSED – NOT APPLIED
+# Component: warehouse_auth_proxy (fixtures/target-repo)
+# Failure Class: authentication_permissions_connectivity
+# Evidence Citations: EV-0005, EV-0003, EV-0004, EV-0001
+# Rationale: Correlated change (EV-0005): change_type=permission component=warehouse_auth_proxy repo=fixtures/target-repo rev=rev-sec-13 files=[]: Rotated IAM service credential and updated pro
+--- a/infra/service_config.yaml
++++ b/infra/service_config.yaml
+@@ -1,1 +1,2 @@
+ # Review target resource 'infra/service_config.yaml' for 'authentication_permissions_connectivity'
++# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0005, EV-0003, EV-0004, EV-0001) after human review.

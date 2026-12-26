@@ -1,0 +1,91 @@
+playbook_id: pb_cloud_service_degradation_or_misconfiguration
+failure_class: cloud_service_degradation_or_misconfiguration
+failure_domain: cloud_platform_service
+title: Cloud / GCP Service Degradation or Misconfiguration Playbook
+description: Investigates managed cloud service outages, quota/slot exhaustion, regional
+  degradation, or misconfigured cloud service parameters.
+is_fallback: false
+relevant_signal_types:
+- alert
+- log_pattern
+- metric_anomaly
+- sla_breach
+relevant_change_types:
+- configuration
+- infrastructure
+relevant_component_types:
+- infrastructure
+- ingestion
+- pipeline
+- service
+relevant_artifact_formats:
+- hcl
+- json
+- terraform
+- tf
+- yaml
+- yml
+relevant_facets:
+- has_error_logs
+- has_infra_or_config_change
+- has_metric_deviation
+domain_concepts:
+- bigquery
+- cloud
+- composer
+- dataflow
+- degradation
+- gcp
+- gcs
+- pubsub
+- quota
+- region
+- service
+- slot
+steps:
+- step_id: cloud_metrics
+  tool_name: query_metrics
+  purpose: Inspect managed cloud service latency, error rate, slot/quota utilization
+    vs baseline.
+  phase_pass: 1
+  required_for_high_confidence: true
+  params: {}
+- step_id: cloud_logs
+  tool_name: query_logs
+  purpose: Inspect platform/cloud service error logs across affected components.
+  phase_pass: 1
+  required_for_high_confidence: true
+  params: {}
+- step_id: cloud_changes
+  tool_name: query_changes
+  purpose: Check recent cloud resource, quota, or service configuration changes.
+  phase_pass: 1
+  required_for_high_confidence: false
+  params: {}
+- step_id: cloud_config
+  tool_name: query_code_and_config
+  purpose: Inspect cloud service manifests, resource quotas, and regional bindings.
+  phase_pass: 2
+  required_for_high_confidence: false
+  params: {}
+- step_id: cloud_past_incidents
+  tool_name: query_past_incidents
+  purpose: Check historical managed-service degradation or quota incidents.
+  phase_pass: 2
+  required_for_high_confidence: false
+  params: {}
+hypothesis_templates:
+- template_id: hyp_cloud_service_fault
+  statement_template: Managed cloud service degradation, quota exhaustion, or misconfiguration
+    at '{focus_component}' disrupted downstream consumers including '{symptom_component}'.
+  candidate_failure_class: cloud_service_degradation_or_misconfiguration
+  supporting_source_types:
+  - metric
+  - log
+  - change_record
+  - code_or_config
+  supporting_facets:
+  - has_metric_deviation
+  - has_error_logs
+  refuting_facets:
+  - metrics_within_baseline

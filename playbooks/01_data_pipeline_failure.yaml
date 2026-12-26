@@ -1,0 +1,108 @@
+playbook_id: pb_data_pipeline_failure
+failure_class: data_pipeline_failure
+failure_domain: orchestration_and_pipeline
+title: Data Pipeline Failure Playbook
+description: Investigates stalled, failed, retried, or SLA-breaching orchestration
+  runs by tracing upstream execution history, resource/freshness metrics, and recent
+  changes.
+is_fallback: false
+relevant_signal_types:
+- alert
+- freshness_breach
+- pipeline_failure
+- sla_breach
+relevant_change_types:
+- commit
+- configuration
+- deployment
+relevant_component_types:
+- dashboard
+- dataset
+- ingestion
+- pipeline
+relevant_artifact_formats:
+- dag
+- json
+- python
+- yaml
+- yml
+relevant_facets:
+- has_failed_or_stalled_runs
+- has_sla_breach
+- has_upstream_fault_before_symptom
+domain_concepts:
+- airflow
+- backfill
+- dag
+- freshness
+- oom
+- pipeline
+- schedule
+- stale
+- stalled
+- worker
+steps:
+- step_id: pipe_exec_history
+  tool_name: query_execution_history
+  purpose: Inspect pipeline and job run statuses, durations, and row counts along
+    lineage.
+  phase_pass: 1
+  required_for_high_confidence: true
+  params: {}
+- step_id: pipe_logs
+  tool_name: query_logs
+  purpose: Correlate high-severity logs across the earliest failing pipeline component.
+  phase_pass: 1
+  required_for_high_confidence: true
+  params: {}
+- step_id: pipe_changes
+  tool_name: query_changes
+  purpose: Check recent DAG, schedule, or deployment changes preceding the first failed
+    run.
+  phase_pass: 1
+  required_for_high_confidence: false
+  params: {}
+- step_id: pipe_metrics
+  tool_name: query_metrics
+  purpose: Evaluate latency, throughput, memory, and freshness metrics against baseline.
+  phase_pass: 2
+  required_for_high_confidence: false
+  params: {}
+- step_id: pipe_code_config
+  tool_name: query_code_and_config
+  purpose: Inspect orchestration definitions and retry/timeout configuration.
+  phase_pass: 2
+  required_for_high_confidence: false
+  params: {}
+- step_id: pipe_past_incidents
+  tool_name: query_past_incidents
+  purpose: Compare failure topology with historical pipeline incidents.
+  phase_pass: 2
+  required_for_high_confidence: false
+  params: {}
+hypothesis_templates:
+- template_id: hyp_pipeline_run_fault
+  statement_template: An execution failure or stall in upstream component '{focus_component}'
+    disrupted downstream processing and surfaced as a symptom on '{symptom_component}'.
+  candidate_failure_class: data_pipeline_failure
+  supporting_source_types:
+  - execution_run
+  - log
+  - metric
+  supporting_facets:
+  - has_failed_or_stalled_runs
+  refuting_facets:
+  - all_runs_succeeded
+- template_id: hyp_pipeline_change_regression
+  statement_template: A recent {change_type} change impacting '{focus_component}'
+    caused orchestration runs to fail or breach freshness SLAs.
+  candidate_failure_class: data_pipeline_failure
+  supporting_source_types:
+  - change_record
+  - execution_run
+  - log
+  supporting_facets:
+  - has_failed_or_stalled_runs
+  - has_recent_changes
+  refuting_facets:
+  - no_recent_changes

@@ -1,0 +1,93 @@
+playbook_id: pb_api_failure_rate_limit_dependency
+failure_class: api_failure_rate_limit_dependency
+failure_domain: external_api_and_dependencies
+title: API Failure, Rate Limit & Dependency Issue Playbook
+description: Investigates upstream/external API 4xx/5xx spikes, throttling/rate limits,
+  timeouts, SDK/package dependency upgrades, and circuit-breaker trips.
+is_fallback: false
+relevant_signal_types:
+- alert
+- log_pattern
+- metric_anomaly
+- pipeline_failure
+relevant_change_types:
+- configuration
+- dependency_upgrade
+- deployment
+relevant_component_types:
+- api
+- ingestion
+- service
+- source
+relevant_artifact_formats:
+- json
+- python
+- toml
+- txt
+- yaml
+- yml
+relevant_facets:
+- has_api_or_dependency_component
+- has_error_logs
+- has_metric_deviation
+domain_concepts:
+- '429'
+- '502'
+- '503'
+- '504'
+- api
+- dependency
+- endpoint
+- http
+- rate
+- ratelimit
+- retry
+- throttle
+- timeout
+- webhook
+steps:
+- step_id: api_logs
+  tool_name: query_logs
+  purpose: Inspect HTTP client/connector logs for status spikes, throttling, or timeouts.
+  phase_pass: 1
+  required_for_high_confidence: true
+  params: {}
+- step_id: api_metrics
+  tool_name: query_metrics
+  purpose: Analyze upstream API latency, request rate, and error-rate metrics vs baseline.
+  phase_pass: 1
+  required_for_high_confidence: true
+  params: {}
+- step_id: api_changes
+  tool_name: query_changes
+  purpose: Check recent dependency upgrades, client concurrency changes, or endpoint
+    edits.
+  phase_pass: 1
+  required_for_high_confidence: false
+  params: {}
+- step_id: api_config
+  tool_name: query_code_and_config
+  purpose: Inspect retry/backoff, pagination, rate-limit, and dependency lock files.
+  phase_pass: 2
+  required_for_high_confidence: false
+  params: {}
+- step_id: api_past_incidents
+  tool_name: query_past_incidents
+  purpose: Compare against prior vendor throttling or dependency incidents.
+  phase_pass: 2
+  required_for_high_confidence: false
+  params: {}
+hypothesis_templates:
+- template_id: hyp_api_dependency_failure
+  statement_template: An external/upstream API failure, rate-limit throttling, or
+    dependency regression at '{focus_component}' cascaded into '{symptom_component}'.
+  candidate_failure_class: api_failure_rate_limit_dependency
+  supporting_source_types:
+  - log
+  - metric
+  - change_record
+  supporting_facets:
+  - has_error_logs
+  - has_metric_deviation
+  refuting_facets:
+  - no_error_logs

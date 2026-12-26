@@ -1,0 +1,91 @@
+playbook_id: pb_data_quality_or_source_data_condition
+failure_class: data_quality_or_source_data_condition
+failure_domain: data_quality_and_source
+title: Data-Quality or Unexpected Source-Data Condition Playbook
+description: Investigates null spikes, duplicate keys, empty/zero-row feeds, encoding/format
+  corruption, late-arriving partitions, and unexpected source-data distributions.
+is_fallback: false
+relevant_signal_types:
+- alert
+- data_quality_check
+- freshness_breach
+- metric_anomaly
+relevant_change_types:
+- other
+- schema
+relevant_component_types:
+- dashboard
+- dataset
+- source
+- transformation
+relevant_artifact_formats:
+- csv
+- json
+- sql
+- yaml
+- yml
+relevant_facets:
+- has_contract_violations
+- has_null_spike
+- has_row_count_anomaly
+domain_concepts:
+- anomaly
+- completeness
+- corrupt
+- duplicate
+- empty
+- encoding
+- freshness
+- 'null'
+- outlier
+- quality
+- row
+- skew
+steps:
+- step_id: dq_profiles
+  tool_name: query_data_profiles
+  purpose: Inspect dataset row counts, null fractions, contract violations, and sample
+    records.
+  phase_pass: 1
+  required_for_high_confidence: true
+  params: {}
+- step_id: dq_exec_history
+  tool_name: query_execution_history
+  purpose: Compare rows_processed across recent upstream and downstream runs.
+  phase_pass: 1
+  required_for_high_confidence: true
+  params: {}
+- step_id: dq_metrics
+  tool_name: query_metrics
+  purpose: Check volume, completeness, and freshness metrics against baseline.
+  phase_pass: 1
+  required_for_high_confidence: false
+  params: {}
+- step_id: dq_logs
+  tool_name: query_logs
+  purpose: Correlate data-quality check warnings or parser rejection logs.
+  phase_pass: 2
+  required_for_high_confidence: false
+  params: {}
+- step_id: dq_changes
+  tool_name: query_changes
+  purpose: Rule out internal code/config regressions vs external source-data anomalies.
+  phase_pass: 2
+  required_for_high_confidence: false
+  params: {}
+hypothesis_templates:
+- template_id: hyp_source_data_quality_anomaly
+  statement_template: Unexpected source-data conditions (such as null spikes, missing
+    volume, or malformed records) originating at '{focus_component}' degraded data
+    quality at '{symptom_component}'.
+  candidate_failure_class: data_quality_or_source_data_condition
+  supporting_source_types:
+  - data_profile
+  - execution_run
+  - metric
+  supporting_facets:
+  - has_null_spike
+  - has_row_count_anomaly
+  - has_contract_violations
+  refuting_facets:
+  - no_data_profile_anomaly

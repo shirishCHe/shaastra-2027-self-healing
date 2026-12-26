@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approval Package — fx-11-thin-evidence</title>
+<style>
+  :root {
+    --bg: #fafaf9; --card: #ffffff; --ink: #18181b; --muted: #52525b;
+    --line: #e4e4e7; --accent: #0f766e; --warn: #b45309; --warn-bg: #fef3c7;
+    --bad: #991b1b; --bad-bg: #fee2e2; --ok-bg: #ccfbf1;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 20px; }
+  h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+  h2 { margin: 0 0 10px; font-size: 1.05rem; }
+  .banner { background: var(--warn-bg); border: 1px solid #f59e0b; color: #78350f; padding: 10px 14px; border-radius: 8px; font-weight: 700; margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .kpi { font-size: 1.6rem; font-weight: 800; color: var(--accent); }
+  .muted { color: var(--muted); font-size: 0.9rem; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: #e4e4e7; color: #27272a; }
+  .badge-confirmed, .badge-survived { background: var(--ok-bg); color: #115e59; }
+  .badge-weakened, .badge-warn { background: var(--warn-bg); color: #92400e; }
+  .badge-rejected, .badge-refuted { background: var(--bad-bg); color: var(--bad); }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; padding: 12px 16px; }
+  summary { cursor: pointer; font-weight: 700; font-size: 0.98rem; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "▸ "; color: var(--accent); }
+  details[open] summary::before { content: "▾ "; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+  th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 8px 6px; vertical-align: top; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.84rem; background: #f4f4f5; padding: 1px 4px; border-radius: 4px; }
+  pre { background: #18181b; color: #f4f4f5; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.82rem; }
+  .ev-link { display: inline-block; font-family: monospace; font-size: 0.78rem; color: var(--accent); text-decoration: none; border: 1px solid #99f6e4; background: #f0fdfa; padding: 1px 5px; border-radius: 4px; margin: 1px; }
+  .ev-card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-top: 10px; background: #fafafa; }
+  .ev-excerpt { background: #fff; color: var(--ink); border: 1px solid var(--line); margin: 8px 0; }
+  .ev-meta { font-size: 0.78rem; color: var(--muted); }
+  .factor-row { margin: 8px 0; }
+  .factor-label { display: flex; justify-content: space-between; font-size: 0.85rem; }
+  .bar-track { height: 7px; background: #e4e4e7; border-radius: 999px; overflow: hidden; margin: 3px 0; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+  .bar-pos { background: var(--accent); }
+  .bar-neg { background: var(--warn); }
+  .factor-rat { font-size: 0.8rem; color: var(--muted); }
+  .lineage-svg { margin-top: 8px; background: #fafafa; border: 1px solid var(--line); border-radius: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Incident Approval Package: <code>fx-11-thin-evidence</code></h1>
+      <div class="muted">Report <code>rca-d2dd4be5ee94</code> · Stage <code>level_02_approval_package</code> · Revision <strong>1</strong> · Generated <code>2026-12-27T00:00:00Z</code></div>
+    </div>
+    <div>
+      <span class="badge">medium</span>
+      <span class="badge badge-survived">skeptic: survived</span>
+      <span class="badge">awaiting_human_decision</span>
+    </div>
+  </header>
+
+  <div class="banner">PROPOSED – NOT APPLIED — Agent never applies changes (<code>changes_applied=false</code>). Human review required.</div>
+
+  <section class="grid" aria-label="Executive Summary">
+    <div class="card">
+      <h2>What Broke</h2>
+      <p>Inconclusive diagnosis for &#x27;uninstrumented_legacy_sync&#x27; (symptom on &#x27;uninstrumented_legacy_sync&#x27;): retrieved evidence is insufficient to confirm a root cause.</p>
+      <div class="muted">Class: <code>unseen_or_composite_failure</code> · Verdict: <code>inconclusive</code></div>
+    </div>
+    <div class="card">
+      <h2>Where &amp; Why</h2>
+      <p><strong>Root:</strong> <code>uninstrumented_legacy_sync</code><br>
+      <strong>Resource:</strong> <code>(none)</code></p>
+      <p>Evidence retrieved so far is limited to the trigger signal (<a class="ev-link" href="#EV-0001">EV-0001</a>); underlying cause requires additional upstream telemetry.</p>
+    </div>
+    <div class="card">
+      <h2>What to Change</h2>
+      <p><strong>Action:</strong> <code>escalate</code></p>
+      <p>Escalate &#x27;uninstrumented_legacy_sync&#x27; for manual investigation before proposing any change.</p>
+      <div class="muted">Patch ref: <code>(no patch file)</code></div>
+    </div>
+    <div class="card">
+      <h2>Confidence</h2>
+      <div class="kpi">0.05 <span class="badge">insufficient_evidence</span></div>
+      <div class="factor-row"><div class="factor-label"><code>evidence_breadth</code> <strong>+0.000</strong></div><div class="bar-track"><div class="bar-fill bar-pos" style="width:0%"></div></div><div class="factor-rat">0 distinct substantive source type(s) retrieved (none).</div></div>
+<div class="factor-row"><div class="factor-label"><code>root_component_corroboration</code> <strong>+0.000</strong></div><div class="bar-track"><div class="bar-fill bar-pos" style="width:0%"></div></div><div class="factor-rat">No direct fault or pre-fault change evidence retrieved on &#x27;uninstrumented_legacy_sync&#x27;.</div></div>
+<div class="factor-row"><div class="factor-label"><code>causal_chain_corroboration</code> <strong>+0.000</strong></div><div class="bar-track"><div class="bar-fill bar-pos" style="width:0%"></div></div><div class="factor-rat">Only trigger/alert metadata retrieved; no direct fault-onset telemetry.</div></div>
+<div class="factor-row"><div class="factor-label"><code>hypothesis_clarity</code> <strong>+0.000</strong></div><div class="bar-track"><div class="bar-fill bar-pos" style="width:0%"></div></div><div class="factor-rat">No hypothesis achieved confirmation; competing causes remain inconclusive.</div></div>
+<div class="factor-row"><div class="factor-label"><code>missing_telemetry_penalty</code> <strong>-0.200</strong></div><div class="bar-track"><div class="bar-fill bar-neg" style="width:57%"></div></div><div class="factor-rat">4 core telemetry category/categories absent (-0.05 each).</div></div>
+<div class="factor-row"><div class="factor-label"><code>fallback_or_budget_penalty</code> <strong>-0.120</strong></div><div class="bar-track"><div class="bar-fill bar-neg" style="width:34%"></div></div><div class="factor-rat">generic_fallback only (-0.12)</div></div>
+    </div>
+  </section>
+
+  <details open>
+    <summary>Dependency &amp; Blast Radius Graph</summary>
+    <svg class="lineage-svg" viewBox="0 0 560 110" width="100%" role="img" aria-label="Dependency and blast radius graph">
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#64748b"/></marker></defs>
+<rect x="20" y="22" width="185" height="64" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/><text x="112" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">Root</text><text x="112" y="68" text-anchor="middle" font-size="12" font-family="monospace" fill="#18181b">uninstrumented_lega...</text>
+</svg>
+  </details>
+
+  <details open>
+    <summary>Causal Chain &amp; Skeptic Review</summary>
+    <p><strong>Skeptic (survived):</strong> Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.</p>
+    <table><thead><tr><th>#</th><th>Component</th><th>Claim</th><th>Evidence</th></tr></thead>
+    <tbody><tr><td>1</td><td><code>uninstrumented_legacy_sync</code></td><td>Downstream symptom surfaced on &#x27;uninstrumented_legacy_sync&#x27;: [other] component=uninstrumented_legacy_sync: Intermittent unexplained behavior reported without attached logs, metrics, or change history</td><td><a class="ev-link" href="#EV-0001">EV-0001</a></td></tr></tbody></table>
+    <p class="muted"><strong>Missing evidence:</strong></p><ul><li>Error/runtime logs for &#x27;uninstrumented_legacy_sync&#x27; were not present in the bundle.</li><li>Recent deployment, commit, schema, config, or permission change history was absent.</li><li>Read-only repository code or configuration artifacts were unavailable.</li><li>Neither execution run history nor metric baseline series were available.</li></ul>
+  </details>
+
+  <details>
+    <summary>Proposed Remediation Plan (PROPOSED – NOT APPLIED)</summary>
+    <pre>PROPOSED – NOT APPLIED: Evidence is insufficient or unclassifiable to propose a safe code/config change. Escalate &#x27;uninstrumented_legacy_sync&#x27; to the owning service team to collect missing runtime logs, change diffs, and dependency metrics (citations: EV-0001).</pre>
+    <h3>Risks</h3><ul><li>Applying a speculative fix without corroborating root-cause evidence risks masking the true fault or introducing regressions.</li></ul>
+    <h3>Validation Plan</h3><ul><li>Collect missing logs, metrics, and recent change history for &#x27;uninstrumented_legacy_sync&#x27;.</li><li>Re-run the incident agent once missing telemetry is attached.</li></ul>
+    <h3>Rollback</h3><p>No system changes are proposed; no rollback is required.</p>
+  </details>
+
+  <details>
+    <summary>Competing Hypotheses (Evidence For vs Against)</summary>
+    <table><thead><tr><th>ID</th><th>Class</th><th>Status</th><th>Supporting</th><th>Refuting</th><th>Conclusion</th></tr></thead>
+    <tbody><tr><td><code>H-01</code></td><td><code>unseen_or_composite_failure</code></td><td><span class='badge badge-inconclusive'>inconclusive</span></td><td><span class='muted'>none</span></td><td><span class='muted'>none</span></td><td>Insufficient retrieved evidence to confirm or refute this hypothesis.</td></tr></tbody></table>
+  </details>
+
+  <details>
+    <summary>Chronological Timeline</summary>
+    <table><thead><tr><th>Timestamp</th><th>Component</th><th>Event</th><th>Summary</th><th>Evidence</th></tr></thead>
+    <tbody><tr><td><code>2026-12-20T14:00:00Z</code></td><td><code>uninstrumented_legacy_sync</code></td><td>alert_fired</td><td>[other] component=uninstrumented_legacy_sync: Intermittent unexplained behavior reported without attached logs, metrics, or change history</td><td><a class="ev-link" href="#EV-0001">EV-0001</a></td></tr></tbody></table>
+  </details>
+
+  <details>
+    <summary>Evidence Citations Registry (1 items)</summary>
+    <article class="ev-card" id="EV-0001"><div class="ev-head"><strong>EV-0001</strong> · <code>trigger_signal</code> · <code>signal:sig-fx11-01</code></div><pre class="ev-excerpt">[other] component=uninstrumented_legacy_sync: Intermittent unexplained behavior reported without attached logs, metrics, or change history</pre><div class="ev-meta">sha256: <code>fd0b737adaa78d6a4ff41a3a4557d1d9b12e71b708987755aa856e8cab4cd4a1</code> · timestamp: <code>2026-12-20T14:00:00Z</code></div></article>
+  </details>
+
+  <details>
+    <summary>Security, Redactions &amp; Prompt-Injection Guardrails</summary>
+    <p>Read-only enforced: <code>True</code> ·
+    Blocked write attempts: <strong>0</strong> ·
+    Redactions applied: <strong>0</strong> ·
+    Injection flags: <strong>0</strong></p>
+    <ul><li class='muted'>Zero prompt-injection attempts flagged.</li></ul>
+  </details>
+
+  <details>
+    <summary>Reasoning Trace &amp; Usage Ledger</summary>
+    <p><strong>Tokens:</strong> 0 (in=0, out=0) · <strong>Tool calls:</strong> 10 · <strong>Wall time:</strong> 0s · <strong>LLM mode:</strong> <code>offline_mode</code> (fallback=<code>False</code>)</p>
+    <table><thead><tr><th>#</th><th>Phase</th><th>Actor</th><th>Event</th><th>Summary</th></tr></thead>
+    <tbody><tr><td>0</td><td><code>observe_and_detect</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Entered observe_and_detect for bundle &#x27;fx-11-thin-evidence&#x27;.</td></tr><tr><td>1</td><td><code>observe_and_detect</code></td><td>planner</td><td><code>evidence_extracted</code></td><td>Ingested trigger signal &#x27;sig-fx11-01&#x27; on component &#x27;uninstrumented_legacy_sync&#x27; as EV-0001.</td></tr><tr><td>2</td><td><code>observe_and_detect</code></td><td>planner</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_alerts&#x27; -&gt; returned 0 evidence item(s).</td></tr><tr><td>3</td><td><code>observe_and_detect</code></td><td>planner</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_lineage&#x27; -&gt; returned 0 evidence item(s).</td></tr><tr><td>4</td><td><code>observe_and_detect</code></td><td>planner</td><td><code>playbook_selected</code></td><td>Selected playbook &#x27;pb_generic_fallback&#x27; (class=unseen_or_composite_failure, score=0.0, reasons=[&#x27;below_threshold_generic_fallback&#x27;]).</td></tr><tr><td>5</td><td><code>investigate</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Entered investigate phase (pass 1).</td></tr><tr><td>6</td><td><code>investigate</code></td><td>planner</td><td><code>hypothesis_opened</code></td><td>Opened hypothesis H-01 from &#x27;pb_generic_fallback&#x27;: An unseen or multi-factor fault originating near &#x27;uninstrumented_legacy_sync&#x27; propagated across dependencies to manifest on &#x27;uninstrumented_legacy_sync&#x27;.</td></tr><tr><td>7</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_logs&#x27; -&gt; returned 0 evidence item(s).</td></tr><tr><td>8</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_changes&#x27; -&gt; returned 0 evidence item(s).</td></tr><tr><td>9</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_execution_history&#x27; -&gt; returned 0 evidence item(s).</td></tr><tr><td>10</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_metrics&#x27; -&gt; returned 0 evidence item(s).</td></tr><tr><td>11</td><td><code>investigate</code></td><td>executor</td><td><code>hypothesis_updated</code></td><td>Updated H-01 -&gt; inconclusive (0 supporting, 0 refuting, score=0.00).</td></tr><tr><td>12</td><td><code>diagnose</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Entered diagnose phase (pass after 0 loop-back(s)).</td></tr><tr><td>13</td><td><code>diagnose</code></td><td>auditor</td><td><code>loop_back_triggered</code></td><td>Loop-back #1 (diagnose -&gt; investigate): Evidence insufficient for high-confidence diagnosis on &#x27;uninstrumented_legacy_sync&#x27;; expanding investigation (No hypothesis achieved multi-source confirmation for &#x27;uninstrumented_legacy_sync&#x27;., Fewer than two independent telemetry sources (e.g., logs + changes/runs/profiles/metrics) retrieved.).</td></tr><tr><td>14</td><td><code>investigate</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Re-entered investigate phase via loop-back #1.</td></tr><tr><td>15</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_data_profiles&#x27; -&gt; returned 0 evidence item(s).</td></tr><tr><td>16</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_code_and_config&#x27; -&gt; returned 0 evidence item(s).</td></tr><tr><td>17</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_tickets_and_prs&#x27; -&gt; returned 0 evidence item(s).</td></tr><tr><td>18</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_past_incidents&#x27; -&gt; returned 0 evidence item(s).</td></tr><tr><td>19</td><td><code>investigate</code></td><td>executor</td><td><code>hypothesis_updated</code></td><td>Updated H-01 -&gt; inconclusive (0 supporting, 0 refuting, score=0.00).</td></tr><tr><td>20</td><td><code>diagnose</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Entered diagnose phase (pass after 1 loop-back(s)).</td></tr><tr><td>21</td><td><code>diagnose</code></td><td>auditor</td><td><code>hypothesis_closed</code></td><td>Closed H-01 as &#x27;inconclusive&#x27;: Insufficient retrieved evidence to confirm or refute this hypothesis.</td></tr><tr><td>22</td><td><code>diagnose</code></td><td>auditor</td><td><code>skeptic_check</code></td><td>Skeptic review verdict=&#x27;survived&#x27; (live_llm=False, secondary_fault=none): Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.</td></tr><tr><td>23</td><td><code>diagnose</code></td><td>auditor</td><td><code>audit_check</code></td><td>Evidence grounding audit completed: 1 verified citation(s), 0 ungrounded claim(s) rejected.</td></tr><tr><td>24</td><td><code>recommend_remediation</code></td><td>planner</td><td><code>phase_entered</code></td><td>Entered recommend_remediation for &#x27;uninstrumented_legacy_sync&#x27; (verdict=inconclusive, skeptic=survived).</td></tr><tr><td>25</td><td><code>prepare_approval_package</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Prepared approval package revision 1 (action_type=escalate, application_state=proposed_not_applied).</td></tr><tr><td>26</td><td><code>prepare_approval_package</code></td><td>auditor</td><td><code>package_finalized</code></td><td>Finalized Level 02 approval package &#x27;rca-d2dd4be5ee94&#x27; rev 1 (failure_class=unseen_or_composite_failure, action_type=escalate, confidence=insufficient_evidence, citations=1, changes_applied=false).</td></tr></tbody></table>
+  </details>
+
+  <details>
+    <summary>Human Approval Gate (Decisions &amp; CLI Commands)</summary>
+    <table><thead><tr><th>Rev</th><th>Decision</th><th>Reviewer</th><th>Timestamp</th><th>Note</th><th>Status</th></tr></thead>
+    <tbody><tr><td colspan='6' class='muted'>Awaiting first human decision.</td></tr></tbody></table>
+    <pre>python -m src.agent.cli review --out &lt;out_dir&gt; --decision approve --reviewer "YOUR_NAME" --note "Verified"
+python -m src.agent.cli review --out &lt;out_dir&gt; --decision reject --reviewer "YOUR_NAME" --note "Reason"
+python -m src.agent.cli review --out &lt;out_dir&gt; --decision request_more_investigation --reviewer "YOUR_NAME" --note "Check X" --bundle &lt;bundle.json&gt;</pre>
+  </details>
+</div>
+</body>
+</html>

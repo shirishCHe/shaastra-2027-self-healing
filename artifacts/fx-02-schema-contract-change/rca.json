@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0.0",
-  "report_id": "rca-5165b5dd40f6",
+  "report_id": "rca-ca33fb036285",
   "bundle_id": "fx-02-schema-contract-change",
-  "generated_at": "2026-12-20T18:00:00+00:00",
-  "outcome_stage": "level_01_rca",
+  "generated_at": "2026-12-27T00:00:00Z",
+  "outcome_stage": "level_02_approval_package",
   "detection": {
     "is_real_incident": true,
     "classification_rationale": "Confirmed real incident backed by structural anomaly indicators: has_contract_violations, has_error_logs, has_failed_or_stalled_runs, has_row_count_anomaly, has_sla_breach.",
@@ -27,7 +27,8 @@
   "investigation": {
     "selected_playbooks": [
       "pb_schema_or_data_contract_change",
-      "pb_data_quality_or_source_data_condition"
+      "pb_data_quality_or_source_data_condition",
+      "pb_generic_fallback"
     ],
     "hypotheses_evaluated": [
       {
@@ -54,6 +55,20 @@
         ],
         "refuting_evidence_ids": [],
         "conclusion": "Rejected in favor of stronger corroborated root cause 'schema_or_data_contract_change' (H-01, score=1.00 vs 0.66)."
+      },
+      {
+        "hypothesis_id": "H-03",
+        "statement": "An unseen or multi-factor fault originating near 'raw_events_stream' propagated across dependencies to manifest on 'revenue_reporting_mart'.",
+        "candidate_failure_class": "unseen_or_composite_failure",
+        "status": "rejected",
+        "supporting_evidence_ids": [
+          "EV-0005",
+          "EV-0006",
+          "EV-0007",
+          "EV-0008"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Rejected in favor of stronger corroborated root cause 'schema_or_data_contract_change' (H-01, score=1.00 vs 0.70)."
       }
     ],
     "timeline": [
@@ -127,7 +142,7 @@
         "revenue_reporting_mart"
       ]
     },
-    "loop_back_count": 0
+    "loop_back_count": 2
   },
   "diagnosis": {
     "verdict": "confirmed_root_cause",
@@ -183,7 +198,7 @@
     "confidence": {
       "score": 0.95,
       "level": "high",
-      "justification": "Calibrated from 6 substantive evidence item(s) across 6 source type(s) (alert, change_record, code_or_config, data_profile, execution_run, log); root corroboration=yes; missing categories=0; hypothesis margin=0.34.",
+      "justification": "Calibrated from 6 substantive evidence item(s) across 6 source type(s) (alert, change_record, code_or_config, data_profile, execution_run, log); root corroboration=yes; missing categories=0; hypothesis margin=0.30.",
       "factors": [
         {
           "name": "evidence_breadth",
@@ -207,7 +222,7 @@
           "name": "hypothesis_clarity",
           "contribution": 0.25,
           "max_contribution": 0.25,
-          "rationale": "Leading hypothesis H-01 confirmed with clear evidence-backed margin (0.34)."
+          "rationale": "Leading hypothesis H-01 confirmed with clear evidence-backed margin (0.30)."
         },
         {
           "name": "missing_telemetry_penalty",
@@ -230,7 +245,47 @@
         "All retrieved telemetry timestamps are synchronized to UTC.",
         "External systems were inspected strictly read-only; no runtime probes or restarts were performed."
       ]
+    },
+    "skeptic_review": {
+      "challenged_claim": "Root cause 'schema_or_data_contract_change' originating on 'raw_events_stream' (verdict=confirmed_root_cause).",
+      "counter_hypotheses_tested": [
+        "H-02:data_quality_or_source_data_condition (rejected)",
+        "H-03:unseen_or_composite_failure (rejected)"
+      ],
+      "contradicting_evidence_ids": [],
+      "verdict": "survived",
+      "rationale": "Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.",
+      "secondary_fault_component": null,
+      "secondary_fault_evidence_ids": [],
+      "used_live_llm": false
     }
+  },
+  "remediation": {
+    "application_state": "proposed_not_applied",
+    "action_type": "code_change",
+    "target": {
+      "component": "raw_events_stream",
+      "repository": "fixtures/target-repo",
+      "file_or_resource": "contracts/events_schema.json"
+    },
+    "summary": "PROPOSED – NOT APPLIED: Minimal code change targeting 'contracts/events_schema.json' to resolve 'schema_or_data_contract_change'.",
+    "proposed_change": "# PROPOSED – NOT APPLIED\n# Component: raw_events_stream (fixtures/target-repo)\n# Failure Class: schema_or_data_contract_change\n# Evidence Citations: EV-0006, EV-0005, EV-0003, EV-0004\n# Rationale: Correlated change (EV-0006): change_type=schema component=raw_events_stream repo=fixtures/target-repo rev=rev-schema-202 files=['contracts/events_schema.json']: Renamed schema colu\n--- a/contracts/events_schema.json\n+++ b/contracts/events_schema.json\n@@ -1,1 +1,2 @@\n # Review target resource 'contracts/events_schema.json' for 'schema_or_data_contract_change'\n+# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0006, EV-0005, EV-0003, EV-0004) after human review.",
+    "risks": [
+      "Modifying 'contracts/events_schema.json' may affect downstream consumers listed in impacted_components.",
+      "Validate compatibility in staging before any manual production rollout."
+    ],
+    "impacted_components": [
+      "events_loader",
+      "raw_events_stream",
+      "revenue_reporting_mart"
+    ],
+    "validation_approach": [
+      "Execute unit/contract checks covering 'contracts/events_schema.json' in staging.",
+      "Verify error logs and SLA metrics on 'raw_events_stream' return to baseline after manual deployment.",
+      "Confirm zero regressions across downstream dependent components."
+    ],
+    "rollback_considerations": "Revert the manual code change on 'contracts/events_schema.json' to the prior known-good revision and re-run validation checks if errors persist.",
+    "patch_ref": "proposed_fix.patch"
   },
   "evidence_citations": [
     {
@@ -331,18 +386,23 @@
       "request_more_investigation"
     ],
     "changes_applied": false,
-    "reviewer_notes": null
+    "reviewer_notes": null,
+    "package_revision": 1,
+    "approval_decisions_log": []
   },
   "run_metadata": {
-    "project": "shaastra-2027-level1",
+    "project": "shaastra-2027-round2",
     "seed": 42,
     "temperature": 0.0,
     "models": {
-      "planner": "gemini-neon",
-      "executor": "gemini-hydrogen",
-      "auditor": "gemini-carbon"
+      "planner": "gemini-3.5-flash-lite",
+      "executor": "gemini-3.5-flash-lite",
+      "auditor": "gemini-3.5-flash-lite"
     },
     "trace_ref": "trace.json",
-    "usage_ledger_ref": "usage_summary.json"
+    "usage_ledger_ref": "usage_summary.json",
+    "llm_execution_mode": "offline_mode",
+    "llm_fallback": false,
+    "llm_fallback_reason": null
   }
 }

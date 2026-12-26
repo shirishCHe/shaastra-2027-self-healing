@@ -1,35 +1,37 @@
 {
   "schema_version": "1.0.0",
-  "ledger_id": "usage-5165b5dd40f6",
+  "ledger_id": "usage-ca33fb036285",
   "bundle_id": "fx-02-schema-contract-change",
-  "project": "shaastra-2027-level1",
-  "started_at": "2026-12-20T18:00:00+00:00",
-  "completed_at": "2026-12-20T18:00:00+00:00",
-  "wall_clock_seconds": 0.0103,
+  "project": "shaastra-2027-round2",
+  "started_at": "2026-12-27T00:00:00Z",
+  "completed_at": "2026-12-27T00:00:00Z",
+  "wall_clock_seconds": 0.0244,
   "reproducibility": {
     "seed": 42,
     "temperature": 0.0,
     "config_path": "C:/Users/ASUS/Desktop/shaastra-2027-self-healing/config/run.yaml",
-    "config_sha256": "a4903a983e31b91ed7c85c775bb448079a0c33a3220c9f6f52277931a75c41b9",
-    "framework_git_revision": "8e59447",
+    "config_sha256": "678a8174defa2e75003d8c9aae245e3e84b5f132f964c8ae84854659ef96a2a1",
+    "framework_git_revision": "afdfc79",
     "prompt_template_hashes": {
       "auditor_diagnose_v1": "77314ce8135e6a019d7bface97b231faf9c72546d6247361e2e33dcd428f9cf2",
       "executor_investigate_v1": "f9f456d58be34e7bcc53291afb7d6014ac03a47fd74972b845bd6986468726e0",
-      "planner_observe_detect_v1": "17121ad14a2d71cb3818a3fb9e4073fb14fb4418005e1faa310debcae7e6395d"
+      "llm_adjudication_v1": "6e5146171909cefd0f94d53986df0fd19baa204d24ba1b16144e0a28164d39c3",
+      "planner_observe_detect_v1": "17121ad14a2d71cb3818a3fb9e4073fb14fb4418005e1faa310debcae7e6395d",
+      "skeptic_falsification_v1": "6d405816bc5185be1ee6ecf82b10abe1141de22740c1a847f24a165d23804820"
     }
   },
   "budgets": {
     "wall_clock_target_seconds": 900.0,
     "max_tool_calls": 25,
-    "used_tool_calls": 8,
+    "used_tool_calls": 11,
     "max_loop_backs": 2,
-    "used_loop_backs": 0,
+    "used_loop_backs": 2,
     "within_all_budgets": true
   },
   "models_summary": [
     {
       "role": "planner",
-      "model_name": "gemini-neon",
+      "model_name": "gemini-3.5-flash-lite",
       "model_version": "deterministic-local-1.0",
       "provider": "local_deterministic_engine",
       "call_count": 0,
@@ -41,7 +43,7 @@
     },
     {
       "role": "executor",
-      "model_name": "gemini-hydrogen",
+      "model_name": "gemini-3.5-flash-lite",
       "model_version": "deterministic-local-1.0",
       "provider": "local_deterministic_engine",
       "call_count": 0,
@@ -53,7 +55,7 @@
     },
     {
       "role": "auditor",
-      "model_name": "gemini-carbon",
+      "model_name": "gemini-3.5-flash-lite",
       "model_version": "deterministic-local-1.0",
       "provider": "local_deterministic_engine",
       "call_count": 0,
@@ -68,83 +70,113 @@
   "tool_calls": [
     {
       "call_index": 0,
-      "timestamp": "2026-12-20T18:00:00+00:00",
+      "timestamp": "2026-12-27T00:00:00Z",
       "tool_name": "query_alerts",
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.173,
+      "latency_ms": 0.06,
       "bytes_read": 94
     },
     {
       "call_index": 1,
-      "timestamp": "2026-12-20T18:00:00+00:00",
+      "timestamp": "2026-12-27T00:00:00Z",
       "tool_name": "query_lineage",
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.03,
+      "latency_ms": 0.035,
       "bytes_read": 130
     },
     {
       "call_index": 2,
-      "timestamp": "2026-12-20T18:00:00+00:00",
+      "timestamp": "2026-12-27T00:00:00Z",
       "tool_name": "query_data_profiles",
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.034,
+      "latency_ms": 0.04,
       "bytes_read": 191
     },
     {
       "call_index": 3,
-      "timestamp": "2026-12-20T18:00:00+00:00",
+      "timestamp": "2026-12-27T00:00:00Z",
       "tool_name": "query_changes",
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.025,
+      "latency_ms": 0.031,
       "bytes_read": 227
     },
     {
       "call_index": 4,
-      "timestamp": "2026-12-20T18:00:00+00:00",
+      "timestamp": "2026-12-27T00:00:00Z",
       "tool_name": "query_logs",
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.019,
+      "latency_ms": 0.026,
       "bytes_read": 128
     },
     {
       "call_index": 5,
-      "timestamp": "2026-12-20T18:00:00+00:00",
+      "timestamp": "2026-12-27T00:00:00Z",
       "tool_name": "query_execution_history",
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.022,
+      "latency_ms": 0.026,
       "bytes_read": 157
     },
     {
       "call_index": 6,
-      "timestamp": "2026-12-20T18:00:00+00:00",
+      "timestamp": "2026-12-27T00:00:00Z",
       "tool_name": "query_metrics",
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.018,
+      "latency_ms": 0.015,
       "bytes_read": 0
     },
     {
       "call_index": 7,
-      "timestamp": "2026-12-20T18:00:00+00:00",
+      "timestamp": "2026-12-27T00:00:00Z",
       "tool_name": "read_workspace_artifacts",
       "category": "filesystem",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.732,
+      "latency_ms": 1.37,
       "bytes_read": 352
+    },
+    {
+      "call_index": 8,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "tool_name": "query_code_and_config",
+      "category": "bundle_query",
+      "read_only_verified": true,
+      "status": "ok",
+      "latency_ms": 0.037,
+      "bytes_read": 0
+    },
+    {
+      "call_index": 9,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "tool_name": "query_tickets_and_prs",
+      "category": "bundle_query",
+      "read_only_verified": true,
+      "status": "ok",
+      "latency_ms": 0.021,
+      "bytes_read": 0
+    },
+    {
+      "call_index": 10,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "tool_name": "query_past_incidents",
+      "category": "bundle_query",
+      "read_only_verified": true,
+      "status": "ok",
+      "latency_ms": 0.02,
+      "bytes_read": 0
     }
   ],
   "external_services": [],
@@ -154,7 +186,7 @@
     "output_tokens": 0,
     "cached_input_tokens": 0,
     "total_tokens": 0,
-    "tool_call_count": 8,
+    "tool_call_count": 11,
     "blocked_write_attempts": 0,
     "external_service_calls": 0,
     "redactions_before_external_calls": 0

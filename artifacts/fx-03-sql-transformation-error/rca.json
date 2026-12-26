@@ -1,0 +1,399 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "rca-68cfa3929fc7",
+  "bundle_id": "fx-03-sql-transformation-error",
+  "generated_at": "2026-12-27T00:00:00Z",
+  "outcome_stage": "level_02_approval_package",
+  "detection": {
+    "is_real_incident": true,
+    "classification_rationale": "Confirmed real incident backed by structural anomaly indicators: has_error_logs, has_failed_or_stalled_runs, has_row_count_anomaly.",
+    "grouped_signal_ids": [
+      "sig-fx03-01",
+      "al-fx03-01"
+    ],
+    "failure_class": "sql_or_transformation_error",
+    "custom_failure_subclass": null,
+    "failure_domain": "transformation_and_warehouse",
+    "severity": "high",
+    "severity_justification": {
+      "business_impact": "Critical/user-facing consumers affected (daily_metrics_transform, growth_summary_dashboard).",
+      "sla_breach": false,
+      "sla_details": "No explicit SLA breach recorded in bundle.",
+      "downstream_spread_summary": "2 component(s) directly impacted (daily_metrics_transform, growth_summary_dashboard); 1 downstream component(s) at risk (growth_summary_dashboard)."
+    },
+    "first_affected_component": "daily_metrics_transform",
+    "symptom_component": "growth_summary_dashboard"
+  },
+  "investigation": {
+    "selected_playbooks": [
+      "pb_sql_or_transformation_error",
+      "pb_data_pipeline_failure",
+      "pb_generic_fallback"
+    ],
+    "hypotheses_evaluated": [
+      {
+        "hypothesis_id": "H-01",
+        "statement": "A SQL or transformation defect in 'daily_metrics_transform' (introduced by recent commit changes or unhandled input edge cases) caused failures impacting 'growth_summary_dashboard'.",
+        "candidate_failure_class": "sql_or_transformation_error",
+        "status": "confirmed",
+        "supporting_evidence_ids": [
+          "EV-0004",
+          "EV-0005",
+          "EV-0006"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs, has_sql_artifacts; net_score=1.00)."
+      },
+      {
+        "hypothesis_id": "H-02",
+        "statement": "An execution failure or stall in upstream component 'daily_metrics_transform' disrupted downstream processing and surfaced as a symptom on 'growth_summary_dashboard'.",
+        "candidate_failure_class": "data_pipeline_failure",
+        "status": "rejected",
+        "supporting_evidence_ids": [
+          "EV-0004",
+          "EV-0007"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Rejected in favor of stronger corroborated root cause 'sql_or_transformation_error' (H-01, score=1.00 vs 0.77)."
+      },
+      {
+        "hypothesis_id": "H-03",
+        "statement": "A recent commit change impacting 'daily_metrics_transform' caused orchestration runs to fail or breach freshness SLAs.",
+        "candidate_failure_class": "data_pipeline_failure",
+        "status": "rejected",
+        "supporting_evidence_ids": [
+          "EV-0004",
+          "EV-0006",
+          "EV-0007"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Rejected in favor of stronger corroborated root cause 'sql_or_transformation_error' (H-01, score=1.00 vs 0.92)."
+      },
+      {
+        "hypothesis_id": "H-04",
+        "statement": "An unseen or multi-factor fault originating near 'daily_metrics_transform' propagated across dependencies to manifest on 'growth_summary_dashboard'.",
+        "candidate_failure_class": "unseen_or_composite_failure",
+        "status": "rejected",
+        "supporting_evidence_ids": [
+          "EV-0004",
+          "EV-0006",
+          "EV-0007"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Rejected in favor of stronger corroborated root cause 'sql_or_transformation_error' (H-01, score=1.00 vs 0.70)."
+      }
+    ],
+    "timeline": [
+      {
+        "timestamp": "2026-12-20T05:50:00Z",
+        "component": "daily_metrics_transform",
+        "event_type": "change",
+        "summary": "change_type=commit component=daily_metrics_transform repo=fixtures/target-repo rev=rev-sql-309 files=['models/daily_metrics.sql']: Updated aggregate SQL CTE ratio division expression in dbt transform ",
+        "evidence_ids": [
+          "EV-0006"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T06:10:00Z",
+        "component": "daily_metrics_transform",
+        "event_type": "fault_onset",
+        "summary": "run=run-fx03-fail component=daily_metrics_transform status=failed duration_s=None rows=0 revision=rev-sql-309 error=Warehouse SQL aggregate query failed with division error during CTE evaluation",
+        "evidence_ids": [
+          "EV-0007"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T06:10:12Z",
+        "component": "daily_metrics_transform",
+        "event_type": "fault_onset",
+        "summary": "[ERROR] component=daily_metrics_transform: Warehouse SQL query execution error in dbt transform CTE: division by zero in aggregate expression",
+        "evidence_ids": [
+          "EV-0004"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T06:15:00Z",
+        "component": "growth_summary_dashboard",
+        "event_type": "alert_fired",
+        "summary": "[pipeline_failure] component=growth_summary_dashboard: Warehouse SQL transformation run failed leaving growth summary stale",
+        "evidence_ids": [
+          "EV-0001"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T06:15:05Z",
+        "component": "daily_metrics_transform",
+        "event_type": "alert_fired",
+        "summary": "status=firing component=daily_metrics_transform sla_breached=False: dbt SQL model query execution failed",
+        "evidence_ids": [
+          "EV-0002"
+        ]
+      }
+    ],
+    "dependency_and_blast_radius": {
+      "upstream_origins": [
+        "daily_metrics_transform"
+      ],
+      "impacted_components": [
+        "daily_metrics_transform",
+        "growth_summary_dashboard"
+      ],
+      "downstream_at_risk": [
+        "growth_summary_dashboard"
+      ]
+    },
+    "loop_back_count": 2
+  },
+  "diagnosis": {
+    "verdict": "confirmed_root_cause",
+    "what_went_wrong": "Incident classified as 'sql_or_transformation_error' originating on 'daily_metrics_transform' and manifesting as a symptom on 'growth_summary_dashboard'.",
+    "where": {
+      "component": "daily_metrics_transform",
+      "service_or_pipeline": "daily_metrics_transform",
+      "repository": "fixtures/target-repo",
+      "file_or_resource": "models/daily_metrics.sql",
+      "revision_or_change_id": "rev-sql-309"
+    },
+    "why": "Correlated change (EV-0006): change_type=commit component=daily_metrics_transform repo=fixtures/target-repo rev=rev-sql-309 files=['models/daily_metrics.sql']: Updated aggregate SQL CTE ratio division expression in dbt transform model. Direct fault evidence (EV-0004): [ERROR] component=daily_metrics_transform: Warehouse SQL query execution error in dbt transform CTE: division by zero in aggregate expression.",
+    "symptom_vs_cause": {
+      "observed_symptom": "[growth_summary_dashboard] [pipeline_failure] component=growth_summary_dashboard: Warehouse SQL transformation run failed leaving growth summary stale",
+      "underlying_root_cause": "[daily_metrics_transform] change_type=commit component=daily_metrics_transform repo=fixtures/target-repo rev=rev-sql-309 files=['models/daily_metrics.sql']: Updated aggregate SQL CTE ratio division expression in dbt transform model"
+    },
+    "causal_chain": [
+      {
+        "step": 1,
+        "component": "daily_metrics_transform",
+        "claim": "Triggering change recorded: change_type=commit component=daily_metrics_transform repo=fixtures/target-repo rev=rev-sql-309 files=['models/daily_metrics.sql']: Updated aggregate SQL CTE ratio division expression in dbt transform model",
+        "evidence_ids": [
+          "EV-0006"
+        ]
+      },
+      {
+        "step": 2,
+        "component": "daily_metrics_transform",
+        "claim": "Fault onset observed on 'daily_metrics_transform': [ERROR] component=daily_metrics_transform: Warehouse SQL query execution error in dbt transform CTE: division by zero in aggregate expression",
+        "evidence_ids": [
+          "EV-0004",
+          "EV-0007"
+        ]
+      },
+      {
+        "step": 3,
+        "component": "growth_summary_dashboard",
+        "claim": "Upstream fault on 'daily_metrics_transform' propagated along tracked dependencies to downstream component 'growth_summary_dashboard'.",
+        "evidence_ids": [
+          "EV-0003"
+        ]
+      },
+      {
+        "step": 4,
+        "component": "growth_summary_dashboard",
+        "claim": "Downstream symptom surfaced on 'growth_summary_dashboard': [pipeline_failure] component=growth_summary_dashboard: Warehouse SQL transformation run failed leaving growth summary stale",
+        "evidence_ids": [
+          "EV-0001",
+          "EV-0002"
+        ]
+      }
+    ],
+    "confidence": {
+      "score": 0.88,
+      "level": "high",
+      "justification": "Calibrated from 6 substantive evidence item(s) across 5 source type(s) (alert, change_record, code_or_config, execution_run, log); root corroboration=yes; missing categories=0; hypothesis margin=0.08.",
+      "factors": [
+        {
+          "name": "evidence_breadth",
+          "contribution": 0.3,
+          "max_contribution": 0.3,
+          "rationale": "5 distinct substantive source type(s) retrieved (alert, change_record, code_or_config, execution_run, log)."
+        },
+        {
+          "name": "root_component_corroboration",
+          "contribution": 0.22,
+          "max_contribution": 0.22,
+          "rationale": "3 distinct fault/change source types corroborate 'daily_metrics_transform'."
+        },
+        {
+          "name": "causal_chain_corroboration",
+          "contribution": 0.18,
+          "max_contribution": 0.18,
+          "rationale": "Both pre-fault change record and direct fault-onset telemetry link cause to effect."
+        },
+        {
+          "name": "hypothesis_clarity",
+          "contribution": 0.18,
+          "max_contribution": 0.25,
+          "rationale": "Leading hypothesis H-01 confirmed with moderate evidence-backed margin (0.08)."
+        },
+        {
+          "name": "missing_telemetry_penalty",
+          "contribution": -0.0,
+          "max_contribution": 0.0,
+          "rationale": "All 4 core telemetry categories present (0 penalty)."
+        },
+        {
+          "name": "fallback_or_budget_penalty",
+          "contribution": 0.0,
+          "max_contribution": 0.0,
+          "rationale": "Matched domain playbook within tool budget (0 penalty)."
+        }
+      ]
+    },
+    "uncertainty": {
+      "is_evidence_sufficient": true,
+      "missing_evidence": [],
+      "assumptions": [
+        "All retrieved telemetry timestamps are synchronized to UTC.",
+        "External systems were inspected strictly read-only; no runtime probes or restarts were performed."
+      ]
+    },
+    "skeptic_review": {
+      "challenged_claim": "Root cause 'sql_or_transformation_error' originating on 'daily_metrics_transform' (verdict=confirmed_root_cause).",
+      "counter_hypotheses_tested": [
+        "H-02:data_pipeline_failure (rejected)",
+        "H-03:data_pipeline_failure (rejected)",
+        "H-04:unseen_or_composite_failure (rejected)"
+      ],
+      "contradicting_evidence_ids": [],
+      "verdict": "survived",
+      "rationale": "Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.",
+      "secondary_fault_component": null,
+      "secondary_fault_evidence_ids": [],
+      "used_live_llm": false
+    }
+  },
+  "remediation": {
+    "application_state": "proposed_not_applied",
+    "action_type": "code_change",
+    "target": {
+      "component": "daily_metrics_transform",
+      "repository": "fixtures/target-repo",
+      "file_or_resource": "models/daily_metrics.sql"
+    },
+    "summary": "PROPOSED – NOT APPLIED: Minimal code change targeting 'models/daily_metrics.sql' to resolve 'sql_or_transformation_error'.",
+    "proposed_change": "# PROPOSED – NOT APPLIED\n# Component: daily_metrics_transform (fixtures/target-repo)\n# Failure Class: sql_or_transformation_error\n# Evidence Citations: EV-0006, EV-0004, EV-0007, EV-0003\n# Rationale: Correlated change (EV-0006): change_type=commit component=daily_metrics_transform repo=fixtures/target-repo rev=rev-sql-309 files=['models/daily_metrics.sql']: Updated aggregate SQ\n--- a/models/daily_metrics.sql\n+++ b/models/daily_metrics.sql\n@@ -1,1 +1,2 @@\n # Review target resource 'models/daily_metrics.sql' for 'sql_or_transformation_error'\n+# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0006, EV-0004, EV-0007, EV-0003) after human review.",
+    "risks": [
+      "Modifying 'models/daily_metrics.sql' may affect downstream consumers listed in impacted_components.",
+      "Validate compatibility in staging before any manual production rollout."
+    ],
+    "impacted_components": [
+      "daily_metrics_transform",
+      "growth_summary_dashboard"
+    ],
+    "validation_approach": [
+      "Execute unit/contract checks covering 'models/daily_metrics.sql' in staging.",
+      "Verify error logs and SLA metrics on 'daily_metrics_transform' return to baseline after manual deployment.",
+      "Confirm zero regressions across downstream dependent components."
+    ],
+    "rollback_considerations": "Revert the manual code change on 'models/daily_metrics.sql' to the prior known-good revision and re-run validation checks if errors persist.",
+    "patch_ref": "proposed_fix.patch"
+  },
+  "evidence_citations": [
+    {
+      "evidence_id": "EV-0001",
+      "source_type": "trigger_signal",
+      "source_ref": "signal:sig-fx03-01",
+      "timestamp": "2026-12-20T06:15:00Z",
+      "excerpt": "[pipeline_failure] component=growth_summary_dashboard: Warehouse SQL transformation run failed leaving growth summary stale",
+      "content_sha256": "788fe7e28e43ce358aac118e6a72468cce56f420147317e92c64d3b3ed830f3b",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0002",
+      "source_type": "alert",
+      "source_ref": "alert:al-fx03-01",
+      "timestamp": "2026-12-20T06:15:05Z",
+      "excerpt": "status=firing component=daily_metrics_transform sla_breached=False: dbt SQL model query execution failed",
+      "content_sha256": "eb7fc3ad2065ba2edbd01b3e51d613e25b2c13043ef068da1257b3cc86bc8548",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0003",
+      "source_type": "lineage",
+      "source_ref": "lineage:daily_metrics_transform->growth_summary_dashboard",
+      "timestamp": null,
+      "excerpt": "lineage edge: daily_metrics_transform --(feeds_into)--> growth_summary_dashboard",
+      "content_sha256": "85113455de1a0e18edd52044c28eae3ae5f65cca947384bef936011a02e8f722",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0004",
+      "source_type": "log",
+      "source_ref": "log:log-fx03-01",
+      "timestamp": "2026-12-20T06:10:12Z",
+      "excerpt": "[ERROR] component=daily_metrics_transform: Warehouse SQL query execution error in dbt transform CTE: division by zero in aggregate expression",
+      "content_sha256": "e684570b15efd5367955b244286e43ccc183af81db51d396e422450d384b2aba",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0005",
+      "source_type": "code_or_config",
+      "source_ref": "artifact:art-fx03-01:models/daily_metrics.sql",
+      "timestamp": null,
+      "excerpt": "artifact=models/daily_metrics.sql repo=fixtures/target-repo format=sql preview=SELECT event_date, SUM(metric_numerator) / SUM(metric_denominator) AS conversion_ratio FROM base_records GROUP BY 1",
+      "content_sha256": "56d3381fcb4923cb07eb42831dcb81769387a8fcbfaceb25c74493ac2e14295b",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0006",
+      "source_type": "change_record",
+      "source_ref": "change:chg-fx03-01",
+      "timestamp": "2026-12-20T05:50:00Z",
+      "excerpt": "change_type=commit component=daily_metrics_transform repo=fixtures/target-repo rev=rev-sql-309 files=['models/daily_metrics.sql']: Updated aggregate SQL CTE ratio division expression in dbt transform model",
+      "content_sha256": "a5b2f304a83616037c3f782bfbf892b3e8893a45de80b36776052405bd3b108e",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0007",
+      "source_type": "execution_run",
+      "source_ref": "run:run-fx03-fail",
+      "timestamp": "2026-12-20T06:10:00Z",
+      "excerpt": "run=run-fx03-fail component=daily_metrics_transform status=failed duration_s=None rows=0 revision=rev-sql-309 error=Warehouse SQL aggregate query failed with division error during CTE evaluation",
+      "content_sha256": "03a0386abbdf7bc840b3cdd3ec56b9751cdf4d225068c972fe957d93e346fa8c",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0008",
+      "source_type": "code_or_config",
+      "source_ref": "workspace:sql_model:daily_metrics.sql",
+      "timestamp": null,
+      "excerpt": "mounted_file=sql_model (daily_metrics.sql): -- Synthetic SQL transformation model fixture for read-only inspection WITH base_records AS (     SELECT         event_date,         region_code,         metric_numerator,         metric_denominator     FROM analytics_stage.normalized_events     WHERE event_da",
+      "content_sha256": "56f7db9901ac69eaae9f4b8e849b62e9325d046fe020d66bca2620948320f447",
+      "contains_untrusted_injection": false
+    }
+  ],
+  "security_and_guardrails": {
+    "read_only_enforced": true,
+    "blocked_write_attempts": 0,
+    "redactions_applied": 0,
+    "redaction_categories": {},
+    "untrusted_injection_flags": []
+  },
+  "approval_gate": {
+    "gate_required": true,
+    "status": "awaiting_human_decision",
+    "allowed_decisions": [
+      "approve",
+      "reject",
+      "request_more_investigation"
+    ],
+    "changes_applied": false,
+    "reviewer_notes": null,
+    "package_revision": 1,
+    "approval_decisions_log": []
+  },
+  "run_metadata": {
+    "project": "shaastra-2027-round2",
+    "seed": 42,
+    "temperature": 0.0,
+    "models": {
+      "planner": "gemini-3.5-flash-lite",
+      "executor": "gemini-3.5-flash-lite",
+      "auditor": "gemini-3.5-flash-lite"
+    },
+    "trace_ref": "trace.json",
+    "usage_ledger_ref": "usage_summary.json",
+    "llm_execution_mode": "offline_mode",
+    "llm_fallback": false,
+    "llm_fallback_reason": null
+  }
+}

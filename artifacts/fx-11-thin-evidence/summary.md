@@ -4,12 +4,13 @@
 
 | Field | Value |
 |---|---|
-| **Report ID** | `rca-286ae01af934` (`level_01_rca`) |
+| **Report ID** | `rca-d2dd4be5ee94` (`level_02_approval_package`) |
 | **Diagnosis Verdict** | `inconclusive` (Real Incident: `True`) |
 | **Failure Class** | `unseen_or_composite_failure` |
 | **Severity** | `MEDIUM` (SLA breach: `False`) |
 | **First Affected Component** | `uninstrumented_legacy_sync` (symptom on `uninstrumented_legacy_sync`) |
 | **Confidence** | `insufficient_evidence` (`0.05`) — evidence sufficient: `False` |
+| **LLM Execution Mode** | `offline_mode` (fallback: `False`) |
 | **Approval Gate** | `awaiting_human_decision` (`changes_applied=False`) |
 
 - **What went wrong:** Inconclusive diagnosis for 'uninstrumented_legacy_sync' (symptom on 'uninstrumented_legacy_sync'): retrieved evidence is insufficient to confirm a root cause.
@@ -51,6 +52,18 @@
 </details>
 
 <details>
+<summary><strong>Skeptic / Falsification Review (survived)</strong></summary>
+
+- **Challenged Claim:** Root cause 'unseen_or_composite_failure' originating on 'uninstrumented_legacy_sync' (verdict=inconclusive).
+- **Verdict:** `survived` (live LLM: `False`)
+- **Counter-Hypotheses Tested:** `alternative_unseen_or_benign_explanation`
+- **Contradicting Evidence:** none
+- **Secondary Simultaneous Fault:** `none`
+- **Rationale:** Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.
+
+</details>
+
+<details>
 <summary><strong>Hypotheses Evaluated</strong></summary>
 
 - **H-01** (`inconclusive`, class=`unseen_or_composite_failure`): An unseen or multi-factor fault originating near 'uninstrumented_legacy_sync' propagated across dependencies to manifest on 'uninstrumented_legacy_sync'. — Insufficient retrieved evidence to confirm or refute this hypothesis. _(supporting: none; refuting: none)_
@@ -77,4 +90,4 @@
 
 </details>
 
-_Artifacts: `rca.json`, `trace.json`, `usage_summary.json` — trace terminal state: `completed_level_01_rca`._
+_Artifacts: `rca.json`, `trace.json`, `usage_summary.json` — trace terminal state: `halted_at_approval_gate`._

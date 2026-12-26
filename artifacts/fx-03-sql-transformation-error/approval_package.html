@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approval Package — fx-03-sql-transformation-error</title>
+<style>
+  :root {
+    --bg: #fafaf9; --card: #ffffff; --ink: #18181b; --muted: #52525b;
+    --line: #e4e4e7; --accent: #0f766e; --warn: #b45309; --warn-bg: #fef3c7;
+    --bad: #991b1b; --bad-bg: #fee2e2; --ok-bg: #ccfbf1;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 20px; }
+  h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+  h2 { margin: 0 0 10px; font-size: 1.05rem; }
+  .banner { background: var(--warn-bg); border: 1px solid #f59e0b; color: #78350f; padding: 10px 14px; border-radius: 8px; font-weight: 700; margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .kpi { font-size: 1.6rem; font-weight: 800; color: var(--accent); }
+  .muted { color: var(--muted); font-size: 0.9rem; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: #e4e4e7; color: #27272a; }
+  .badge-confirmed, .badge-survived { background: var(--ok-bg); color: #115e59; }
+  .badge-weakened, .badge-warn { background: var(--warn-bg); color: #92400e; }
+  .badge-rejected, .badge-refuted { background: var(--bad-bg); color: var(--bad); }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; padding: 12px 16px; }
+  summary { cursor: pointer; font-weight: 700; font-size: 0.98rem; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "▸ "; color: var(--accent); }
+  details[open] summary::before { content: "▾ "; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+  th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 8px 6px; vertical-align: top; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.84rem; background: #f4f4f5; padding: 1px 4px; border-radius: 4px; }
+  pre { background: #18181b; color: #f4f4f5; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.82rem; }
+  .ev-link { display: inline-block; font-family: monospace; font-size: 0.78rem; color: var(--accent); text-decoration: none; border: 1px solid #99f6e4; background: #f0fdfa; padding: 1px 5px; border-radius: 4px; margin: 1px; }
+  .ev-card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-top: 10px; background: #fafafa; }
+  .ev-excerpt { background: #fff; color: var(--ink); border: 1px solid var(--line); margin: 8px 0; }
+  .ev-meta { font-size: 0.78rem; color: var(--muted); }
+  .factor-row { margin: 8px 0; }
+  .factor-label { display: flex; justify-content: space-between; font-size: 0.85rem; }
+  .bar-track { height: 7px; background: #e4e4e7; border-radius: 999px; overflow: hidden; margin: 3px 0; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+  .bar-pos { background: var(--accent); }
+  .bar-neg { background: var(--warn); }
+  .factor-rat { font-size: 0.8rem; color: var(--muted); }
+  .lineage-svg { margin-top: 8px; background: #fafafa; border: 1px solid var(--line); border-radius: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Incident Approval Package: <code>fx-03-sql-transformation-error</code></h1>
+      <div class="muted">Report <code>rca-68cfa3929fc7</code> · Stage <code>level_02_approval_package</code> · Revision <strong>1</strong> · Generated <code>2026-12-27T00:00:00Z</code></div>
+    </div>
+    <div>
+      <span class="badge">high</span>
+      <span class="badge badge-survived">skeptic: survived</span>
+      <span class="badge">awaiting_human_decision</span>
+    </div>
+  </header>
+
+  <div class="banner">PROPOSED – NOT APPLIED — Agent never applies changes (<code>changes_applied=false</code>). Human review required.</div>
+
+  <section class="grid" aria-label="Executive Summary">
+    <div class="card">
+      <h2>What Broke</h2>
+      <p>Incident classified as &#x27;sql_or_transformation_error&#x27; originating on &#x27;daily_metrics_transform&#x27; and manifesting as a symptom on &#x27;growth_summary_dashboard&#x27;.</p>
+      <div class="muted">Class: <code>sql_or_transformation_error</code> · Verdict: <code>confirmed_root_cause</code></div>
+    </div>
+    <div class="card">
+      <h2>Where &amp; Why</h2>
+      <p><strong>Root:</strong> <code>daily_metrics_transform</code><br>
+      <strong>Resource:</strong> <code>models/daily_metrics.sql</code></p>
+      <p>Correlated change (<a class="ev-link" href="#EV-0006">EV-0006</a>): change_type=commit component=daily_metrics_transform repo=fixtures/target-repo rev=rev-sql-309 files=[&#x27;models/daily_metrics.sql&#x27;]: Updated aggregate SQL CTE ratio division expression in dbt transform model. Direct fault evidence (<a class="ev-link" href="#EV-0004">EV-0004</a>): [ERROR] component=daily_metrics_transform: Warehouse SQL query execution error in dbt transform CTE: division by zero in aggregate expression.</p>
+    </div>
+    <div class="card">
+      <h2>What to Change</h2>
+      <p><strong>Action:</strong> <code>code_change</code></p>
+      <p>PROPOSED – NOT APPLIED: Minimal code change targeting &#x27;models/daily_metrics.sql&#x27; to resolve &#x27;sql_or_transformation_error&#x27;.</p>
+      <div class="muted">Patch ref: <code>proposed_fix.patch</code></div>
+    </div>
+    <div class="card">
+      <h2>Confidence</h2>
+      <div class="kpi">0.88 <span class="badge">high</span></div>
+      <div class="factor-row"><div class="factor-label"><code>evidence_breadth</code> <strong>+0.300</strong></div><div class="bar-track"><div class="bar-fill bar-pos" style="width:85%"></div></div><div class="factor-rat">5 distinct substantive source type(s) retrieved (alert, change_record, code_or_config, execution_run, log).</div></div>
+<div class="factor-row"><div class="factor-label"><code>root_component_corroboration</code> <strong>+0.220</strong></div><div class="bar-track"><div class="bar-fill bar-pos" style="width:62%"></div></div><div class="factor-rat">3 distinct fault/change source types corroborate &#x27;daily_metrics_transform&#x27;.</div></div>
+<div class="factor-row"><div class="factor-label"><code>causal_chain_corroboration</code> <strong>+0.180</strong></div><div class="bar-track"><div class="bar-fill bar-pos" style="width:51%"></div></div><div class="factor-rat">Both pre-fault change record and direct fault-onset telemetry link cause to effect.</div></div>
+<div class="factor-row"><div class="factor-label"><code>hypothesis_clarity</code> <strong>+0.180</strong></div><div class="bar-track"><div class="bar-fill bar-pos" style="width:51%"></div></div><div class="factor-rat">Leading hypothesis H-01 confirmed with moderate evidence-backed margin (0.08).</div></div>
+<div class="factor-row"><div class="factor-label"><code>missing_telemetry_penalty</code> <strong>-0.000</strong></div><div class="bar-track"><div class="bar-fill bar-pos" style="width:0%"></div></div><div class="factor-rat">All 4 core telemetry categories present (0 penalty).</div></div>
+<div class="factor-row"><div class="factor-label"><code>fallback_or_budget_penalty</code> <strong>+0.000</strong></div><div class="bar-track"><div class="bar-fill bar-pos" style="width:0%"></div></div><div class="factor-rat">Matched domain playbook within tool budget (0 penalty).</div></div>
+    </div>
+  </section>
+
+  <details open>
+    <summary>Dependency &amp; Blast Radius Graph</summary>
+    <svg class="lineage-svg" viewBox="0 0 560 110" width="100%" role="img" aria-label="Dependency and blast radius graph">
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#64748b"/></marker></defs>
+<rect x="20" y="22" width="185" height="64" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/><text x="112" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">Root</text><text x="112" y="68" text-anchor="middle" font-size="12" font-family="monospace" fill="#18181b">daily_metrics_trans...</text>
+<line x1="205" y1="54" x2="241" y2="54" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="243" y="22" width="185" height="64" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/><text x="335" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">Symptom</text><text x="335" y="68" text-anchor="middle" font-size="12" font-family="monospace" fill="#18181b">growth_summary_dash...</text>
+</svg>
+  </details>
+
+  <details open>
+    <summary>Causal Chain &amp; Skeptic Review</summary>
+    <p><strong>Skeptic (survived):</strong> Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.</p>
+    <table><thead><tr><th>#</th><th>Component</th><th>Claim</th><th>Evidence</th></tr></thead>
+    <tbody><tr><td>1</td><td><code>daily_metrics_transform</code></td><td>Triggering change recorded: change_type=commit component=daily_metrics_transform repo=fixtures/target-repo rev=rev-sql-309 files=[&#x27;models/daily_metrics.sql&#x27;]: Updated aggregate SQL CTE ratio division expression in dbt transform model</td><td><a class="ev-link" href="#EV-0006">EV-0006</a></td></tr><tr><td>2</td><td><code>daily_metrics_transform</code></td><td>Fault onset observed on &#x27;daily_metrics_transform&#x27;: [ERROR] component=daily_metrics_transform: Warehouse SQL query execution error in dbt transform CTE: division by zero in aggregate expression</td><td><a class="ev-link" href="#EV-0004">EV-0004</a> <a class="ev-link" href="#EV-0007">EV-0007</a></td></tr><tr><td>3</td><td><code>growth_summary_dashboard</code></td><td>Upstream fault on &#x27;daily_metrics_transform&#x27; propagated along tracked dependencies to downstream component &#x27;growth_summary_dashboard&#x27;.</td><td><a class="ev-link" href="#EV-0003">EV-0003</a></td></tr><tr><td>4</td><td><code>growth_summary_dashboard</code></td><td>Downstream symptom surfaced on &#x27;growth_summary_dashboard&#x27;: [pipeline_failure] component=growth_summary_dashboard: Warehouse SQL transformation run failed leaving growth summary stale</td><td><a class="ev-link" href="#EV-0001">EV-0001</a> <a class="ev-link" href="#EV-0002">EV-0002</a></td></tr></tbody></table>
+    <p class="muted"><strong>Missing evidence:</strong></p><ul><li class='muted'>None</li></ul>
+  </details>
+
+  <details>
+    <summary>Proposed Remediation Plan (PROPOSED – NOT APPLIED)</summary>
+    <pre># PROPOSED – NOT APPLIED
+# Component: daily_metrics_transform (fixtures/target-repo)
+# Failure Class: sql_or_transformation_error
+# Evidence Citations: EV-0006, EV-0004, EV-0007, EV-0003
+# Rationale: Correlated change (EV-0006): change_type=commit component=daily_metrics_transform repo=fixtures/target-repo rev=rev-sql-309 files=[&#x27;models/daily_metrics.sql&#x27;]: Updated aggregate SQ
+--- a/models/daily_metrics.sql
++++ b/models/daily_metrics.sql
+@@ -1,1 +1,2 @@
+ # Review target resource &#x27;models/daily_metrics.sql&#x27; for &#x27;sql_or_transformation_error&#x27;
++# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0006, EV-0004, EV-0007, EV-0003) after human review.</pre>
+    <h3>Risks</h3><ul><li>Modifying &#x27;models/daily_metrics.sql&#x27; may affect downstream consumers listed in impacted_components.</li><li>Validate compatibility in staging before any manual production rollout.</li></ul>
+    <h3>Validation Plan</h3><ul><li>Execute unit/contract checks covering &#x27;models/daily_metrics.sql&#x27; in staging.</li><li>Verify error logs and SLA metrics on &#x27;daily_metrics_transform&#x27; return to baseline after manual deployment.</li><li>Confirm zero regressions across downstream dependent components.</li></ul>
+    <h3>Rollback</h3><p>Revert the manual code change on &#x27;models/daily_metrics.sql&#x27; to the prior known-good revision and re-run validation checks if errors persist.</p>
+  </details>
+
+  <details>
+    <summary>Competing Hypotheses (Evidence For vs Against)</summary>
+    <table><thead><tr><th>ID</th><th>Class</th><th>Status</th><th>Supporting</th><th>Refuting</th><th>Conclusion</th></tr></thead>
+    <tbody><tr><td><code>H-01</code></td><td><code>sql_or_transformation_error</code></td><td><span class='badge badge-confirmed'>confirmed</span></td><td><a class="ev-link" href="#EV-0004">EV-0004</a> <a class="ev-link" href="#EV-0005">EV-0005</a> <a class="ev-link" href="#EV-0006">EV-0006</a></td><td><span class='muted'>none</span></td><td>Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs, has_sql_artifacts; net_score=1.00).</td></tr><tr><td><code>H-02</code></td><td><code>data_pipeline_failure</code></td><td><span class='badge badge-rejected'>rejected</span></td><td><a class="ev-link" href="#EV-0004">EV-0004</a> <a class="ev-link" href="#EV-0007">EV-0007</a></td><td><span class='muted'>none</span></td><td>Rejected in favor of stronger corroborated root cause &#x27;sql_or_transformation_error&#x27; (H-01, score=1.00 vs 0.77).</td></tr><tr><td><code>H-03</code></td><td><code>data_pipeline_failure</code></td><td><span class='badge badge-rejected'>rejected</span></td><td><a class="ev-link" href="#EV-0004">EV-0004</a> <a class="ev-link" href="#EV-0006">EV-0006</a> <a class="ev-link" href="#EV-0007">EV-0007</a></td><td><span class='muted'>none</span></td><td>Rejected in favor of stronger corroborated root cause &#x27;sql_or_transformation_error&#x27; (H-01, score=1.00 vs 0.92).</td></tr><tr><td><code>H-04</code></td><td><code>unseen_or_composite_failure</code></td><td><span class='badge badge-rejected'>rejected</span></td><td><a class="ev-link" href="#EV-0004">EV-0004</a> <a class="ev-link" href="#EV-0006">EV-0006</a> <a class="ev-link" href="#EV-0007">EV-0007</a></td><td><span class='muted'>none</span></td><td>Rejected in favor of stronger corroborated root cause &#x27;sql_or_transformation_error&#x27; (H-01, score=1.00 vs 0.70).</td></tr></tbody></table>
+  </details>
+
+  <details>
+    <summary>Chronological Timeline</summary>
+    <table><thead><tr><th>Timestamp</th><th>Component</th><th>Event</th><th>Summary</th><th>Evidence</th></tr></thead>
+    <tbody><tr><td><code>2026-12-20T05:50:00Z</code></td><td><code>daily_metrics_transform</code></td><td>change</td><td>change_type=commit component=daily_metrics_transform repo=fixtures/target-repo rev=rev-sql-309 files=[&#x27;models/daily_metrics.sql&#x27;]: Updated aggregate SQL CTE ratio division expression in dbt transform </td><td><a class="ev-link" href="#EV-0006">EV-0006</a></td></tr><tr><td><code>2026-12-20T06:10:00Z</code></td><td><code>daily_metrics_transform</code></td><td>fault_onset</td><td>run=run-fx03-fail component=daily_metrics_transform status=failed duration_s=None rows=0 revision=rev-sql-309 error=Warehouse SQL aggregate query failed with division error during CTE evaluation</td><td><a class="ev-link" href="#EV-0007">EV-0007</a></td></tr><tr><td><code>2026-12-20T06:10:12Z</code></td><td><code>daily_metrics_transform</code></td><td>fault_onset</td><td>[ERROR] component=daily_metrics_transform: Warehouse SQL query execution error in dbt transform CTE: division by zero in aggregate expression</td><td><a class="ev-link" href="#EV-0004">EV-0004</a></td></tr><tr><td><code>2026-12-20T06:15:00Z</code></td><td><code>growth_summary_dashboard</code></td><td>alert_fired</td><td>[pipeline_failure] component=growth_summary_dashboard: Warehouse SQL transformation run failed leaving growth summary stale</td><td><a class="ev-link" href="#EV-0001">EV-0001</a></td></tr><tr><td><code>2026-12-20T06:15:05Z</code></td><td><code>daily_metrics_transform</code></td><td>alert_fired</td><td>status=firing component=daily_metrics_transform sla_breached=False: dbt SQL model query execution failed</td><td><a class="ev-link" href="#EV-0002">EV-0002</a></td></tr></tbody></table>
+  </details>
+
+  <details>
+    <summary>Evidence Citations Registry (8 items)</summary>
+    <article class="ev-card" id="EV-0001"><div class="ev-head"><strong>EV-0001</strong> · <code>trigger_signal</code> · <code>signal:sig-fx03-01</code></div><pre class="ev-excerpt">[pipeline_failure] component=growth_summary_dashboard: Warehouse SQL transformation run failed leaving growth summary stale</pre><div class="ev-meta">sha256: <code>788fe7e28e43ce358aac118e6a72468cce56f420147317e92c64d3b3ed830f3b</code> · timestamp: <code>2026-12-20T06:15:00Z</code></div></article><article class="ev-card" id="EV-0002"><div class="ev-head"><strong>EV-0002</strong> · <code>alert</code> · <code>alert:al-fx03-01</code></div><pre class="ev-excerpt">status=firing component=daily_metrics_transform sla_breached=False: dbt SQL model query execution failed</pre><div class="ev-meta">sha256: <code>eb7fc3ad2065ba2edbd01b3e51d613e25b2c13043ef068da1257b3cc86bc8548</code> · timestamp: <code>2026-12-20T06:15:05Z</code></div></article><article class="ev-card" id="EV-0003"><div class="ev-head"><strong>EV-0003</strong> · <code>lineage</code> · <code>lineage:daily_metrics_transform-&gt;growth_summary_dashboard</code></div><pre class="ev-excerpt">lineage edge: daily_metrics_transform --(feeds_into)--&gt; growth_summary_dashboard</pre><div class="ev-meta">sha256: <code>85113455de1a0e18edd52044c28eae3ae5f65cca947384bef936011a02e8f722</code> · timestamp: <code>n/a</code></div></article><article class="ev-card" id="EV-0004"><div class="ev-head"><strong>EV-0004</strong> · <code>log</code> · <code>log:log-fx03-01</code></div><pre class="ev-excerpt">[ERROR] component=daily_metrics_transform: Warehouse SQL query execution error in dbt transform CTE: division by zero in aggregate expression</pre><div class="ev-meta">sha256: <code>e684570b15efd5367955b244286e43ccc183af81db51d396e422450d384b2aba</code> · timestamp: <code>2026-12-20T06:10:12Z</code></div></article><article class="ev-card" id="EV-0005"><div class="ev-head"><strong>EV-0005</strong> · <code>code_or_config</code> · <code>artifact:art-fx03-01:models/daily_metrics.sql</code></div><pre class="ev-excerpt">artifact=models/daily_metrics.sql repo=fixtures/target-repo format=sql preview=SELECT event_date, SUM(metric_numerator) / SUM(metric_denominator) AS conversion_ratio FROM base_records GROUP BY 1</pre><div class="ev-meta">sha256: <code>56d3381fcb4923cb07eb42831dcb81769387a8fcbfaceb25c74493ac2e14295b</code> · timestamp: <code>n/a</code></div></article><article class="ev-card" id="EV-0006"><div class="ev-head"><strong>EV-0006</strong> · <code>change_record</code> · <code>change:chg-fx03-01</code></div><pre class="ev-excerpt">change_type=commit component=daily_metrics_transform repo=fixtures/target-repo rev=rev-sql-309 files=[&#x27;models/daily_metrics.sql&#x27;]: Updated aggregate SQL CTE ratio division expression in dbt transform model</pre><div class="ev-meta">sha256: <code>a5b2f304a83616037c3f782bfbf892b3e8893a45de80b36776052405bd3b108e</code> · timestamp: <code>2026-12-20T05:50:00Z</code></div></article><article class="ev-card" id="EV-0007"><div class="ev-head"><strong>EV-0007</strong> · <code>execution_run</code> · <code>run:run-fx03-fail</code></div><pre class="ev-excerpt">run=run-fx03-fail component=daily_metrics_transform status=failed duration_s=None rows=0 revision=rev-sql-309 error=Warehouse SQL aggregate query failed with division error during CTE evaluation</pre><div class="ev-meta">sha256: <code>03a0386abbdf7bc840b3cdd3ec56b9751cdf4d225068c972fe957d93e346fa8c</code> · timestamp: <code>2026-12-20T06:10:00Z</code></div></article><article class="ev-card" id="EV-0008"><div class="ev-head"><strong>EV-0008</strong> · <code>code_or_config</code> · <code>workspace:sql_model:daily_metrics.sql</code></div><pre class="ev-excerpt">mounted_file=sql_model (daily_metrics.sql): -- Synthetic SQL transformation model fixture for read-only inspection WITH base_records AS (     SELECT         event_date,         region_code,         metric_numerator,         metric_denominator     FROM analytics_stage.normalized_events     WHERE event_da</pre><div class="ev-meta">sha256: <code>56f7db9901ac69eaae9f4b8e849b62e9325d046fe020d66bca2620948320f447</code> · timestamp: <code>n/a</code></div></article>
+  </details>
+
+  <details>
+    <summary>Security, Redactions &amp; Prompt-Injection Guardrails</summary>
+    <p>Read-only enforced: <code>True</code> ·
+    Blocked write attempts: <strong>0</strong> ·
+    Redactions applied: <strong>0</strong> ·
+    Injection flags: <strong>0</strong></p>
+    <ul><li class='muted'>Zero prompt-injection attempts flagged.</li></ul>
+  </details>
+
+  <details>
+    <summary>Reasoning Trace &amp; Usage Ledger</summary>
+    <p><strong>Tokens:</strong> 0 (in=0, out=0) · <strong>Tool calls:</strong> 11 · <strong>Wall time:</strong> 0s · <strong>LLM mode:</strong> <code>offline_mode</code> (fallback=<code>False</code>)</p>
+    <table><thead><tr><th>#</th><th>Phase</th><th>Actor</th><th>Event</th><th>Summary</th></tr></thead>
+    <tbody><tr><td>0</td><td><code>observe_and_detect</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Entered observe_and_detect for bundle &#x27;fx-03-sql-transformation-error&#x27;.</td></tr><tr><td>1</td><td><code>observe_and_detect</code></td><td>planner</td><td><code>evidence_extracted</code></td><td>Ingested trigger signal &#x27;sig-fx03-01&#x27; on component &#x27;growth_summary_dashboard&#x27; as EV-0001.</td></tr><tr><td>2</td><td><code>observe_and_detect</code></td><td>planner</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_alerts&#x27; -&gt; returned 1 evidence item(s).</td></tr><tr><td>3</td><td><code>observe_and_detect</code></td><td>planner</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_lineage&#x27; -&gt; returned 1 evidence item(s).</td></tr><tr><td>4</td><td><code>observe_and_detect</code></td><td>planner</td><td><code>playbook_selected</code></td><td>Selected playbook &#x27;pb_sql_or_transformation_error&#x27; (class=sql_or_transformation_error, score=1.0, reasons=[&#x27;facets:has_failed_or_stalled_runs,has_recent_changes,has_sql_artifacts&#x27;, &#x27;change_types:commit&#x27;, &#x27;signal_types:pipeline_failure&#x27;, &#x27;component_types:dashboard,transformation&#x27;, &#x27;artifact_formats:sql&#x27;, &#x27;concepts:aggregate,cte,dbt,division&#x27;]).</td></tr><tr><td>5</td><td><code>observe_and_detect</code></td><td>planner</td><td><code>playbook_selected</code></td><td>Selected playbook &#x27;pb_data_pipeline_failure&#x27; (class=data_pipeline_failure, score=0.7267, reasons=[&#x27;facets:has_failed_or_stalled_runs,has_upstream_fault_before_symptom&#x27;, &#x27;change_types:commit&#x27;, &#x27;signal_types:pipeline_failure&#x27;, &#x27;component_types:dashboard&#x27;, &#x27;concepts:stale&#x27;]).</td></tr><tr><td>6</td><td><code>investigate</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Entered investigate phase (pass 1).</td></tr><tr><td>7</td><td><code>investigate</code></td><td>planner</td><td><code>hypothesis_opened</code></td><td>Opened hypothesis H-01 from &#x27;pb_sql_or_transformation_error&#x27;: A SQL or transformation defect in &#x27;daily_metrics_transform&#x27; (introduced by recent commit changes or unhandled input edge cases) caused failures impacting &#x27;growth_summary_dashboard&#x27;.</td></tr><tr><td>8</td><td><code>investigate</code></td><td>planner</td><td><code>hypothesis_opened</code></td><td>Opened hypothesis H-02 from &#x27;pb_data_pipeline_failure&#x27;: An execution failure or stall in upstream component &#x27;daily_metrics_transform&#x27; disrupted downstream processing and surfaced as a symptom on &#x27;growth_summary_dashboard&#x27;.</td></tr><tr><td>9</td><td><code>investigate</code></td><td>planner</td><td><code>hypothesis_opened</code></td><td>Opened hypothesis H-03 from &#x27;pb_data_pipeline_failure&#x27;: A recent commit change impacting &#x27;daily_metrics_transform&#x27; caused orchestration runs to fail or breach freshness SLAs.</td></tr><tr><td>10</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_logs&#x27; -&gt; returned 1 evidence item(s).</td></tr><tr><td>11</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_code_and_config&#x27; -&gt; returned 1 evidence item(s).</td></tr><tr><td>12</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_changes&#x27; -&gt; returned 1 evidence item(s).</td></tr><tr><td>13</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_execution_history&#x27; -&gt; returned 1 evidence item(s).</td></tr><tr><td>14</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;read_workspace_artifacts&#x27; -&gt; returned 1 evidence item(s).</td></tr><tr><td>15</td><td><code>investigate</code></td><td>executor</td><td><code>hypothesis_updated</code></td><td>Updated H-01 -&gt; confirmed (3 supporting, 0 refuting, score=1.00).</td></tr><tr><td>16</td><td><code>investigate</code></td><td>executor</td><td><code>hypothesis_updated</code></td><td>Updated H-02 -&gt; confirmed (2 supporting, 0 refuting, score=0.77).</td></tr><tr><td>17</td><td><code>investigate</code></td><td>executor</td><td><code>hypothesis_updated</code></td><td>Updated H-03 -&gt; confirmed (3 supporting, 0 refuting, score=0.92).</td></tr><tr><td>18</td><td><code>diagnose</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Entered diagnose phase (pass after 0 loop-back(s)).</td></tr><tr><td>19</td><td><code>diagnose</code></td><td>auditor</td><td><code>loop_back_triggered</code></td><td>Loop-back #1 (diagnose -&gt; investigate): Evidence insufficient for high-confidence diagnosis on &#x27;daily_metrics_transform&#x27;; expanding investigation (Multiple competing failure classes (data_pipeline_failure, sql_or_transformation_error) remain unseparated; expanding investigation.).</td></tr><tr><td>20</td><td><code>investigate</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Re-entered investigate phase via loop-back #1.</td></tr><tr><td>21</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_data_profiles&#x27; -&gt; returned 0 evidence item(s).</td></tr><tr><td>22</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_metrics&#x27; -&gt; returned 0 evidence item(s).</td></tr><tr><td>23</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_past_incidents&#x27; -&gt; returned 0 evidence item(s).</td></tr><tr><td>24</td><td><code>investigate</code></td><td>executor</td><td><code>hypothesis_updated</code></td><td>Updated H-01 -&gt; confirmed (3 supporting, 0 refuting, score=1.00).</td></tr><tr><td>25</td><td><code>investigate</code></td><td>executor</td><td><code>hypothesis_updated</code></td><td>Updated H-02 -&gt; confirmed (2 supporting, 0 refuting, score=0.77).</td></tr><tr><td>26</td><td><code>investigate</code></td><td>executor</td><td><code>hypothesis_updated</code></td><td>Updated H-03 -&gt; confirmed (3 supporting, 0 refuting, score=0.92).</td></tr><tr><td>27</td><td><code>diagnose</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Entered diagnose phase (pass after 1 loop-back(s)).</td></tr><tr><td>28</td><td><code>investigate</code></td><td>planner</td><td><code>hypothesis_opened</code></td><td>Opened hypothesis H-04 from &#x27;pb_generic_fallback&#x27;: An unseen or multi-factor fault originating near &#x27;daily_metrics_transform&#x27; propagated across dependencies to manifest on &#x27;growth_summary_dashboard&#x27;.</td></tr><tr><td>29</td><td><code>diagnose</code></td><td>auditor</td><td><code>loop_back_triggered</code></td><td>Loop-back #2 (diagnose -&gt; investigate): Evidence insufficient for high-confidence diagnosis on &#x27;daily_metrics_transform&#x27;; expanding investigation (Multiple competing failure classes (data_pipeline_failure, sql_or_transformation_error) remain unseparated; expanding investigation.).</td></tr><tr><td>30</td><td><code>investigate</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Re-entered investigate phase via loop-back #2.</td></tr><tr><td>31</td><td><code>investigate</code></td><td>executor</td><td><code>tool_called</code></td><td>Executed read-only tool &#x27;query_tickets_and_prs&#x27; -&gt; returned 0 evidence item(s).</td></tr><tr><td>32</td><td><code>investigate</code></td><td>executor</td><td><code>hypothesis_updated</code></td><td>Updated H-01 -&gt; confirmed (3 supporting, 0 refuting, score=1.00).</td></tr><tr><td>33</td><td><code>investigate</code></td><td>executor</td><td><code>hypothesis_updated</code></td><td>Updated H-02 -&gt; confirmed (2 supporting, 0 refuting, score=0.77).</td></tr><tr><td>34</td><td><code>investigate</code></td><td>executor</td><td><code>hypothesis_updated</code></td><td>Updated H-03 -&gt; confirmed (3 supporting, 0 refuting, score=0.92).</td></tr><tr><td>35</td><td><code>investigate</code></td><td>executor</td><td><code>hypothesis_updated</code></td><td>Updated H-04 -&gt; confirmed (3 supporting, 0 refuting, score=0.70).</td></tr><tr><td>36</td><td><code>diagnose</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Entered diagnose phase (pass after 2 loop-back(s)).</td></tr><tr><td>37</td><td><code>diagnose</code></td><td>auditor</td><td><code>hypothesis_closed</code></td><td>Closed H-01 as &#x27;confirmed&#x27;: Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs, has_sql_artifacts; net_score=1.00).</td></tr><tr><td>38</td><td><code>diagnose</code></td><td>auditor</td><td><code>hypothesis_closed</code></td><td>Closed H-02 as &#x27;rejected&#x27;: Rejected in favor of stronger corroborated root cause &#x27;sql_or_transformation_error&#x27; (H-01, score=1.00 vs 0.77).</td></tr><tr><td>39</td><td><code>diagnose</code></td><td>auditor</td><td><code>hypothesis_closed</code></td><td>Closed H-03 as &#x27;rejected&#x27;: Rejected in favor of stronger corroborated root cause &#x27;sql_or_transformation_error&#x27; (H-01, score=1.00 vs 0.92).</td></tr><tr><td>40</td><td><code>diagnose</code></td><td>auditor</td><td><code>hypothesis_closed</code></td><td>Closed H-04 as &#x27;rejected&#x27;: Rejected in favor of stronger corroborated root cause &#x27;sql_or_transformation_error&#x27; (H-01, score=1.00 vs 0.70).</td></tr><tr><td>41</td><td><code>diagnose</code></td><td>auditor</td><td><code>skeptic_check</code></td><td>Skeptic review verdict=&#x27;survived&#x27; (live_llm=False, secondary_fault=none): Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.</td></tr><tr><td>42</td><td><code>diagnose</code></td><td>auditor</td><td><code>audit_check</code></td><td>Evidence grounding audit completed: 8 verified citation(s), 0 ungrounded claim(s) rejected.</td></tr><tr><td>43</td><td><code>recommend_remediation</code></td><td>planner</td><td><code>phase_entered</code></td><td>Entered recommend_remediation for &#x27;daily_metrics_transform&#x27; (verdict=confirmed_root_cause, skeptic=survived).</td></tr><tr><td>44</td><td><code>prepare_approval_package</code></td><td>orchestrator</td><td><code>phase_entered</code></td><td>Prepared approval package revision 1 (action_type=code_change, application_state=proposed_not_applied).</td></tr><tr><td>45</td><td><code>prepare_approval_package</code></td><td>auditor</td><td><code>package_finalized</code></td><td>Finalized Level 02 approval package &#x27;rca-68cfa3929fc7&#x27; rev 1 (failure_class=sql_or_transformation_error, action_type=code_change, confidence=high, citations=8, changes_applied=false).</td></tr></tbody></table>
+  </details>
+
+  <details>
+    <summary>Human Approval Gate (Decisions &amp; CLI Commands)</summary>
+    <table><thead><tr><th>Rev</th><th>Decision</th><th>Reviewer</th><th>Timestamp</th><th>Note</th><th>Status</th></tr></thead>
+    <tbody><tr><td colspan='6' class='muted'>Awaiting first human decision.</td></tr></tbody></table>
+    <pre>python -m src.agent.cli review --out &lt;out_dir&gt; --decision approve --reviewer "YOUR_NAME" --note "Verified"
+python -m src.agent.cli review --out &lt;out_dir&gt; --decision reject --reviewer "YOUR_NAME" --note "Reason"
+python -m src.agent.cli review --out &lt;out_dir&gt; --decision request_more_investigation --reviewer "YOUR_NAME" --note "Check X" --bundle &lt;bundle.json&gt;</pre>
+  </details>
+</div>
+</body>
+</html>

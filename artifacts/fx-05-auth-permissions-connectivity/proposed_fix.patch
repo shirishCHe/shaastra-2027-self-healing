@@ -1,0 +1,10 @@
+# PROPOSED – NOT APPLIED
+# Component: iam_policy_binding (fixtures/target-repo)
+# Failure Class: authentication_permissions_connectivity
+# Evidence Citations: EV-0005, EV-0004, EV-0007, EV-0003
+# Rationale: Correlated change (EV-0005): change_type=permission component=iam_policy_binding repo=fixtures/target-repo rev=rev-iam-502 files=['infra/service_config.yaml']: Revoked RBAC IAM rol
+--- a/infra/service_config.yaml
++++ b/infra/service_config.yaml
+@@ -1,1 +1,2 @@
+ # Review target resource 'infra/service_config.yaml' for 'authentication_permissions_connectivity'
++# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0005, EV-0004, EV-0007, EV-0003) after human review.

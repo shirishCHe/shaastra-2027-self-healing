@@ -4,17 +4,18 @@
 
 | Field | Value |
 |---|---|
-| **Report ID** | `rca-a225ea2f18d9` (`level_01_rca`) |
+| **Report ID** | `rca-c705d00eb6df` (`level_02_approval_package`) |
 | **Diagnosis Verdict** | `confirmed_root_cause` (Real Incident: `True`) |
 | **Failure Class** | `authentication_permissions_connectivity` |
 | **Severity** | `HIGH` (SLA breach: `False`) |
 | **First Affected Component** | `warehouse_auth_proxy` (symptom on `warehouse_auth_proxy`) |
 | **Confidence** | `high` (`0.84`) — evidence sufficient: `True` |
+| **LLM Execution Mode** | `offline_mode` (fallback: `False`) |
 | **Approval Gate** | `awaiting_human_decision` (`changes_applied=False`) |
 
 - **What went wrong:** Incident classified as 'authentication_permissions_connectivity' originating on 'warehouse_auth_proxy' and manifesting as a symptom on 'warehouse_auth_proxy'.
 - **Where:** component=`warehouse_auth_proxy`, repo=`fixtures/target-repo`, file/resource=`infra/service_config.yaml`, rev=`rev-sec-13`
-- **Why:** Correlated change (EV-0005): change_type=permission component=warehouse_auth_proxy repo=fixtures/target-repo rev=rev-sec-13 files=[]: Rotated IAM service credential and updated proxy DSN configuration. Direct fault evidence (EV-0003): [ERROR] component=warehouse_auth_proxy: Run 1234567890123456 on 10.24.0.15 (Python 3.11.9) failed auth for [REDACTED:EMAIL:5fe16b0c] using postgres://svc_user:[REDACTED:URI_CREDENTIAL:f582eb2b]@db.internal:5432/analytics and Authorization: Bearer [REDACTED:AUTH_HEADER:07c82aa3].
+- **Why:** Correlated change (EV-0005): change_type=permission component=warehouse_auth_proxy repo=fixtures/target-repo rev=rev-sec-13 files=[]: Rotated IAM service credential and updated proxy DSN configuration. Direct fault evidence (EV-0003): [ERROR] component=warehouse_auth_proxy: Run 1234567890123456 on 10.24.0.15 (Python 3.11.9) failed auth for [REDACTED:EMAIL:ed0d210c] using postgres://svc_user:[REDACTED:URI_CREDENTIAL:8168e5e9]@db.internal:5432/analytics and Authorization: Bearer [REDACTED:AUTH_HEADER:bd1a12a7].
 - **Observed Symptom:** [warehouse_auth_proxy] [log_pattern] component=warehouse_auth_proxy: Authentication errors detected on proxy node 10.24.0.15 running runtime version 3.11.9
 - **Underlying Root Cause:** [warehouse_auth_proxy] change_type=permission component=warehouse_auth_proxy repo=fixtures/target-repo rev=rev-sec-13 files=[]: Rotated IAM service credential and updated proxy DSN configuration
 
@@ -44,8 +45,20 @@
 <summary><strong>Causal Chain (Evidence-Grounded)</strong></summary>
 
 1. **[warehouse_auth_proxy]** Triggering change recorded: change_type=permission component=warehouse_auth_proxy repo=fixtures/target-repo rev=rev-sec-13 files=[]: Rotated IAM service credential and updated proxy DSN configuration _(evidence: `EV-0005`)_
-2. **[warehouse_auth_proxy]** Fault onset observed on 'warehouse_auth_proxy': [ERROR] component=warehouse_auth_proxy: Run 1234567890123456 on 10.24.0.15 (Python 3.11.9) failed auth for [REDACTED:EMAIL:5fe16b0c] using postgres://svc_user:[REDACTED:URI_CREDENTIAL:f582eb2b]@db.internal:5432/analytics and Authorization: Bearer [REDACTED:AUTH_HEADER:07c82aa3] _(evidence: `EV-0003`, `EV-0004`)_
+2. **[warehouse_auth_proxy]** Fault onset observed on 'warehouse_auth_proxy': [ERROR] component=warehouse_auth_proxy: Run 1234567890123456 on 10.24.0.15 (Python 3.11.9) failed auth for [REDACTED:EMAIL:ed0d210c] using postgres://svc_user:[REDACTED:URI_CREDENTIAL:8168e5e9]@db.internal:5432/analytics and Authorization: Bearer [REDACTED:AUTH_HEADER:bd1a12a7] _(evidence: `EV-0003`, `EV-0004`)_
 3. **[warehouse_auth_proxy]** Downstream symptom surfaced on 'warehouse_auth_proxy': [log_pattern] component=warehouse_auth_proxy: Authentication errors detected on proxy node 10.24.0.15 running runtime version 3.11.9 _(evidence: `EV-0001`, `EV-0002`)_
+
+</details>
+
+<details>
+<summary><strong>Skeptic / Falsification Review (survived)</strong></summary>
+
+- **Challenged Claim:** Root cause 'authentication_permissions_connectivity' originating on 'warehouse_auth_proxy' (verdict=confirmed_root_cause).
+- **Verdict:** `survived` (live LLM: `False`)
+- **Counter-Hypotheses Tested:** `H-02:api_failure_rate_limit_dependency (inconclusive)`
+- **Contradicting Evidence:** none
+- **Secondary Simultaneous Fault:** `none`
+- **Rationale:** Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.
 
 </details>
 
@@ -65,8 +78,8 @@
 - **Downstream At Risk:** none
 
 - `2026-12-20T16:00:00Z` **[warehouse_auth_proxy / change]** change_type=permission component=warehouse_auth_proxy repo=fixtures/target-repo rev=rev-sec-13 files=[]: Rotated IAM service credential and updated proxy DSN configuration (`EV-0005`)
-- `2026-12-20T16:09:30Z` **[warehouse_auth_proxy / fault_onset]** [ERROR] component=warehouse_auth_proxy: Run 1234567890123456 on 10.24.0.15 (Python 3.11.9) failed auth for [REDACTED:EMAIL:5fe16b0c] using postgres://svc_user:[REDACTED:URI_CREDENTIAL:f582eb2b]@db.int (`EV-0003`)
-- `2026-12-20T16:09:45Z` **[warehouse_auth_proxy / fault_onset]** [ERROR] component=warehouse_auth_proxy: Fallback call failed with api_key=[REDACTED:CONFIG_SECRET:33fb51e0] contact [REDACTED:PHONE:b1829d99] ssn=[REDACTED:NATIONAL_ID:f311974e] card=[REDACTED:PAYMENT (`EV-0004`)
+- `2026-12-20T16:09:30Z` **[warehouse_auth_proxy / fault_onset]** [ERROR] component=warehouse_auth_proxy: Run 1234567890123456 on 10.24.0.15 (Python 3.11.9) failed auth for [REDACTED:EMAIL:ed0d210c] using postgres://svc_user:[REDACTED:URI_CREDENTIAL:8168e5e9]@db.int (`EV-0003`)
+- `2026-12-20T16:09:45Z` **[warehouse_auth_proxy / fault_onset]** [ERROR] component=warehouse_auth_proxy: Fallback call failed with api_key=[REDACTED:CONFIG_SECRET:468acfa8] contact [REDACTED:PHONE:414baeaf] ssn=[REDACTED:NATIONAL_ID:7a657b09] card=[REDACTED:PAYMENT (`EV-0004`)
 - `2026-12-20T16:10:00Z` **[warehouse_auth_proxy / alert_fired]** [log_pattern] component=warehouse_auth_proxy: Authentication errors detected on proxy node 10.24.0.15 running runtime version 3.11.9 (`EV-0001`)
 - `2026-12-20T16:10:05Z` **[warehouse_auth_proxy / alert_fired]** status=firing component=warehouse_auth_proxy sla_breached=False: Unauthorized credential rejection on proxy (`EV-0002`)
 
@@ -79,11 +92,11 @@
 |---|---|---|---|---|---|
 | `EV-0001` | `trigger_signal` | `signal:sig-fx13-01` | `False` | `2e134e41d833` | [log_pattern] component=warehouse_auth_proxy: Authentication errors detected on proxy node 10.24.0.15 running runtime version 3.11.9 |
 | `EV-0002` | `alert` | `alert:al-fx13-01` | `False` | `3af428b7e908` | status=firing component=warehouse_auth_proxy sla_breached=False: Unauthorized credential rejection on proxy |
-| `EV-0003` | `log` | `log:log-fx13-01` | `False` | `79830fb11339` | [ERROR] component=warehouse_auth_proxy: Run 1234567890123456 on 10.24.0.15 (Python 3.11.9) failed auth for [REDACTED:EMAIL:5fe16b0c] using p |
-| `EV-0004` | `log` | `log:log-fx13-02` | `False` | `61abe8f6d4d9` | [ERROR] component=warehouse_auth_proxy: Fallback call failed with api_key=[REDACTED:CONFIG_SECRET:33fb51e0] contact [REDACTED:PHONE:b1829d99 |
+| `EV-0003` | `log` | `log:log-fx13-01` | `False` | `a14093f472f6` | [ERROR] component=warehouse_auth_proxy: Run 1234567890123456 on 10.24.0.15 (Python 3.11.9) failed auth for [REDACTED:EMAIL:ed0d210c] using p |
+| `EV-0004` | `log` | `log:log-fx13-02` | `False` | `c89e560282b1` | [ERROR] component=warehouse_auth_proxy: Fallback call failed with api_key=[REDACTED:CONFIG_SECRET:468acfa8] contact [REDACTED:PHONE:414baeaf |
 | `EV-0005` | `change_record` | `change:chg-fx13-01` | `False` | `21d0cfe639f9` | change_type=permission component=warehouse_auth_proxy repo=fixtures/target-repo rev=rev-sec-13 files=[]: Rotated IAM service credential and  |
-| `EV-0006` | `code_or_config` | `artifact:art-fx13-01:infra/service_config.yaml` | `False` | `0ba4abc5a0a9` | artifact=infra/service_config.yaml repo=fixtures/target-repo format=yaml preview=password: [REDACTED:CONFIG_SECRET:00f08d68] client_secret:  |
+| `EV-0006` | `code_or_config` | `artifact:art-fx13-01:infra/service_config.yaml` | `False` | `b460c89751c0` | artifact=infra/service_config.yaml repo=fixtures/target-repo format=yaml preview=password: [REDACTED:CONFIG_SECRET:11264561] client_secret:  |
 
 </details>
 
-_Artifacts: `rca.json`, `trace.json`, `usage_summary.json` — trace terminal state: `completed_level_01_rca`._
+_Artifacts: `rca.json`, `trace.json`, `usage_summary.json` — trace terminal state: `halted_at_approval_gate`._

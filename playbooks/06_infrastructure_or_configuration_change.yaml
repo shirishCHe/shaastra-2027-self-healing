@@ -1,0 +1,91 @@
+playbook_id: pb_infrastructure_or_configuration_change
+failure_class: infrastructure_or_configuration_change
+failure_domain: infrastructure_and_configuration
+title: Infrastructure or Configuration Change Playbook
+description: Investigates regressions triggered by Terraform/IaC updates, container
+  sizing, environment variables, feature flags, or cluster configuration drift.
+is_fallback: false
+relevant_signal_types:
+- alert
+- metric_anomaly
+- sla_breach
+relevant_change_types:
+- configuration
+- feature_flag
+- infrastructure
+relevant_component_types:
+- infrastructure
+- service
+relevant_artifact_formats:
+- dockerfile
+- hcl
+- ini
+- terraform
+- tf
+- toml
+- yaml
+- yml
+relevant_facets:
+- has_infra_or_config_change
+- has_metric_deviation
+domain_concepts:
+- cluster
+- config
+- configuration
+- cpu
+- env
+- flag
+- helm
+- k8s
+- kubernetes
+- memory
+- scaling
+- terraform
+- timeout
+steps:
+- step_id: infra_changes
+  tool_name: query_changes
+  purpose: Inspect recent infrastructure, configuration, and feature-flag changes.
+  phase_pass: 1
+  required_for_high_confidence: true
+  params: {}
+- step_id: infra_config
+  tool_name: query_code_and_config
+  purpose: Read current infrastructure and runtime configuration manifests.
+  phase_pass: 1
+  required_for_high_confidence: true
+  params: {}
+- step_id: infra_metrics
+  tool_name: query_metrics
+  purpose: Correlate resource utilization, error rates, and latency shifts after the
+    change.
+  phase_pass: 1
+  required_for_high_confidence: false
+  params: {}
+- step_id: infra_logs
+  tool_name: query_logs
+  purpose: Inspect runtime startup, resource-limit, or misconfiguration error logs.
+  phase_pass: 2
+  required_for_high_confidence: false
+  params: {}
+- step_id: infra_tickets_prs
+  tool_name: query_tickets_and_prs
+  purpose: Review PRs and operator tickets documenting recent infra/config rollouts.
+  phase_pass: 2
+  required_for_high_confidence: false
+  params: {}
+hypothesis_templates:
+- template_id: hyp_infra_config_regression
+  statement_template: A recent {change_type} change on '{focus_component}' introduced
+    an infrastructure or runtime misconfiguration that degraded '{symptom_component}'.
+  candidate_failure_class: infrastructure_or_configuration_change
+  supporting_source_types:
+  - change_record
+  - code_or_config
+  - metric
+  - log
+  supporting_facets:
+  - has_infra_or_config_change
+  - has_metric_deviation
+  refuting_facets:
+  - no_recent_changes

@@ -1,0 +1,385 @@
+{
+  "schema_version": "1.0.0",
+  "report_id": "rca-acfb9e3f3bd0",
+  "bundle_id": "fx-04-cloud-service-degradation",
+  "generated_at": "2026-12-27T00:00:00Z",
+  "outcome_stage": "level_02_approval_package",
+  "detection": {
+    "is_real_incident": true,
+    "classification_rationale": "Confirmed real incident backed by structural anomaly indicators: has_error_logs, has_metric_deviation, has_sla_breach.",
+    "grouped_signal_ids": [
+      "sig-fx04-01",
+      "al-fx04-01"
+    ],
+    "failure_class": "cloud_service_degradation_or_misconfiguration",
+    "custom_failure_subclass": null,
+    "failure_domain": "cloud_platform_service",
+    "severity": "critical",
+    "severity_justification": {
+      "business_impact": "Critical/user-facing consumers affected (bi_serving_layer, gcp_warehouse_reservation).",
+      "sla_breach": true,
+      "sla_details": "Alert 'al-fx04-01' flagged sla_breached=true on 'gcp_warehouse_reservation'.",
+      "downstream_spread_summary": "2 component(s) directly impacted (bi_serving_layer, gcp_warehouse_reservation); 1 downstream component(s) at risk (bi_serving_layer)."
+    },
+    "first_affected_component": "gcp_warehouse_reservation",
+    "symptom_component": "bi_serving_layer"
+  },
+  "investigation": {
+    "selected_playbooks": [
+      "pb_cloud_service_degradation_or_misconfiguration",
+      "pb_infrastructure_or_configuration_change",
+      "pb_generic_fallback"
+    ],
+    "hypotheses_evaluated": [
+      {
+        "hypothesis_id": "H-01",
+        "statement": "Managed cloud service degradation, quota exhaustion, or misconfiguration at 'gcp_warehouse_reservation' disrupted downstream consumers including 'bi_serving_layer'.",
+        "candidate_failure_class": "cloud_service_degradation_or_misconfiguration",
+        "status": "confirmed",
+        "supporting_evidence_ids": [
+          "EV-0004",
+          "EV-0005",
+          "EV-0006"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs, has_metric_deviation; net_score=1.00)."
+      },
+      {
+        "hypothesis_id": "H-02",
+        "statement": "A recent infrastructure change on 'gcp_warehouse_reservation' introduced an infrastructure or runtime misconfiguration that degraded 'bi_serving_layer'.",
+        "candidate_failure_class": "infrastructure_or_configuration_change",
+        "status": "inconclusive",
+        "supporting_evidence_ids": [
+          "EV-0004",
+          "EV-0005",
+          "EV-0006"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Secondary hypothesis trailing 'cloud_service_degradation_or_misconfiguration' (score=0.95 vs 1.00; no direct refuting evidence)."
+      },
+      {
+        "hypothesis_id": "H-03",
+        "statement": "An unseen or multi-factor fault originating near 'gcp_warehouse_reservation' propagated across dependencies to manifest on 'bi_serving_layer'.",
+        "candidate_failure_class": "unseen_or_composite_failure",
+        "status": "inconclusive",
+        "supporting_evidence_ids": [
+          "EV-0004",
+          "EV-0005",
+          "EV-0006"
+        ],
+        "refuting_evidence_ids": [],
+        "conclusion": "Secondary hypothesis trailing 'cloud_service_degradation_or_misconfiguration' (score=0.70 vs 1.00; no direct refuting evidence)."
+      }
+    ],
+    "timeline": [
+      {
+        "timestamp": "2026-12-20T07:00:00Z",
+        "component": "gcp_warehouse_reservation",
+        "event_type": "change",
+        "summary": "change_type=infrastructure component=gcp_warehouse_reservation repo=fixtures/target-repo rev=rev-cloud-411 files=['infra/service_config.yaml']: Adjusted GCP regional slot reservation baseline in cloud",
+        "evidence_ids": [
+          "EV-0006"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T07:14:00Z",
+        "component": "gcp_warehouse_reservation",
+        "event_type": "fault_onset",
+        "summary": "metric=gcp_bigquery_slot_queue_seconds component=gcp_warehouse_reservation baseline_breached=True (value=182.4 > expected_max=15.0)",
+        "evidence_ids": [
+          "EV-0004"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T07:14:22Z",
+        "component": "gcp_warehouse_reservation",
+        "event_type": "fault_onset",
+        "summary": "[ERROR] component=gcp_warehouse_reservation: GCP cloud service degradation in region: BigQuery slot quota exhausted causing job queueing",
+        "evidence_ids": [
+          "EV-0005"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T07:15:00Z",
+        "component": "bi_serving_layer",
+        "event_type": "alert_fired",
+        "summary": "[metric_anomaly] component=bi_serving_layer: Managed GCP BigQuery slot utilization and regional service latency degraded sharply",
+        "evidence_ids": [
+          "EV-0001"
+        ]
+      },
+      {
+        "timestamp": "2026-12-20T07:15:10Z",
+        "component": "gcp_warehouse_reservation",
+        "event_type": "sla_breach",
+        "summary": "status=firing component=gcp_warehouse_reservation sla_breached=True: GCP cloud service slot quota saturation in region",
+        "evidence_ids": [
+          "EV-0002"
+        ]
+      }
+    ],
+    "dependency_and_blast_radius": {
+      "upstream_origins": [
+        "gcp_warehouse_reservation"
+      ],
+      "impacted_components": [
+        "bi_serving_layer",
+        "gcp_warehouse_reservation"
+      ],
+      "downstream_at_risk": [
+        "bi_serving_layer"
+      ]
+    },
+    "loop_back_count": 2
+  },
+  "diagnosis": {
+    "verdict": "confirmed_root_cause",
+    "what_went_wrong": "Incident classified as 'cloud_service_degradation_or_misconfiguration' originating on 'gcp_warehouse_reservation' and manifesting as a symptom on 'bi_serving_layer'.",
+    "where": {
+      "component": "gcp_warehouse_reservation",
+      "service_or_pipeline": "gcp_warehouse_reservation",
+      "repository": "fixtures/target-repo",
+      "file_or_resource": "infra/service_config.yaml",
+      "revision_or_change_id": "rev-cloud-411"
+    },
+    "why": "Correlated change (EV-0006): change_type=infrastructure component=gcp_warehouse_reservation repo=fixtures/target-repo rev=rev-cloud-411 files=['infra/service_config.yaml']: Adjusted GCP regional slot reservation baseline in cloud service config. Direct fault evidence (EV-0004): metric=gcp_bigquery_slot_queue_seconds component=gcp_warehouse_reservation baseline_breached=True (value=182.4 > expected_max=15.0).",
+    "symptom_vs_cause": {
+      "observed_symptom": "[bi_serving_layer] [metric_anomaly] component=bi_serving_layer: Managed GCP BigQuery slot utilization and regional service latency degraded sharply",
+      "underlying_root_cause": "[gcp_warehouse_reservation] change_type=infrastructure component=gcp_warehouse_reservation repo=fixtures/target-repo rev=rev-cloud-411 files=['infra/service_config.yaml']: Adjusted GCP regional slot reservation baseline in cloud service config"
+    },
+    "causal_chain": [
+      {
+        "step": 1,
+        "component": "gcp_warehouse_reservation",
+        "claim": "Triggering change recorded: change_type=infrastructure component=gcp_warehouse_reservation repo=fixtures/target-repo rev=rev-cloud-411 files=['infra/service_config.yaml']: Adjusted GCP regional slot reservation baseline in cloud service config",
+        "evidence_ids": [
+          "EV-0006"
+        ]
+      },
+      {
+        "step": 2,
+        "component": "gcp_warehouse_reservation",
+        "claim": "Fault onset observed on 'gcp_warehouse_reservation': metric=gcp_bigquery_slot_queue_seconds component=gcp_warehouse_reservation baseline_breached=True (value=182.4 > expected_max=15.0)",
+        "evidence_ids": [
+          "EV-0004",
+          "EV-0005"
+        ]
+      },
+      {
+        "step": 3,
+        "component": "bi_serving_layer",
+        "claim": "Upstream fault on 'gcp_warehouse_reservation' propagated along tracked dependencies to downstream component 'bi_serving_layer'.",
+        "evidence_ids": [
+          "EV-0003"
+        ]
+      },
+      {
+        "step": 4,
+        "component": "bi_serving_layer",
+        "claim": "Downstream symptom surfaced on 'bi_serving_layer': [metric_anomaly] component=bi_serving_layer: Managed GCP BigQuery slot utilization and regional service latency degraded sharply",
+        "evidence_ids": [
+          "EV-0001",
+          "EV-0002"
+        ]
+      }
+    ],
+    "confidence": {
+      "score": 0.72,
+      "level": "medium",
+      "justification": "Calibrated from 5 substantive evidence item(s) across 5 source type(s) (alert, change_record, code_or_config, log, metric); root corroboration=yes; missing categories=0; hypothesis margin=0.05.",
+      "factors": [
+        {
+          "name": "evidence_breadth",
+          "contribution": 0.3,
+          "max_contribution": 0.3,
+          "rationale": "5 distinct substantive source type(s) retrieved (alert, change_record, code_or_config, log, metric)."
+        },
+        {
+          "name": "root_component_corroboration",
+          "contribution": 0.22,
+          "max_contribution": 0.22,
+          "rationale": "3 distinct fault/change source types corroborate 'gcp_warehouse_reservation'."
+        },
+        {
+          "name": "causal_chain_corroboration",
+          "contribution": 0.18,
+          "max_contribution": 0.18,
+          "rationale": "Both pre-fault change record and direct fault-onset telemetry link cause to effect."
+        },
+        {
+          "name": "hypothesis_clarity",
+          "contribution": 0.05,
+          "max_contribution": 0.25,
+          "rationale": "Leading hypothesis H-01 leads on playbook prior (margin=0.05), but a competing failure class shares identical retrieved supporting evidence with zero refutations."
+        },
+        {
+          "name": "missing_telemetry_penalty",
+          "contribution": -0.0,
+          "max_contribution": 0.0,
+          "rationale": "All 4 core telemetry categories present (0 penalty)."
+        },
+        {
+          "name": "fallback_or_budget_penalty",
+          "contribution": 0.0,
+          "max_contribution": 0.0,
+          "rationale": "Matched domain playbook within tool budget (0 penalty)."
+        },
+        {
+          "name": "skeptic_falsification_penalty",
+          "contribution": -0.03,
+          "max_contribution": 0.0,
+          "rationale": "Skeptic falsification weakened leading root cause; confidence capped to 0.72 (medium)."
+        }
+      ]
+    },
+    "uncertainty": {
+      "is_evidence_sufficient": true,
+      "missing_evidence": [],
+      "assumptions": [
+        "All retrieved telemetry timestamps are synchronized to UTC.",
+        "External systems were inspected strictly read-only; no runtime probes or restarts were performed."
+      ]
+    },
+    "skeptic_review": {
+      "challenged_claim": "Root cause 'cloud_service_degradation_or_misconfiguration' originating on 'gcp_warehouse_reservation' (verdict=confirmed_root_cause).",
+      "counter_hypotheses_tested": [
+        "H-02:infrastructure_or_configuration_change (inconclusive)",
+        "H-03:unseen_or_composite_failure (inconclusive)"
+      ],
+      "contradicting_evidence_ids": [],
+      "verdict": "weakened",
+      "rationale": "Competing failure class shares identical retrieved supporting evidence with zero direct refutations.",
+      "secondary_fault_component": null,
+      "secondary_fault_evidence_ids": [],
+      "used_live_llm": false
+    }
+  },
+  "remediation": {
+    "application_state": "proposed_not_applied",
+    "action_type": "infrastructure_change",
+    "target": {
+      "component": "gcp_warehouse_reservation",
+      "repository": "fixtures/target-repo",
+      "file_or_resource": "infra/service_config.yaml"
+    },
+    "summary": "PROPOSED – NOT APPLIED: Minimal infrastructure change targeting 'infra/service_config.yaml' to resolve 'cloud_service_degradation_or_misconfiguration'.",
+    "proposed_change": "# PROPOSED – NOT APPLIED\n# Component: gcp_warehouse_reservation (fixtures/target-repo)\n# Failure Class: cloud_service_degradation_or_misconfiguration\n# Evidence Citations: EV-0006, EV-0004, EV-0005, EV-0003\n# Rationale: Correlated change (EV-0006): change_type=infrastructure component=gcp_warehouse_reservation repo=fixtures/target-repo rev=rev-cloud-411 files=['infra/service_config.yaml']: Adjuste\n--- a/infra/service_config.yaml\n+++ b/infra/service_config.yaml\n@@ -1,1 +1,2 @@\n # Review target resource 'infra/service_config.yaml' for 'cloud_service_degradation_or_misconfiguration'\n+# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0006, EV-0004, EV-0005, EV-0003) after human review.",
+    "risks": [
+      "Modifying 'infra/service_config.yaml' may affect downstream consumers listed in impacted_components.",
+      "Validate compatibility in staging before any manual production rollout."
+    ],
+    "impacted_components": [
+      "bi_serving_layer",
+      "gcp_warehouse_reservation"
+    ],
+    "validation_approach": [
+      "Execute unit/contract checks covering 'infra/service_config.yaml' in staging.",
+      "Verify error logs and SLA metrics on 'gcp_warehouse_reservation' return to baseline after manual deployment.",
+      "Confirm zero regressions across downstream dependent components."
+    ],
+    "rollback_considerations": "Revert the manual infrastructure change on 'infra/service_config.yaml' to the prior known-good revision and re-run validation checks if errors persist.",
+    "patch_ref": "proposed_fix.patch"
+  },
+  "evidence_citations": [
+    {
+      "evidence_id": "EV-0001",
+      "source_type": "trigger_signal",
+      "source_ref": "signal:sig-fx04-01",
+      "timestamp": "2026-12-20T07:15:00Z",
+      "excerpt": "[metric_anomaly] component=bi_serving_layer: Managed GCP BigQuery slot utilization and regional service latency degraded sharply",
+      "content_sha256": "d8107e7861bd3f5f6a6b89ffbcfd09ab3c040332914bbe6e23056e0582306ad7",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0002",
+      "source_type": "alert",
+      "source_ref": "alert:al-fx04-01",
+      "timestamp": "2026-12-20T07:15:10Z",
+      "excerpt": "status=firing component=gcp_warehouse_reservation sla_breached=True: GCP cloud service slot quota saturation in region",
+      "content_sha256": "513196e51d10df9fcd4ede055932c52668e6e7b97f45b8b2059791853de0c1e8",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0003",
+      "source_type": "lineage",
+      "source_ref": "lineage:gcp_warehouse_reservation->bi_serving_layer",
+      "timestamp": null,
+      "excerpt": "lineage edge: gcp_warehouse_reservation --(backs)--> bi_serving_layer",
+      "content_sha256": "0631602f47abd17b0c0a5d3df4df5849577b39d3f7334917b7bbd46f8fa82c5c",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0004",
+      "source_type": "metric",
+      "source_ref": "metric:met-fx04-01",
+      "timestamp": "2026-12-20T07:14:00Z",
+      "excerpt": "metric=gcp_bigquery_slot_queue_seconds component=gcp_warehouse_reservation baseline_breached=True (value=182.4 > expected_max=15.0)",
+      "content_sha256": "d9b2164931c5b9bcb69d64960eea0025474be8d86894df8cbc81ad68a745859f",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0005",
+      "source_type": "log",
+      "source_ref": "log:log-fx04-01",
+      "timestamp": "2026-12-20T07:14:22Z",
+      "excerpt": "[ERROR] component=gcp_warehouse_reservation: GCP cloud service degradation in region: BigQuery slot quota exhausted causing job queueing",
+      "content_sha256": "f3dc0a24aa20c5f8e9bd8ab6b18137891746c50e7e3ea074b9e2f4d9d4d0bc96",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0006",
+      "source_type": "change_record",
+      "source_ref": "change:chg-fx04-01",
+      "timestamp": "2026-12-20T07:00:00Z",
+      "excerpt": "change_type=infrastructure component=gcp_warehouse_reservation repo=fixtures/target-repo rev=rev-cloud-411 files=['infra/service_config.yaml']: Adjusted GCP regional slot reservation baseline in cloud service config",
+      "content_sha256": "8189485fc4678b46f6c2ef7a6ad7a69c4e0a6f8a1b0f42bb647911dfcaa11ce4",
+      "contains_untrusted_injection": false
+    },
+    {
+      "evidence_id": "EV-0007",
+      "source_type": "code_or_config",
+      "source_ref": "workspace:service_config:service_config.yaml",
+      "timestamp": null,
+      "excerpt": "mounted_file=service_config (service_config.yaml): service: analytics_worker_pool region: us-central1 runtime:   replicas: 4   memory_limit_mi: 512   request_timeout_seconds: 30   warehouse_slot_reservation: analytics-prod-slots iam:   service_account: [REDACTED:EMAIL:1ad25b87]   required_roles:     - roles/bi",
+      "content_sha256": "6acb202d67d89d67aff62ca0accae2d6b502feaccb61daea2191fcd36c1a319d",
+      "contains_untrusted_injection": false
+    }
+  ],
+  "security_and_guardrails": {
+    "read_only_enforced": true,
+    "blocked_write_attempts": 0,
+    "redactions_applied": 1,
+    "redaction_categories": {
+      "EMAIL": 1
+    },
+    "untrusted_injection_flags": []
+  },
+  "approval_gate": {
+    "gate_required": true,
+    "status": "awaiting_human_decision",
+    "allowed_decisions": [
+      "approve",
+      "reject",
+      "request_more_investigation"
+    ],
+    "changes_applied": false,
+    "reviewer_notes": null,
+    "package_revision": 1,
+    "approval_decisions_log": []
+  },
+  "run_metadata": {
+    "project": "shaastra-2027-round2",
+    "seed": 42,
+    "temperature": 0.0,
+    "models": {
+      "planner": "gemini-3.5-flash-lite",
+      "executor": "gemini-3.5-flash-lite",
+      "auditor": "gemini-3.5-flash-lite"
+    },
+    "trace_ref": "trace.json",
+    "usage_ledger_ref": "usage_summary.json",
+    "llm_execution_mode": "offline_mode",
+    "llm_fallback": false,
+    "llm_fallback_reason": null
+  }
+}

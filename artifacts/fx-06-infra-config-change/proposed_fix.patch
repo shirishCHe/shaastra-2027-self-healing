@@ -1,0 +1,10 @@
+# PROPOSED – NOT APPLIED
+# Component: analytics_worker_pool (fixtures/target-repo)
+# Failure Class: infrastructure_or_configuration_change
+# Evidence Citations: EV-0003, EV-0005, EV-0006, EV-0001
+# Rationale: Correlated change (EV-0003): change_type=configuration component=analytics_worker_pool repo=fixtures/target-repo rev=rev-cfg-618 files=['infra/service_config.yaml']: Lowered contai
+--- a/infra/service_config.yaml
++++ b/infra/service_config.yaml
+@@ -1,1 +1,2 @@
+ # Review target resource 'infra/service_config.yaml' for 'infrastructure_or_configuration_change'
++# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0003, EV-0005, EV-0006, EV-0001) after human review.

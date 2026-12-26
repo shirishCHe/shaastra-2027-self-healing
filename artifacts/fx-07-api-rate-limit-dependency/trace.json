@@ -1,0 +1,738 @@
+{
+  "schema_version": "1.0.0",
+  "trace_id": "trace-bbc938f41e88",
+  "bundle_id": "fx-07-api-rate-limit-dependency",
+  "started_at": "2026-12-27T00:00:00Z",
+  "completed_at": "2026-12-27T00:00:00Z",
+  "terminal_state": "halted_at_approval_gate",
+  "config_snapshot": {
+    "project": "shaastra-2027-round2",
+    "seed": 42,
+    "temperature": 0.0,
+    "max_loop_backs": 2,
+    "max_tool_calls": 25,
+    "models": {
+      "planner": "gemini-3.5-flash-lite",
+      "executor": "gemini-3.5-flash-lite",
+      "auditor": "gemini-3.5-flash-lite"
+    }
+  },
+  "steps": [
+    {
+      "step_index": 0,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "observe_and_detect",
+      "actor": "orchestrator",
+      "model": null,
+      "event_type": "phase_entered",
+      "summary": "Entered observe_and_detect for bundle 'fx-07-api-rate-limit-dependency'."
+    },
+    {
+      "step_index": 1,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "observe_and_detect",
+      "actor": "planner",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "evidence_extracted",
+      "summary": "Ingested trigger signal 'sig-fx07-01' on component 'partner_sync_dataset' as EV-0001."
+    },
+    {
+      "step_index": 2,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "observe_and_detect",
+      "actor": "planner",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_alerts' -> returned 1 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-001",
+        "tool_name": "query_alerts",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "ok",
+        "duration_ms": 0.059,
+        "result_digest": "131ab071b8e830014878665459be4a996c0fc7c61722b03b174538c40e9eb188",
+        "evidence_ids_returned": [
+          "EV-0002"
+        ],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 3,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "observe_and_detect",
+      "actor": "planner",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_lineage' -> returned 1 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-002",
+        "tool_name": "query_lineage",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "ok",
+        "duration_ms": 0.029,
+        "result_digest": "107ec3d2079678e1f0b8278e0a716d5d9ba60730b2e61ad08a488aff1f312d21",
+        "evidence_ids_returned": [
+          "EV-0003"
+        ],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 4,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "observe_and_detect",
+      "actor": "planner",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "playbook_selected",
+      "summary": "Selected playbook 'pb_api_failure_rate_limit_dependency' (class=api_failure_rate_limit_dependency, score=1.0, reasons=['facets:has_api_or_dependency_component,has_error_logs,has_metric_deviation', 'change_types:dependency_upgrade', 'signal_types:alert', 'component_types:api', 'concepts:429,api,dependency,endpoint'])."
+    },
+    {
+      "step_index": 5,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "observe_and_detect",
+      "actor": "planner",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "playbook_selected",
+      "summary": "Selected playbook 'pb_framework_or_application_code_defect' (class=framework_or_application_code_defect, score=0.5267, reasons=['facets:has_error_logs,has_recent_code_commit', 'change_types:dependency_upgrade', 'signal_types:alert'])."
+    },
+    {
+      "step_index": 6,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "investigate",
+      "actor": "orchestrator",
+      "model": null,
+      "event_type": "phase_entered",
+      "summary": "Entered investigate phase (pass 1)."
+    },
+    {
+      "step_index": 7,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "investigate",
+      "actor": "planner",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "hypothesis_opened",
+      "summary": "Opened hypothesis H-01 from 'pb_api_failure_rate_limit_dependency': An external/upstream API failure, rate-limit throttling, or dependency regression at 'partner_api_gateway' cascaded into 'partner_sync_dataset'.",
+      "hypothesis_event": {
+        "hypothesis_id": "H-01",
+        "statement": "An external/upstream API failure, rate-limit throttling, or dependency regression at 'partner_api_gateway' cascaded into 'partner_sync_dataset'.",
+        "status": "open",
+        "rationale": "Generated from selected playbook 'pb_api_failure_rate_limit_dependency' (structural score=1.000).",
+        "evidence_ids": []
+      }
+    },
+    {
+      "step_index": 8,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "investigate",
+      "actor": "planner",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "hypothesis_opened",
+      "summary": "Opened hypothesis H-02 from 'pb_framework_or_application_code_defect': A framework or application-code defect in 'partner_api_gateway' (correlated with recent dependency_upgrade activity) caused runtime errors affecting 'partner_sync_dataset'.",
+      "hypothesis_event": {
+        "hypothesis_id": "H-02",
+        "statement": "A framework or application-code defect in 'partner_api_gateway' (correlated with recent dependency_upgrade activity) caused runtime errors affecting 'partner_sync_dataset'.",
+        "status": "open",
+        "rationale": "Generated from selected playbook 'pb_framework_or_application_code_defect' (structural score=0.527).",
+        "evidence_ids": []
+      }
+    },
+    {
+      "step_index": 9,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_logs' -> returned 1 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-003",
+        "tool_name": "query_logs",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "ok",
+        "duration_ms": 0.034,
+        "result_digest": "40e48bc5e1156aa9fde9d922d05819eb68f770860dfa8289878afb48e90a9bb5",
+        "evidence_ids_returned": [
+          "EV-0004"
+        ],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 10,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_metrics' -> returned 1 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-004",
+        "tool_name": "query_metrics",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "ok",
+        "duration_ms": 0.031,
+        "result_digest": "0042201897a5ab3b9891d85d88a560d21f1d1c7016b6bf766e7187ab388c97a3",
+        "evidence_ids_returned": [
+          "EV-0005"
+        ],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 11,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_changes' -> returned 1 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-005",
+        "tool_name": "query_changes",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "ok",
+        "duration_ms": 0.025,
+        "result_digest": "2ac5efebe401f6d340115bbed03ee7882df62e8f68d2c2ac72dd14fd1ce96763",
+        "evidence_ids_returned": [
+          "EV-0006"
+        ],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 12,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_code_and_config' -> returned 0 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-006",
+        "tool_name": "query_code_and_config",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "empty",
+        "duration_ms": 0.017,
+        "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "evidence_ids_returned": [],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 13,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'read_workspace_artifacts' -> returned 1 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-007",
+        "tool_name": "read_workspace_artifacts",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "ok",
+        "duration_ms": 2.155,
+        "result_digest": "b767ad03aa6048a5a4586ac95e093baaeb7f5b56ed05aa002d06fc5f9992e781",
+        "evidence_ids_returned": [
+          "EV-0007"
+        ],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 14,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "hypothesis_updated",
+      "summary": "Updated H-01 -> confirmed (3 supporting, 0 refuting, score=1.00).",
+      "hypothesis_event": {
+        "hypothesis_id": "H-01",
+        "statement": "An external/upstream API failure, rate-limit throttling, or dependency regression at 'partner_api_gateway' cascaded into 'partner_sync_dataset'.",
+        "status": "confirmed",
+        "rationale": "Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs, has_metric_deviation; net_score=1.00).",
+        "evidence_ids": [
+          "EV-0004",
+          "EV-0005",
+          "EV-0006"
+        ]
+      }
+    },
+    {
+      "step_index": 15,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "hypothesis_updated",
+      "summary": "Updated H-02 -> confirmed (2 supporting, 0 refuting, score=0.58).",
+      "hypothesis_event": {
+        "hypothesis_id": "H-02",
+        "statement": "A framework or application-code defect in 'partner_api_gateway' (correlated with recent dependency_upgrade activity) caused runtime errors affecting 'partner_sync_dataset'.",
+        "status": "confirmed",
+        "rationale": "Supported by 2 retrieved evidence item(s) and structural indicators (has_error_logs; net_score=0.58).",
+        "evidence_ids": [
+          "EV-0004",
+          "EV-0006"
+        ]
+      }
+    },
+    {
+      "step_index": 16,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "diagnose",
+      "actor": "orchestrator",
+      "model": null,
+      "event_type": "phase_entered",
+      "summary": "Entered diagnose phase (pass after 0 loop-back(s))."
+    },
+    {
+      "step_index": 17,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "diagnose",
+      "actor": "auditor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "loop_back_triggered",
+      "summary": "Loop-back #1 (diagnose -> investigate): Evidence insufficient for high-confidence diagnosis on 'partner_api_gateway'; expanding investigation (Multiple competing failure classes (api_failure_rate_limit_dependency, framework_or_application_code_defect) remain unseparated; expanding investigation.)."
+    },
+    {
+      "step_index": 18,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "investigate",
+      "actor": "orchestrator",
+      "model": null,
+      "event_type": "phase_entered",
+      "summary": "Re-entered investigate phase via loop-back #1."
+    },
+    {
+      "step_index": 19,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_past_incidents' -> returned 0 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-008",
+        "tool_name": "query_past_incidents",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "empty",
+        "duration_ms": 0.052,
+        "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "evidence_ids_returned": [],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 20,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_tickets_and_prs' -> returned 0 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-009",
+        "tool_name": "query_tickets_and_prs",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "empty",
+        "duration_ms": 0.894,
+        "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "evidence_ids_returned": [],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 21,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_execution_history' -> returned 0 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-010",
+        "tool_name": "query_execution_history",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "empty",
+        "duration_ms": 0.051,
+        "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "evidence_ids_returned": [],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 22,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "hypothesis_updated",
+      "summary": "Updated H-01 -> confirmed (3 supporting, 0 refuting, score=1.00).",
+      "hypothesis_event": {
+        "hypothesis_id": "H-01",
+        "statement": "An external/upstream API failure, rate-limit throttling, or dependency regression at 'partner_api_gateway' cascaded into 'partner_sync_dataset'.",
+        "status": "confirmed",
+        "rationale": "Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs, has_metric_deviation; net_score=1.00).",
+        "evidence_ids": [
+          "EV-0004",
+          "EV-0005",
+          "EV-0006"
+        ]
+      }
+    },
+    {
+      "step_index": 23,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "hypothesis_updated",
+      "summary": "Updated H-02 -> confirmed (2 supporting, 0 refuting, score=0.58).",
+      "hypothesis_event": {
+        "hypothesis_id": "H-02",
+        "statement": "A framework or application-code defect in 'partner_api_gateway' (correlated with recent dependency_upgrade activity) caused runtime errors affecting 'partner_sync_dataset'.",
+        "status": "confirmed",
+        "rationale": "Supported by 2 retrieved evidence item(s) and structural indicators (has_error_logs; net_score=0.58).",
+        "evidence_ids": [
+          "EV-0004",
+          "EV-0006"
+        ]
+      }
+    },
+    {
+      "step_index": 24,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "diagnose",
+      "actor": "orchestrator",
+      "model": null,
+      "event_type": "phase_entered",
+      "summary": "Entered diagnose phase (pass after 1 loop-back(s))."
+    },
+    {
+      "step_index": 25,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "investigate",
+      "actor": "planner",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "hypothesis_opened",
+      "summary": "Opened hypothesis H-03 from 'pb_generic_fallback': An unseen or multi-factor fault originating near 'partner_api_gateway' propagated across dependencies to manifest on 'partner_sync_dataset'.",
+      "hypothesis_event": {
+        "hypothesis_id": "H-03",
+        "statement": "An unseen or multi-factor fault originating near 'partner_api_gateway' propagated across dependencies to manifest on 'partner_sync_dataset'.",
+        "status": "open",
+        "rationale": "Generated from selected playbook 'pb_generic_fallback' (structural score=0.000).",
+        "evidence_ids": []
+      }
+    },
+    {
+      "step_index": 26,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "diagnose",
+      "actor": "auditor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "loop_back_triggered",
+      "summary": "Loop-back #2 (diagnose -> investigate): Evidence insufficient for high-confidence diagnosis on 'partner_api_gateway'; expanding investigation (Multiple competing failure classes (api_failure_rate_limit_dependency, framework_or_application_code_defect) remain unseparated; expanding investigation.)."
+    },
+    {
+      "step_index": 27,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "investigate",
+      "actor": "orchestrator",
+      "model": null,
+      "event_type": "phase_entered",
+      "summary": "Re-entered investigate phase via loop-back #2."
+    },
+    {
+      "step_index": 28,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_data_profiles' -> returned 0 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-011",
+        "tool_name": "query_data_profiles",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "empty",
+        "duration_ms": 0.043,
+        "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "evidence_ids_returned": [],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 29,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "hypothesis_updated",
+      "summary": "Updated H-01 -> confirmed (3 supporting, 0 refuting, score=1.00).",
+      "hypothesis_event": {
+        "hypothesis_id": "H-01",
+        "statement": "An external/upstream API failure, rate-limit throttling, or dependency regression at 'partner_api_gateway' cascaded into 'partner_sync_dataset'.",
+        "status": "confirmed",
+        "rationale": "Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs, has_metric_deviation; net_score=1.00).",
+        "evidence_ids": [
+          "EV-0004",
+          "EV-0005",
+          "EV-0006"
+        ]
+      }
+    },
+    {
+      "step_index": 30,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "hypothesis_updated",
+      "summary": "Updated H-02 -> confirmed (2 supporting, 0 refuting, score=0.58).",
+      "hypothesis_event": {
+        "hypothesis_id": "H-02",
+        "statement": "A framework or application-code defect in 'partner_api_gateway' (correlated with recent dependency_upgrade activity) caused runtime errors affecting 'partner_sync_dataset'.",
+        "status": "confirmed",
+        "rationale": "Supported by 2 retrieved evidence item(s) and structural indicators (has_error_logs; net_score=0.58).",
+        "evidence_ids": [
+          "EV-0004",
+          "EV-0006"
+        ]
+      }
+    },
+    {
+      "step_index": 31,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "hypothesis_updated",
+      "summary": "Updated H-03 -> confirmed (3 supporting, 0 refuting, score=0.70).",
+      "hypothesis_event": {
+        "hypothesis_id": "H-03",
+        "statement": "An unseen or multi-factor fault originating near 'partner_api_gateway' propagated across dependencies to manifest on 'partner_sync_dataset'.",
+        "status": "confirmed",
+        "rationale": "Supported by 3 retrieved evidence item(s) and structural indicators (has_any_anomaly; net_score=0.70).",
+        "evidence_ids": [
+          "EV-0004",
+          "EV-0005",
+          "EV-0006"
+        ]
+      }
+    },
+    {
+      "step_index": 32,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "diagnose",
+      "actor": "orchestrator",
+      "model": null,
+      "event_type": "phase_entered",
+      "summary": "Entered diagnose phase (pass after 2 loop-back(s))."
+    },
+    {
+      "step_index": 33,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "diagnose",
+      "actor": "auditor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "hypothesis_closed",
+      "summary": "Closed H-01 as 'confirmed': Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs, has_metric_deviation; net_score=1.00).",
+      "hypothesis_event": {
+        "hypothesis_id": "H-01",
+        "statement": "An external/upstream API failure, rate-limit throttling, or dependency regression at 'partner_api_gateway' cascaded into 'partner_sync_dataset'.",
+        "status": "confirmed",
+        "rationale": "Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs, has_metric_deviation; net_score=1.00).",
+        "evidence_ids": [
+          "EV-0004",
+          "EV-0005",
+          "EV-0006"
+        ]
+      }
+    },
+    {
+      "step_index": 34,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "diagnose",
+      "actor": "auditor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "hypothesis_closed",
+      "summary": "Closed H-02 as 'inconclusive': Secondary hypothesis trailing 'api_failure_rate_limit_dependency' (score=0.58 vs 1.00; no direct refuting evidence).",
+      "hypothesis_event": {
+        "hypothesis_id": "H-02",
+        "statement": "A framework or application-code defect in 'partner_api_gateway' (correlated with recent dependency_upgrade activity) caused runtime errors affecting 'partner_sync_dataset'.",
+        "status": "inconclusive",
+        "rationale": "Secondary hypothesis trailing 'api_failure_rate_limit_dependency' (score=0.58 vs 1.00; no direct refuting evidence).",
+        "evidence_ids": [
+          "EV-0004",
+          "EV-0006"
+        ]
+      }
+    },
+    {
+      "step_index": 35,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "diagnose",
+      "actor": "auditor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "hypothesis_closed",
+      "summary": "Closed H-03 as 'inconclusive': Secondary hypothesis trailing 'api_failure_rate_limit_dependency' (score=0.70 vs 1.00; no direct refuting evidence).",
+      "hypothesis_event": {
+        "hypothesis_id": "H-03",
+        "statement": "An unseen or multi-factor fault originating near 'partner_api_gateway' propagated across dependencies to manifest on 'partner_sync_dataset'.",
+        "status": "inconclusive",
+        "rationale": "Secondary hypothesis trailing 'api_failure_rate_limit_dependency' (score=0.70 vs 1.00; no direct refuting evidence).",
+        "evidence_ids": [
+          "EV-0004",
+          "EV-0005",
+          "EV-0006"
+        ]
+      }
+    },
+    {
+      "step_index": 36,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "diagnose",
+      "actor": "auditor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "skeptic_check",
+      "summary": "Skeptic review verdict='weakened' (live_llm=False, secondary_fault=none): Competing failure class shares identical retrieved supporting evidence with zero direct refutations."
+    },
+    {
+      "step_index": 37,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "diagnose",
+      "actor": "auditor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "audit_check",
+      "summary": "Evidence grounding audit completed: 7 verified citation(s), 0 ungrounded claim(s) rejected."
+    },
+    {
+      "step_index": 38,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "recommend_remediation",
+      "actor": "planner",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "phase_entered",
+      "summary": "Entered recommend_remediation for 'partner_api_gateway' (verdict=confirmed_root_cause, skeptic=weakened)."
+    },
+    {
+      "step_index": 39,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "prepare_approval_package",
+      "actor": "orchestrator",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "phase_entered",
+      "summary": "Prepared approval package revision 1 (action_type=configuration_change, application_state=proposed_not_applied)."
+    },
+    {
+      "step_index": 40,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "prepare_approval_package",
+      "actor": "auditor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "package_finalized",
+      "summary": "Finalized Level 02 approval package 'rca-bbc938f41e88' rev 1 (failure_class=api_failure_rate_limit_dependency, action_type=configuration_change, confidence=medium, citations=7, changes_applied=false)."
+    }
+  ],
+  "loop_backs": [
+    {
+      "loop_index": 1,
+      "triggered_at_step": 17,
+      "from_phase": "diagnose",
+      "to_phase": "investigate",
+      "reason": "Evidence insufficient for high-confidence diagnosis on 'partner_api_gateway'; expanding investigation (Multiple competing failure classes (api_failure_rate_limit_dependency, framework_or_application_code_defect) remain unseparated; expanding investigation.).",
+      "missing_evidence_requested": [
+        "Multiple competing failure classes (api_failure_rate_limit_dependency, framework_or_application_code_defect) remain unseparated; expanding investigation."
+      ]
+    },
+    {
+      "loop_index": 2,
+      "triggered_at_step": 26,
+      "from_phase": "diagnose",
+      "to_phase": "investigate",
+      "reason": "Evidence insufficient for high-confidence diagnosis on 'partner_api_gateway'; expanding investigation (Multiple competing failure classes (api_failure_rate_limit_dependency, framework_or_application_code_defect) remain unseparated; expanding investigation.).",
+      "missing_evidence_requested": [
+        "Multiple competing failure classes (api_failure_rate_limit_dependency, framework_or_application_code_defect) remain unseparated; expanding investigation."
+      ]
+    }
+  ],
+  "hypotheses_ledger": [
+    {
+      "hypothesis_id": "H-01",
+      "statement": "An external/upstream API failure, rate-limit throttling, or dependency regression at 'partner_api_gateway' cascaded into 'partner_sync_dataset'.",
+      "playbook_id": "pb_api_failure_rate_limit_dependency",
+      "opened_at_step": 7,
+      "closed_at_step": 33,
+      "final_status": "confirmed",
+      "resolution_rationale": "Supported by 3 retrieved evidence item(s) and structural indicators (has_error_logs, has_metric_deviation; net_score=1.00).",
+      "evidence_ids": [
+        "EV-0004",
+        "EV-0005",
+        "EV-0006"
+      ]
+    },
+    {
+      "hypothesis_id": "H-02",
+      "statement": "A framework or application-code defect in 'partner_api_gateway' (correlated with recent dependency_upgrade activity) caused runtime errors affecting 'partner_sync_dataset'.",
+      "playbook_id": "pb_framework_or_application_code_defect",
+      "opened_at_step": 8,
+      "closed_at_step": 34,
+      "final_status": "inconclusive",
+      "resolution_rationale": "Secondary hypothesis trailing 'api_failure_rate_limit_dependency' (score=0.58 vs 1.00; no direct refuting evidence).",
+      "evidence_ids": [
+        "EV-0004",
+        "EV-0006"
+      ]
+    },
+    {
+      "hypothesis_id": "H-03",
+      "statement": "An unseen or multi-factor fault originating near 'partner_api_gateway' propagated across dependencies to manifest on 'partner_sync_dataset'.",
+      "playbook_id": "pb_generic_fallback",
+      "opened_at_step": 25,
+      "closed_at_step": 35,
+      "final_status": "inconclusive",
+      "resolution_rationale": "Secondary hypothesis trailing 'api_failure_rate_limit_dependency' (score=0.70 vs 1.00; no direct refuting evidence).",
+      "evidence_ids": [
+        "EV-0004",
+        "EV-0005",
+        "EV-0006"
+      ]
+    }
+  ],
+  "totals": {
+    "step_count": 41,
+    "tool_call_count": 11,
+    "loop_back_count": 2,
+    "evidence_returned_count": 7,
+    "hypotheses_opened_count": 3,
+    "hypotheses_closed_count": 3,
+    "blocked_write_attempts": 0,
+    "redactions_applied": 0,
+    "injection_flags_raised": 0
+  }
+}

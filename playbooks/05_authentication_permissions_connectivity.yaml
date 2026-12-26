@@ -1,0 +1,95 @@
+playbook_id: pb_authentication_permissions_connectivity
+failure_class: authentication_permissions_connectivity
+failure_domain: security_iam_and_network
+title: Authentication, Permissions & Connectivity Playbook
+description: Investigates expired credentials, IAM/RBAC permission revocations, TLS/DNS
+  issues, firewall/VPC blocks, and network reachability failures.
+is_fallback: false
+relevant_signal_types:
+- alert
+- log_pattern
+- pipeline_failure
+relevant_change_types:
+- configuration
+- infrastructure
+- permission
+relevant_component_types:
+- api
+- infrastructure
+- ingestion
+- pipeline
+- service
+relevant_artifact_formats:
+- env
+- hcl
+- ini
+- json
+- tf
+- toml
+- yaml
+- yml
+relevant_facets:
+- has_error_logs
+- has_failed_or_stalled_runs
+- has_permission_change
+domain_concepts:
+- auth
+- authentication
+- connectivity
+- credential
+- dns
+- firewall
+- forbidden
+- iam
+- permission
+- rbac
+- tls
+- token
+- unauthorized
+- vpc
+steps:
+- step_id: auth_logs
+  tool_name: query_logs
+  purpose: Inspect authentication, authorization, and network handshake failure logs.
+  phase_pass: 1
+  required_for_high_confidence: true
+  params: {}
+- step_id: auth_changes
+  tool_name: query_changes
+  purpose: Inspect recent IAM policy, service-account, secret-rotation, or firewall
+    changes.
+  phase_pass: 1
+  required_for_high_confidence: true
+  params: {}
+- step_id: auth_config
+  tool_name: query_code_and_config
+  purpose: Inspect redacted service configs, role bindings, and endpoint definitions.
+  phase_pass: 1
+  required_for_high_confidence: false
+  params: {}
+- step_id: auth_exec_history
+  tool_name: query_execution_history
+  purpose: Determine exact transition time from authenticated success to failure.
+  phase_pass: 2
+  required_for_high_confidence: false
+  params: {}
+- step_id: auth_tickets
+  tool_name: query_tickets_and_prs
+  purpose: Check tickets or PRs referencing credential rotation or access reviews.
+  phase_pass: 2
+  required_for_high_confidence: false
+  params: {}
+hypothesis_templates:
+- template_id: hyp_auth_iam_connectivity
+  statement_template: An authentication, IAM/permission, or network connectivity fault
+    affecting '{focus_component}' blocked execution and propagated to '{symptom_component}'.
+  candidate_failure_class: authentication_permissions_connectivity
+  supporting_source_types:
+  - change_record
+  - log
+  - code_or_config
+  supporting_facets:
+  - has_permission_change
+  - has_error_logs
+  refuting_facets:
+  - no_error_logs

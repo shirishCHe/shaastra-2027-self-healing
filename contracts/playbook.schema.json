@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://shaastra2027.self-healing.local/contracts/playbook.schema.json",
+  "title": "DeclarativeInvestigationPlaybook",
+  "description": "Schema for declarative YAML investigation playbooks loaded dynamically from playbooks/*.yaml.",
+  "type": "object",
+  "required": [
+    "playbook_id",
+    "failure_class",
+    "failure_domain",
+    "title",
+    "description",
+    "steps",
+    "hypothesis_templates"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "playbook_id": { "type": "string", "minLength": 1 },
+    "failure_class": { "type": "string", "minLength": 1 },
+    "failure_domain": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "description": { "type": "string", "minLength": 1 },
+    "is_fallback": { "type": "boolean" },
+    "relevant_signal_types": { "type": "array", "items": { "type": "string" } },
+    "relevant_change_types": { "type": "array", "items": { "type": "string" } },
+    "relevant_component_types": { "type": "array", "items": { "type": "string" } },
+    "relevant_artifact_formats": { "type": "array", "items": { "type": "string" } },
+    "relevant_facets": { "type": "array", "items": { "type": "string" } },
+    "domain_concepts": { "type": "array", "items": { "type": "string" } },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["step_id", "tool_name", "purpose"],
+        "additionalProperties": false,
+        "properties": {
+          "step_id": { "type": "string", "minLength": 1 },
+          "tool_name": { "type": "string", "minLength": 1 },
+          "purpose": { "type": "string", "minLength": 1 },
+          "phase_pass": { "type": "integer", "minimum": 1 },
+          "required_for_high_confidence": { "type": "boolean" },
+          "params": { "type": "object" }
+        }
+      }
+    },
+    "hypothesis_templates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "template_id",
+          "statement_template",
+          "candidate_failure_class",
+          "supporting_source_types"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "template_id": { "type": "string", "minLength": 1 },
+          "statement_template": { "type": "string", "minLength": 1 },
+          "candidate_failure_class": { "type": "string", "minLength": 1 },
+          "supporting_source_types": { "type": "array", "items": { "type": "string" } },
+          "supporting_facets": { "type": "array", "items": { "type": "string" } },
+          "refuting_facets": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}
