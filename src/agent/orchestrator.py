@@ -3435,12 +3435,15 @@ class IncidentOrchestrator:
             ev.source_type
             for ev in evidence_store.all_items()
             if ev.component == new_root
-            and ev.source_type not in {"trigger_signal", "alert"}
+            and ev.source_type in {"log", "change_record", "code_or_config", "data_profile", "execution_run"}
             and not ev.contains_untrusted_injection
         }
         raw_conf = parsed.get("confidence_score")
         if isinstance(raw_conf, (int, float)):
+            current_sum = round(sum(float(f["contribution"]) for f in confidence_block.get("factors", [])), 3)
             target_score = round(max(0.05, min(0.95, float(raw_conf))), 3)
+            # Never allow LLM adjudication to inflate confidence more than +0.10 above code-computed evidence factors.
+            target_score = round(max(0.05, min(target_score, min(0.95, max(0.05, current_sum) + 0.10))), 3)
             if new_verdict == "inconclusive":
                 target_score = min(target_score, 0.45)
             elif new_verdict in {"confirmed_root_cause", "multi_fault_confirmed", "false_alarm"}:
@@ -3449,20 +3452,19 @@ class IncidentOrchestrator:
                 # Cap below 'high' (0.78) when >= 2 core telemetry categories are absent (real incidents only).
                 if new_is_real and core_missing_count >= 2:
                     target_score = min(target_score, 0.76)
-                # Cap below 'high' when the chosen root component lacks multi-source corroboration on a real incident.
+                # Cap below 'high' when the chosen root component lacks multi-source causal corroboration on a real incident.
                 if new_is_real and len(root_source_types) < 2:
                     target_score = min(target_score, 0.74)
-            current_sum = round(sum(float(f["contribution"]) for f in confidence_block.get("factors", [])), 3)
             adj_delta = round(target_score - current_sum, 3)
             if abs(adj_delta) >= 0.005:
                 confidence_block["factors"].append(
                     {
                         "name": "llm_adjudication_adjustment",
                         "contribution": adj_delta,
-                        "max_contribution": 0.25,
+                        "max_contribution": 0.10,
                         "rationale": (
                             f"Live LLM adjudication ({resp.model_name}, temp=0.0) calibrated score to {target_score:.3f} "
-                            f"for verdict '{new_verdict}' (missing_core={core_missing_count}, root_sources={len(root_source_types)})."
+                            f"for verdict '{new_verdict}' (bounded <= +0.10, missing_core={core_missing_count}, root_sources={len(root_source_types)})."
                         ),
                     }
                 )
@@ -3791,6 +3793,41 @@ class IncidentOrchestrator:
             rationale_parts.append(
                 "Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found."
             )
+
+        # Calibrate confidence & verdict downward when skeptic weakens or refutes the leading hypothesis.
+        if skeptic_verdict == "refuted":
+            diagnosis_verdict = "inconclusive"
+            cur_sum = round(sum(float(f["contribution"]) for f in confidence_block.get("factors", [])), 3)
+            capped = round(min(float(confidence_block.get("score", cur_sum)), 0.45), 3)
+            delta = round(capped - cur_sum, 3)
+            if delta < 0.0:
+                confidence_block.setdefault("factors", []).append(
+                    {
+                        "name": "skeptic_falsification_penalty",
+                        "contribution": delta,
+                        "max_contribution": 0.0,
+                        "rationale": "Skeptic falsification refuted leading root cause; verdict set to inconclusive and confidence capped to <= 0.45.",
+                    }
+                )
+            confidence_block["score"] = capped
+            confidence_block["level"] = "low" if capped >= 0.25 else "insufficient_evidence"
+            uncertainty_block["is_evidence_sufficient"] = False
+        elif skeptic_verdict == "weakened":
+            cur_sum = round(sum(float(f["contribution"]) for f in confidence_block.get("factors", [])), 3)
+            cur_score = float(confidence_block.get("score", cur_sum))
+            if cur_score > 0.72:
+                capped = 0.72
+                delta = round(capped - cur_sum, 3)
+                confidence_block.setdefault("factors", []).append(
+                    {
+                        "name": "skeptic_falsification_penalty",
+                        "contribution": delta,
+                        "max_contribution": 0.0,
+                        "rationale": "Skeptic falsification weakened leading root cause; confidence capped to 0.72 (medium).",
+                    }
+                )
+                confidence_block["score"] = capped
+                confidence_block["level"] = "medium"
 
         skeptic_review: dict[str, Any] = {
             "challenged_claim": challenged_claim,

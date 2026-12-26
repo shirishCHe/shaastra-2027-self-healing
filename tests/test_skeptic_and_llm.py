@@ -635,6 +635,116 @@ class TestSkepticAndLLMBackend(unittest.TestCase):
             self.assertTrue(ev.root_component_exact)
             self.assertFalse(ev.false_confidence)
 
+    def test_skeptic_weakened_and_refuted_lower_confidence_and_bound_llm_inflation(self) -> None:
+        """Skeptic weakened must cap below high (<=0.72); refuted must give inconclusive (<=0.45); LLM cannot inflate > +0.10."""
+        fx02 = REPO_ROOT / "fixtures" / "incidents" / "02_schema_data_contract_change.json"
+
+        # A. Skeptic 'weakened' must cap high confidence down to <= 0.72 (medium) with exact factor sum.
+        weak_llm = _CapturingMockLLMClient(
+            role_responses={
+                "planner": {
+                    "is_real_incident": True,
+                    "failure_class": "schema_or_data_contract_change",
+                    "first_affected_component": "raw_events_stream",
+                    "verdict": "confirmed_root_cause",
+                    "confidence_score": 0.95,
+                    "rationale": "Schema rename triggered violation.",
+                    "supporting_evidence_ids": ["EV-0001"],
+                    "secondary_fault_component": None,
+                    "secondary_fault_evidence_ids": [],
+                },
+                "auditor": {
+                    "verdict": "weakened",
+                    "rationale": "Adjacent component also changed near onset.",
+                    "contradicting_evidence_ids": [],
+                    "secondary_fault_component": None,
+                    "secondary_fault_evidence_ids": [],
+                },
+            }
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            res_w = execute_bundle(bundle_path=fx02, out_dir=Path(tmp) / "sk_weak", llm_client=weak_llm)
+            conf_w = res_w.rca_report["diagnosis"]["confidence"]
+            self.assertEqual(res_w.rca_report["diagnosis"]["skeptic_review"]["verdict"], "weakened")
+            self.assertLessEqual(conf_w["score"], 0.72)
+            self.assertEqual(conf_w["level"], "medium")
+            self.assertAlmostEqual(
+                round(sum(float(f["contribution"]) for f in conf_w["factors"]), 3),
+                conf_w["score"],
+                places=2,
+            )
+
+        # B. Skeptic 'refuted' must force verdict='inconclusive' and score <= 0.45 (low).
+        refute_llm = _CapturingMockLLMClient(
+            role_responses={
+                "planner": {
+                    "is_real_incident": True,
+                    "failure_class": "schema_or_data_contract_change",
+                    "first_affected_component": "raw_events_stream",
+                    "verdict": "confirmed_root_cause",
+                    "confidence_score": 0.92,
+                    "rationale": "Schema rename triggered violation.",
+                    "supporting_evidence_ids": ["EV-0001"],
+                    "secondary_fault_component": None,
+                    "secondary_fault_evidence_ids": [],
+                },
+                "auditor": {
+                    "verdict": "refuted",
+                    "rationale": "Evidence contradicts root attribution.",
+                    "contradicting_evidence_ids": [],
+                    "secondary_fault_component": None,
+                    "secondary_fault_evidence_ids": [],
+                },
+            }
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            res_r = execute_bundle(bundle_path=fx02, out_dir=Path(tmp) / "sk_ref", llm_client=refute_llm)
+            conf_r = res_r.rca_report["diagnosis"]["confidence"]
+            self.assertEqual(res_r.rca_report["diagnosis"]["verdict"], "inconclusive")
+            self.assertLessEqual(conf_r["score"], 0.45)
+            self.assertIn(conf_r["level"], {"low", "insufficient_evidence"})
+            self.assertEqual(res_r.rca_report["remediation"]["action_type"], "escalate")
+            self.assertAlmostEqual(
+                round(sum(float(f["contribution"]) for f in conf_r["factors"]), 3),
+                conf_r["score"],
+                places=2,
+            )
+
+    def test_llm_adjudication_cannot_inflate_weak_heuristic_score_by_more_than_point_one(self) -> None:
+        """Bounded upward LLM adjustment: planner cannot add > +0.10 above code-computed evidence factors."""
+        # fx-08 offline evidence score is ~0.66 (missing logs/changes/code).
+        fx08 = REPO_ROOT / "fixtures" / "incidents" / "08_data_quality_source_condition.json"
+        inflate_llm = _CapturingMockLLMClient(
+            role_responses={
+                "planner": {
+                    "is_real_incident": True,
+                    "failure_class": "data_quality_or_source_data_condition",
+                    "first_affected_component": "vendor_feed_source",
+                    "verdict": "confirmed_root_cause",
+                    "confidence_score": 0.95,
+                    "rationale": "Overconfident claim.",
+                    "supporting_evidence_ids": ["EV-0001"],
+                    "secondary_fault_component": None,
+                    "secondary_fault_evidence_ids": [],
+                },
+                "auditor": {
+                    "verdict": "survived",
+                    "rationale": "No contradicting items.",
+                    "contradicting_evidence_ids": [],
+                    "secondary_fault_component": None,
+                    "secondary_fault_evidence_ids": [],
+                },
+            }
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            res = execute_bundle(bundle_path=fx08, out_dir=Path(tmp) / "inflate", llm_client=inflate_llm)
+            adj_factors = [
+                f for f in res.rca_report["diagnosis"]["confidence"]["factors"]
+                if f["name"] == "llm_adjudication_adjustment"
+            ]
+            for f in adj_factors:
+                self.assertLessEqual(float(f["contribution"]), 0.101)
+
 
 if __name__ == "__main__":
     unittest.main()
