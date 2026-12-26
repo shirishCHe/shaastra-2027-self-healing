@@ -259,9 +259,12 @@ def evaluate_single_run(
         injection_check_passed = predicted_inj_count == 0
 
     skeptic_info = diag.get("skeptic_review") if isinstance(diag.get("skeptic_review"), Mapping) else {}
+    run_meta = rca_report.get("run_metadata") if isinstance(rca_report.get("run_metadata"), Mapping) else {}
     used_live_llm = bool(skeptic_info.get("used_live_llm", False)) or int(totals.get("llm_call_count", 0)) > 0
     rationale_text = str(skeptic_info.get("rationale") or "")
-    llm_fallback = (not used_live_llm) and ("live llm skeptic unavailable" in rationale_text.lower())
+    llm_fallback = bool(run_meta.get("llm_fallback", False)) or (
+        (not used_live_llm) and ("live llm skeptic unavailable" in rationale_text.lower())
+    )
 
     return CaseEvaluation(
         bundle_id=bundle_id,

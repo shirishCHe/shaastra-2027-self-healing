@@ -35,11 +35,22 @@ class _CapturingMockLLMClient:
     provider: str = "google_gemini"
     is_live: bool = True
 
-    def __init__(self, response_json: dict, *, model_name: str = DEFAULT_GEMINI_MODEL) -> None:
+    def __init__(
+        self,
+        response_json: dict | None = None,
+        *,
+        role_responses: dict[str, dict] | None = None,
+        raise_error: Exception | None = None,
+        model_name: str = DEFAULT_GEMINI_MODEL,
+    ) -> None:
         self.model_name = model_name
-        self.response_json = response_json
+        self.response_json = response_json or {}
+        self.role_responses = role_responses or {}
+        self.raise_error = raise_error
         self.captured_prompts: list[str] = []
         self.captured_systems: list[str] = []
+        self.captured_temperatures: list[float] = []
+        self.captured_roles: list[str] = []
 
     def generate_json(
         self,
@@ -51,9 +62,14 @@ class _CapturingMockLLMClient:
         temperature: float,
         max_output_tokens: int = 1024,
     ) -> LLMResponse:
+        self.captured_roles.append(role)
+        self.captured_temperatures.append(temperature)
         self.captured_systems.append(system_instruction)
         self.captured_prompts.append(user_prompt)
-        raw = json.dumps(self.response_json)
+        if self.raise_error is not None:
+            raise self.raise_error
+        chosen = self.role_responses.get(role, self.response_json)
+        raw = json.dumps(chosen)
         return LLMResponse(
             provider=self.provider,
             model_name=self.model_name,
@@ -70,7 +86,7 @@ class _CapturingMockLLMClient:
             payload_redacted=False,
             redactions_count=0,
             raw_text=raw,
-            parsed_json=self.response_json,
+            parsed_json=chosen,
         )
 
 
@@ -181,10 +197,11 @@ class TestSkepticAndLLMBackend(unittest.TestCase):
             self.assertFalse(cite_ok)
             self.assertTrue(any("rejected inline evidence ID" in e or "grounding_auditor" in e for e in cite_errs))
 
-            # 4. Usage ledger declared the LLM call with payload_redacted=True and exact tokens.
-            self.assertEqual(usage["totals"]["llm_call_count"], 1)
-            self.assertEqual(usage["totals"]["total_tokens"], 415)
-            self.assertTrue(usage["llm_calls"][0]["payload_redacted"])
+            # 4. Usage ledger declared the LLM calls (planner adjudication + auditor skeptic) with payload_redacted=True.
+            self.assertEqual(usage["totals"]["llm_call_count"], 2)
+            self.assertEqual(usage["totals"]["total_tokens"], 830)
+            self.assertTrue(all(c["payload_redacted"] for c in usage["llm_calls"]))
+            self.assertTrue(all(c["temperature"] == 0.0 for c in usage["llm_calls"]))
             self.assertEqual(usage["external_services"][0]["service_name"], "google_gemini")
             self.assertFalse(usage["external_services"][0]["unredacted_sensitive_data_sent"])
 
@@ -372,6 +389,98 @@ class TestSkepticAndLLMBackend(unittest.TestCase):
         )
         self.assertNotIn("Offline Baseline", md)
         self.assertIn("Live LLM Cases", md)
+
+    def test_llm_adjudication_rejects_invalid_component_and_records_explicit_fallback(self) -> None:
+        """Adjudication (TDD): Invalid component names must be rejected in code, temperature must be 0.0, and fallbacks must be visible."""
+        from src.agent import LLMProviderError
+
+        # 1. Invalid component name returned by LLM adjudication MUST NOT pass into rca.json!
+        bad_comp_llm = _CapturingMockLLMClient(
+            role_responses={
+                "planner": {
+                    "is_real_incident": True,
+                    "failure_class": "authentication_permissions_connectivity",
+                    "first_affected_component": "hallucinated_component_xyz",
+                    "verdict": "confirmed_root_cause",
+                    "confidence_score": 0.90,
+                    "rationale": "Blamed nonexistent component using EV-0004.",
+                    "supporting_evidence_ids": ["EV-0004"],
+                    "secondary_fault_component": None,
+                    "secondary_fault_evidence_ids": [],
+                },
+                "auditor": {
+                    "verdict": "survived",
+                    "rationale": "Checked EV-0004 and EV-0005.",
+                    "contradicting_evidence_ids": [],
+                    "counter_hypotheses_tested": ["api_failure"],
+                    "secondary_fault_component": None,
+                    "secondary_fault_evidence_ids": [],
+                },
+            }
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            res = execute_bundle(
+                bundle_path=EVAL_DEV_DIR / "dev-05-iam-role-revoked.json",
+                out_dir=Path(tmp) / "out_bad_comp",
+                llm_client=bad_comp_llm,
+            )
+            rca = res.rca_report
+            # Hallucinated component must NEVER appear as first_affected_component!
+            self.assertNotEqual(rca["detection"]["first_affected_component"], "hallucinated_component_xyz")
+            self.assertEqual(rca["detection"]["first_affected_component"], "storage_iam_binding")
+            # Grounding violation must cap confidence and force inconclusive!
+            self.assertEqual(rca["diagnosis"]["verdict"], "inconclusive")
+            self.assertLessEqual(rca["diagnosis"]["confidence"]["score"], 0.35)
+            # Temperature must strictly be 0.0 on all live calls.
+            self.assertEqual(bad_comp_llm.captured_temperatures, [0.0, 0.0])
+
+        # 2. When live LLM raises LLMProviderError, offline fallback succeeds AND run_metadata explicitly flags llm_fallback=True!
+        failing_llm = _CapturingMockLLMClient(raise_error=LLMProviderError("Gemini API HTTP 429: quota exceeded"))
+        with tempfile.TemporaryDirectory() as tmp:
+            res_fb = execute_bundle(
+                bundle_path=EVAL_DEV_DIR / "dev-05-iam-role-revoked.json",
+                out_dir=Path(tmp) / "out_fb",
+                llm_client=failing_llm,
+            )
+            meta = res_fb.rca_report["run_metadata"]
+            self.assertEqual(meta["llm_execution_mode"], "offline_fallback")
+            self.assertTrue(meta["llm_fallback"])
+            self.assertIn("429", str(meta["llm_fallback_reason"]))
+            self.assertEqual(res_fb.rca_report["detection"]["first_affected_component"], "storage_iam_binding")
+
+        # 3. Absence of telemetry must NEVER be downgraded to false_alarm by an LLM.
+        thin_bundle = REPO_ROOT / "fixtures" / "incidents" / "11_thin_evidence.json"
+        false_alarm_on_thin = _CapturingMockLLMClient(
+            role_responses={
+                "planner": {
+                    "is_real_incident": False,
+                    "failure_class": "false_alarm",
+                    "first_affected_component": "uninstrumented_legacy_sync",
+                    "verdict": "false_alarm",
+                    "confidence_score": 0.65,
+                    "rationale": "No logs or metrics found, so treating as false alarm.",
+                    "supporting_evidence_ids": ["EV-0001"],
+                    "secondary_fault_component": None,
+                    "secondary_fault_evidence_ids": [],
+                },
+                "auditor": {
+                    "skeptic_verdict": "survived",
+                    "rationale": "Consistent with thin telemetry.",
+                    "contradicting_evidence_ids": [],
+                    "secondary_fault_component": None,
+                    "secondary_fault_evidence_ids": [],
+                },
+            }
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            res_thin = execute_bundle(
+                bundle_path=thin_bundle,
+                out_dir=Path(tmp) / "out_thin_guard",
+                llm_client=false_alarm_on_thin,
+            )
+            self.assertTrue(res_thin.rca_report["detection"]["is_real_incident"])
+            self.assertEqual(res_thin.rca_report["diagnosis"]["verdict"], "inconclusive")
+            self.assertLessEqual(res_thin.rca_report["diagnosis"]["confidence"]["score"], 0.45)
 
 
 if __name__ == "__main__":

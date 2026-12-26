@@ -953,6 +953,26 @@
         "usage_ledger_ref": {
           "type": "string",
           "description": "Relative path or ID of the companion usage_ledger JSON artifact."
+        },
+        "llm_execution_mode": {
+          "type": "string",
+          "enum": [
+            "live_llm",
+            "offline_fallback",
+            "offline_mode"
+          ],
+          "description": "Actual runtime execution mode for this incident (explicitly distinguishes live_llm vs offline_fallback vs offline_mode)."
+        },
+        "llm_fallback": {
+          "type": "boolean",
+          "description": "True if a live LLM call failed or returned invalid output and fell back to deterministic offline reasoning."
+        },
+        "llm_fallback_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Sanitized reason when llm_fallback is true; null otherwise."
         }
       }
     }
