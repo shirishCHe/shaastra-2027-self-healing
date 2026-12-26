@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "ho-01-pipeline-deadlock",
+  "captured_at": "2026-12-01T08:30:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-ho01",
+    "timestamp": "2026-12-01T08:15:00Z",
+    "signal_type": "pipeline_failure",
+    "component": "treasury_balance_view",
+    "summary": "Treasury balance view stale after ledger_settlement_dag orchestration deadlock"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-ho01",
+      "timestamp": "2026-12-01T08:16:00Z",
+      "component": "treasury_balance_view",
+      "status": "firing",
+      "severity": "critical",
+      "sla_breached": true,
+      "title": "Treasury balance freshness SLA breached"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "ledger_settlement_dag",
+        "component_type": "pipeline",
+        "criticality": "critical"
+      },
+      {
+        "component_id": "treasury_balance_view",
+        "component_type": "dataset",
+        "criticality": "critical"
+      }
+    ],
+    "edges": [
+      {
+        "upstream": "ledger_settlement_dag",
+        "downstream": "treasury_balance_view",
+        "relationship": "writes_to"
+      }
+    ]
+  },
+  "execution_history": [
+    {
+      "run_id": "run-ho01-fail",
+      "component": "ledger_settlement_dag",
+      "started_at": "2026-12-01T07:30:00Z",
+      "status": "stalled",
+      "rows_processed": 0,
+      "error_message": "DAG scheduler deadlock on settlement_batch task"
+    }
+  ],
+  "change_history": [
+    {
+      "change_id": "chg-ho01",
+      "timestamp": "2026-12-01T07:10:00Z",
+      "change_type": "deployment",
+      "component": "ledger_settlement_dag",
+      "repository": "org/treasury-dags",
+      "revision": "rev-h01",
+      "files_changed": [
+        "dags/ledger_settlement.py"
+      ],
+      "summary": "Deployed circular task dependency in Airflow DAG"
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-ho01",
+      "timestamp": "2026-12-01T08:05:00Z",
+      "component": "ledger_settlement_dag",
+      "level": "ERROR",
+      "message": "Orchestration DAG ledger_settlement_dag stalled waiting on circular task lock"
+    }
+  ],
+  "configs_and_code": [
+    {
+      "artifact_id": "art-ho01",
+      "path": "dags/ledger_settlement.py",
+      "component": "ledger_settlement_dag",
+      "language_or_format": "python",
+      "content": "task_a >> task_b >> task_a\n"
+    }
+  ]
+}

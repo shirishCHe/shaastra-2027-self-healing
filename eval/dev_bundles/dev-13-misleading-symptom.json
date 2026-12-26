@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "dev-13-misleading-symptom",
+  "captured_at": "2026-11-21T10:30:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-dev13",
+    "timestamp": "2026-11-21T10:12:00Z",
+    "signal_type": "alert",
+    "component": "bi_metrics_dashboard",
+    "summary": "Dashboard refresh failed with permission denied reading warehouse"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-dev13",
+      "timestamp": "2026-11-21T10:13:00Z",
+      "component": "bi_metrics_dashboard",
+      "status": "firing",
+      "severity": "high",
+      "sla_breached": false,
+      "title": "BI dashboard failed to refresh"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "unrelated_upstream_ingest",
+        "component_type": "ingestion",
+        "criticality": "medium"
+      },
+      {
+        "component_id": "warehouse_read_iam",
+        "component_type": "infrastructure",
+        "criticality": "high"
+      },
+      {
+        "component_id": "bi_metrics_dashboard",
+        "component_type": "dashboard",
+        "criticality": "high"
+      }
+    ],
+    "edges": [
+      {
+        "upstream": "unrelated_upstream_ingest",
+        "downstream": "warehouse_read_iam",
+        "relationship": "feeds_into"
+      },
+      {
+        "upstream": "warehouse_read_iam",
+        "downstream": "bi_metrics_dashboard",
+        "relationship": "authorizes"
+      }
+    ]
+  },
+  "change_history": [
+    {
+      "change_id": "chg-dev13-real",
+      "timestamp": "2026-11-21T09:55:00Z",
+      "change_type": "permission",
+      "component": "warehouse_read_iam",
+      "repository": "org/iam",
+      "revision": "rev-d13-a",
+      "files_changed": [
+        "iam/bi_reader.yaml"
+      ],
+      "summary": "Revoked bigquery.dataViewer IAM permission on dashboard reader"
+    },
+    {
+      "change_id": "chg-dev13-herring",
+      "timestamp": "2026-11-21T10:18:00Z",
+      "change_type": "commit",
+      "component": "unrelated_upstream_ingest",
+      "repository": "org/ingest",
+      "revision": "rev-d13-b",
+      "files_changed": [
+        "README.md"
+      ],
+      "summary": "Updated README comments after incident started"
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-dev13",
+      "timestamp": "2026-11-21T10:08:00Z",
+      "component": "bi_metrics_dashboard",
+      "level": "ERROR",
+      "message": "IAM authentication permission denied (403 forbidden) reading analytics table"
+    }
+  ],
+  "metrics": [
+    {
+      "metric_id": "met-dev13",
+      "name": "ingest_throughput_rps",
+      "component": "unrelated_upstream_ingest",
+      "baseline": {
+        "expected_min": 50.0,
+        "expected_max": 500.0
+      },
+      "datapoints": [
+        {
+          "timestamp": "2026-11-21T10:09:00Z",
+          "value": 210.0
+        }
+      ]
+    }
+  ]
+}

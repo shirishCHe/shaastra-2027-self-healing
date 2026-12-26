@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "dev-12-missing-evidence",
+  "captured_at": "2026-11-20T09:00:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-dev12",
+    "timestamp": "2026-11-20T08:55:00Z",
+    "signal_type": "other",
+    "component": "legacy_erp_bridge",
+    "summary": "Unexplained anomaly reported on legacy_erp_bridge with no attached telemetry"
+  },
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "legacy_erp_bridge",
+        "component_type": "other"
+      }
+    ],
+    "edges": []
+  }
+}

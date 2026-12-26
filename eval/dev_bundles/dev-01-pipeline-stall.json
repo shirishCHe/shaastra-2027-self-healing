@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "dev-01-pipeline-stall",
+  "captured_at": "2026-11-10T08:30:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-dev01",
+    "timestamp": "2026-11-10T08:15:00Z",
+    "signal_type": "freshness_breach",
+    "component": "revenue_kpi_table",
+    "summary": "Freshness SLA breached on revenue_kpi_table after upstream DAG stall"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-dev01",
+      "timestamp": "2026-11-10T08:16:00Z",
+      "component": "revenue_kpi_table",
+      "status": "firing",
+      "severity": "critical",
+      "sla_breached": true,
+      "title": "Revenue KPI table freshness SLA breached (>90m)"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "orders_etl_dag",
+        "component_type": "pipeline",
+        "criticality": "high"
+      },
+      {
+        "component_id": "revenue_kpi_table",
+        "component_type": "dataset",
+        "criticality": "critical"
+      }
+    ],
+    "edges": [
+      {
+        "upstream": "orders_etl_dag",
+        "downstream": "revenue_kpi_table",
+        "relationship": "writes_to"
+      }
+    ]
+  },
+  "execution_history": [
+    {
+      "run_id": "run-dev01-ok",
+      "component": "orders_etl_dag",
+      "started_at": "2026-11-10T06:00:00Z",
+      "completed_at": "2026-11-10T06:12:00Z",
+      "status": "succeeded",
+      "rows_processed": 182400
+    },
+    {
+      "run_id": "run-dev01-fail",
+      "component": "orders_etl_dag",
+      "started_at": "2026-11-10T07:00:00Z",
+      "completed_at": "2026-11-10T08:05:00Z",
+      "status": "failed",
+      "rows_processed": 0,
+      "error_message": "DAG task dependency timeout waiting for worker heartbeat"
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-dev01",
+      "timestamp": "2026-11-10T08:04:00Z",
+      "component": "orders_etl_dag",
+      "level": "ERROR",
+      "message": "Airflow DAG orders_etl_dag task failed: worker heartbeat timeout after backfill deployment"
+    }
+  ],
+  "change_history": [
+    {
+      "change_id": "chg-dev01",
+      "timestamp": "2026-11-10T06:45:00Z",
+      "change_type": "deployment",
+      "component": "orders_etl_dag",
+      "repository": "org/data-pipelines",
+      "revision": "rev-d01",
+      "files_changed": [
+        "dags/orders_etl_dag.py"
+      ],
+      "summary": "Deployed updated Airflow DAG concurrency and task sensor timeout"
+    }
+  ],
+  "configs_and_code": [
+    {
+      "artifact_id": "art-dev01",
+      "path": "dags/orders_etl_dag.py",
+      "component": "orders_etl_dag",
+      "language_or_format": "python",
+      "content": "DAG_CONCURRENCY = 1\nTASK_TIMEOUT_SECONDS = 30\n"
+    }
+  ]
+}

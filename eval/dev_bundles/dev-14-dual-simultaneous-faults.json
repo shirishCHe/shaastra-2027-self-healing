@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "dev-14-dual-simultaneous-faults",
+  "captured_at": "2026-11-22T11:30:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-dev14",
+    "timestamp": "2026-11-22T11:15:00Z",
+    "signal_type": "sla_breach",
+    "component": "unified_risk_dashboard",
+    "summary": "Unified risk dashboard degraded by both schema violation and partner API 429 rate limits"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-dev14-a",
+      "timestamp": "2026-11-22T11:15:00Z",
+      "component": "unified_risk_dashboard",
+      "status": "firing",
+      "severity": "critical",
+      "sla_breached": true,
+      "title": "Risk dashboard schema & API failures"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "payments_schema_feed",
+        "component_type": "ingestion",
+        "criticality": "high"
+      },
+      {
+        "component_id": "fraud_scoring_api",
+        "component_type": "api",
+        "criticality": "high"
+      },
+      {
+        "component_id": "unified_risk_dashboard",
+        "component_type": "dashboard",
+        "criticality": "critical"
+      }
+    ],
+    "edges": [
+      {
+        "upstream": "payments_schema_feed",
+        "downstream": "unified_risk_dashboard",
+        "relationship": "feeds_into"
+      },
+      {
+        "upstream": "fraud_scoring_api",
+        "downstream": "unified_risk_dashboard",
+        "relationship": "feeds_into"
+      }
+    ]
+  },
+  "change_history": [
+    {
+      "change_id": "chg-dev14-1",
+      "timestamp": "2026-11-22T10:50:00Z",
+      "change_type": "schema",
+      "component": "payments_schema_feed",
+      "repository": "org/payments",
+      "revision": "rev-d14-1",
+      "files_changed": [
+        "schema/payments.json"
+      ],
+      "summary": "Dropped currency_iso field from payments schema contract"
+    },
+    {
+      "change_id": "chg-dev14-2",
+      "timestamp": "2026-11-22T10:55:00Z",
+      "change_type": "dependency_upgrade",
+      "component": "fraud_scoring_api",
+      "repository": "org/fraud",
+      "revision": "rev-d14-2",
+      "files_changed": [
+        "client/fraud_api.yaml"
+      ],
+      "summary": "Disabled client-side rate limiter causing burst requests"
+    }
+  ],
+  "source_data_profiles": [
+    {
+      "profile_id": "prof-dev14",
+      "component": "payments_schema_feed",
+      "dataset": "payments_schema_feed",
+      "timestamp": "2026-11-22T11:05:00Z",
+      "row_count": 15000,
+      "contract_violations": [
+        "missing column currency_iso"
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-dev14-1",
+      "timestamp": "2026-11-22T11:06:00Z",
+      "component": "payments_schema_feed",
+      "level": "ERROR",
+      "message": "Schema contract violation: missing column currency_iso"
+    },
+    {
+      "log_id": "log-dev14-2",
+      "timestamp": "2026-11-22T11:07:00Z",
+      "component": "fraud_scoring_api",
+      "level": "ERROR",
+      "message": "HTTP 429 rate limit exceeded calling external fraud scoring API"
+    }
+  ]
+}

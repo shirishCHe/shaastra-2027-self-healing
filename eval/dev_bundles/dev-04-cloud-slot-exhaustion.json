@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "dev-04-cloud-slot-exhaustion",
+  "captured_at": "2026-11-13T11:30:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-dev04",
+    "timestamp": "2026-11-13T11:15:00Z",
+    "signal_type": "metric_anomaly",
+    "component": "warehouse_query_runner",
+    "summary": "GCP BigQuery slot queue latency surged due to regional cloud quota exhaustion"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-dev04",
+      "timestamp": "2026-11-13T11:16:00Z",
+      "component": "warehouse_query_runner",
+      "status": "firing",
+      "severity": "critical",
+      "sla_breached": true,
+      "title": "GCP BigQuery slot quota exceeded"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "eu_analytics_reservation",
+        "component_type": "infrastructure",
+        "criticality": "critical"
+      },
+      {
+        "component_id": "warehouse_query_runner",
+        "component_type": "service",
+        "criticality": "high"
+      }
+    ],
+    "edges": [
+      {
+        "upstream": "eu_analytics_reservation",
+        "downstream": "warehouse_query_runner",
+        "relationship": "hosts"
+      }
+    ]
+  },
+  "change_history": [
+    {
+      "change_id": "chg-dev04",
+      "timestamp": "2026-11-13T10:55:00Z",
+      "change_type": "infrastructure",
+      "component": "eu_analytics_reservation",
+      "repository": "org/gcp-infra",
+      "revision": "rev-d04",
+      "files_changed": [
+        "infra/bq_slots.tf"
+      ],
+      "summary": "Reduced GCP BigQuery reservation slot baseline from 2000 to 200"
+    }
+  ],
+  "metrics": [
+    {
+      "metric_id": "met-dev04",
+      "name": "bigquery_slot_utilization",
+      "component": "eu_analytics_reservation",
+      "baseline": {
+        "expected_min": 0.1,
+        "expected_max": 0.75
+      },
+      "datapoints": [
+        {
+          "timestamp": "2026-11-13T11:10:00Z",
+          "value": 1.0
+        }
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-dev04",
+      "timestamp": "2026-11-13T11:11:00Z",
+      "component": "eu_analytics_reservation",
+      "level": "ERROR",
+      "message": "GCP BigQuery cloud service degradation: slot quota exhausted in region europe-west1"
+    }
+  ],
+  "configs_and_code": [
+    {
+      "artifact_id": "art-dev04",
+      "path": "infra/bq_slots.tf",
+      "component": "eu_analytics_reservation",
+      "language_or_format": "hcl",
+      "content": "resource \"google_bigquery_reservation\" \"eu\" { slot_capacity = 200 }"
+    }
+  ]
+}

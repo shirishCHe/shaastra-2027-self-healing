@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "ho-08-source-corrupt-feed",
+  "captured_at": "2026-12-08T15:30:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-ho08",
+    "timestamp": "2026-12-08T15:15:00Z",
+    "signal_type": "data_quality_check",
+    "component": "margin_calc_mart",
+    "summary": "Data quality alert: supplier pricing drop delivered 89% null prices and zero valid records"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-ho08",
+      "timestamp": "2026-12-08T15:16:00Z",
+      "component": "margin_calc_mart",
+      "status": "firing",
+      "severity": "critical",
+      "sla_breached": true,
+      "title": "Supplier pricing feed null spike"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "supplier_pricing_drop",
+        "component_type": "source",
+        "criticality": "high"
+      },
+      {
+        "component_id": "margin_calc_mart",
+        "component_type": "dataset",
+        "criticality": "critical"
+      }
+    ],
+    "edges": [
+      {
+        "upstream": "supplier_pricing_drop",
+        "downstream": "margin_calc_mart",
+        "relationship": "feeds_into"
+      }
+    ]
+  },
+  "source_data_profiles": [
+    {
+      "profile_id": "prof-ho08",
+      "component": "supplier_pricing_drop",
+      "dataset": "supplier_pricing_drop",
+      "timestamp": "2026-12-08T15:10:00Z",
+      "row_count": 0,
+      "schema_fields": [
+        {
+          "name": "wholesale_price",
+          "data_type": "FLOAT64",
+          "null_fraction": 0.89
+        }
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "metric_id": "met-ho08",
+      "name": "null_rate",
+      "component": "supplier_pricing_drop",
+      "baseline": {
+        "expected_min": 0.0,
+        "expected_max": 0.01
+      },
+      "datapoints": [
+        {
+          "timestamp": "2026-12-08T15:11:00Z",
+          "value": 0.89
+        }
+      ]
+    }
+  ],
+  "execution_history": [
+    {
+      "run_id": "run-ho08",
+      "component": "margin_calc_mart",
+      "started_at": "2026-12-08T15:12:00Z",
+      "status": "succeeded",
+      "rows_processed": 0
+    }
+  ]
+}

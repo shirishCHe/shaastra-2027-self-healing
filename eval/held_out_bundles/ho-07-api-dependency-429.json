@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "ho-07-api-dependency-429",
+  "captured_at": "2026-12-07T14:30:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-ho07",
+    "timestamp": "2026-12-07T14:15:00Z",
+    "signal_type": "alert",
+    "component": "delivery_eta_service",
+    "summary": "Geocode vendor gateway returning HTTP 429 rate limit exceeded"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-ho07",
+      "timestamp": "2026-12-07T14:16:00Z",
+      "component": "delivery_eta_service",
+      "status": "firing",
+      "severity": "medium",
+      "sla_breached": false,
+      "title": "Geocode API HTTP 429 rate limit"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "geocode_vendor_gateway",
+        "component_type": "api",
+        "criticality": "medium"
+      },
+      {
+        "component_id": "delivery_eta_service",
+        "component_type": "service",
+        "criticality": "medium"
+      }
+    ],
+    "edges": [
+      {
+        "upstream": "geocode_vendor_gateway",
+        "downstream": "delivery_eta_service",
+        "relationship": "feeds_into"
+      }
+    ]
+  },
+  "change_history": [
+    {
+      "change_id": "chg-ho07",
+      "timestamp": "2026-12-07T13:55:00Z",
+      "change_type": "dependency_upgrade",
+      "component": "geocode_vendor_gateway",
+      "repository": "org/eta",
+      "revision": "rev-h07",
+      "files_changed": [
+        "config/geocode.yaml"
+      ],
+      "summary": "Disabled local geocode cache increasing external API rate"
+    }
+  ],
+  "metrics": [
+    {
+      "metric_id": "met-ho07",
+      "name": "vendor_http_429_fraction",
+      "component": "geocode_vendor_gateway",
+      "baseline": {
+        "expected_min": 0.0,
+        "expected_max": 0.01
+      },
+      "datapoints": [
+        {
+          "timestamp": "2026-12-07T14:12:00Z",
+          "value": 0.72
+        }
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-ho07",
+      "timestamp": "2026-12-07T14:13:00Z",
+      "component": "geocode_vendor_gateway",
+      "level": "ERROR",
+      "message": "HTTP 429 rate limit exceeded from external geocode API endpoint"
+    }
+  ],
+  "configs_and_code": [
+    {
+      "artifact_id": "art-ho07",
+      "path": "config/geocode.yaml",
+      "component": "geocode_vendor_gateway",
+      "language_or_format": "yaml",
+      "content": "cache_enabled: false\n"
+    }
+  ]
+}

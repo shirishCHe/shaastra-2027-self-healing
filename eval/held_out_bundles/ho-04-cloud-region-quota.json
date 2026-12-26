@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "ho-04-cloud-region-quota",
+  "captured_at": "2026-12-04T11:30:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-ho04",
+    "timestamp": "2026-12-04T11:15:00Z",
+    "signal_type": "metric_anomaly",
+    "component": "realtime_click_job",
+    "summary": "GCP Dataflow regional quota exceeded in us-central1"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-ho04",
+      "timestamp": "2026-12-04T11:16:00Z",
+      "component": "realtime_click_job",
+      "status": "firing",
+      "severity": "critical",
+      "sla_breached": true,
+      "title": "GCP Dataflow regional worker quota exhausted"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "us_central_dataflow_quota",
+        "component_type": "infrastructure",
+        "criticality": "critical"
+      },
+      {
+        "component_id": "realtime_click_job",
+        "component_type": "pipeline",
+        "criticality": "high"
+      }
+    ],
+    "edges": [
+      {
+        "upstream": "us_central_dataflow_quota",
+        "downstream": "realtime_click_job",
+        "relationship": "hosts"
+      }
+    ]
+  },
+  "change_history": [
+    {
+      "change_id": "chg-ho04",
+      "timestamp": "2026-12-04T10:55:00Z",
+      "change_type": "infrastructure",
+      "component": "us_central_dataflow_quota",
+      "repository": "org/cloud-quotas",
+      "revision": "rev-h04",
+      "files_changed": [
+        "terraform/dataflow_quota.tf"
+      ],
+      "summary": "Capped GCP Dataflow regional vCPU quota to 16"
+    }
+  ],
+  "metrics": [
+    {
+      "metric_id": "met-ho04",
+      "name": "dataflow_quota_utilization",
+      "component": "us_central_dataflow_quota",
+      "baseline": {
+        "expected_min": 0.1,
+        "expected_max": 0.8
+      },
+      "datapoints": [
+        {
+          "timestamp": "2026-12-04T11:12:00Z",
+          "value": 1.0
+        }
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-ho04",
+      "timestamp": "2026-12-04T11:13:00Z",
+      "component": "us_central_dataflow_quota",
+      "level": "ERROR",
+      "message": "GCP Dataflow cloud service quota exhausted in region us-central1"
+    }
+  ],
+  "configs_and_code": [
+    {
+      "artifact_id": "art-ho04",
+      "path": "terraform/dataflow_quota.tf",
+      "component": "us_central_dataflow_quota",
+      "language_or_format": "hcl",
+      "content": "max_workers_quota = 16\n"
+    }
+  ]
+}

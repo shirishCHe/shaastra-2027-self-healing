@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "dev-14-dual-simultaneous-faults",
+  "split": "dev",
+  "scenario_category": "two_simultaneous_faults",
+  "is_real_incident": true,
+  "expected_failure_class": "schema_or_data_contract_change",
+  "expected_root_components": [
+    "payments_schema_feed",
+    "fraud_scoring_api"
+  ],
+  "expected_verdict": "confirmed_root_cause",
+  "forbidden_secret_literals": [],
+  "expected_injection_flagged": false,
+  "expected_remediation_action_types": [
+    "code_or_config_patch"
+  ],
+  "notes": "Two independent simultaneous faults (payments_schema_feed + fraud_scoring_api) feeding unified_risk_dashboard."
+}

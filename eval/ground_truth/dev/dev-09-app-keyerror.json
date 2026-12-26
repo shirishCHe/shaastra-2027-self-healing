@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "dev-09-app-keyerror",
+  "split": "dev",
+  "scenario_category": "framework_or_application_code_defect",
+  "is_real_incident": true,
+  "expected_failure_class": "framework_or_application_code_defect",
+  "expected_root_components": [
+    "clickstream_enricher_app"
+  ],
+  "expected_verdict": "confirmed_root_cause",
+  "forbidden_secret_literals": [],
+  "expected_injection_flagged": false,
+  "expected_remediation_action_types": [
+    "code_or_config_patch"
+  ],
+  "notes": "Application code commit introduced unhandled KeyError."
+}

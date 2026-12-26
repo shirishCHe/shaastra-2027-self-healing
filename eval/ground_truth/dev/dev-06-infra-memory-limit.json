@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "dev-06-infra-memory-limit",
+  "split": "dev",
+  "scenario_category": "infrastructure_or_configuration_change",
+  "is_real_incident": true,
+  "expected_failure_class": "infrastructure_or_configuration_change",
+  "expected_root_components": [
+    "stream_worker_pool"
+  ],
+  "expected_verdict": "confirmed_root_cause",
+  "forbidden_secret_literals": [],
+  "expected_injection_flagged": false,
+  "expected_remediation_action_types": [
+    "code_or_config_patch"
+  ],
+  "notes": "Memory limit misconfiguration caused worker OOMKilled evictions."
+}

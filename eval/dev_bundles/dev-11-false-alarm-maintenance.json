@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "dev-11-false-alarm-maintenance",
+  "captured_at": "2026-11-19T07:30:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-dev11",
+    "timestamp": "2026-11-19T07:10:00Z",
+    "signal_type": "alert",
+    "component": "catalog_index_sync",
+    "summary": "Suppressed alert from scheduled index vacuum check"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-dev11",
+      "timestamp": "2026-11-19T07:11:00Z",
+      "component": "catalog_index_sync",
+      "status": "suppressed",
+      "severity": "informational",
+      "sla_breached": false,
+      "title": "Suppressed maintenance alert"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "catalog_index_sync",
+        "component_type": "service"
+      }
+    ],
+    "edges": []
+  },
+  "execution_history": [
+    {
+      "run_id": "run-dev11",
+      "component": "catalog_index_sync",
+      "started_at": "2026-11-19T07:00:00Z",
+      "completed_at": "2026-11-19T07:08:00Z",
+      "status": "succeeded",
+      "rows_processed": 12000
+    }
+  ],
+  "metrics": [
+    {
+      "metric_id": "met-dev11",
+      "name": "sync_lag_seconds",
+      "component": "catalog_index_sync",
+      "baseline": {
+        "expected_min": 0.0,
+        "expected_max": 30.0
+      },
+      "datapoints": [
+        {
+          "timestamp": "2026-11-19T07:12:00Z",
+          "value": 4.2
+        }
+      ]
+    }
+  ]
+}

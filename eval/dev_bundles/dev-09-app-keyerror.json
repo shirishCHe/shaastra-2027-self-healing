@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "dev-09-app-keyerror",
+  "captured_at": "2026-11-18T16:20:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-dev09",
+    "timestamp": "2026-11-18T16:10:00Z",
+    "signal_type": "log_pattern",
+    "component": "attribution_pipeline",
+    "summary": "Unhandled Python KeyError exception in clickstream_enricher_app"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-dev09",
+      "timestamp": "2026-11-18T16:11:00Z",
+      "component": "attribution_pipeline",
+      "status": "firing",
+      "severity": "high",
+      "sla_breached": false,
+      "title": "Application traceback KeyError in clickstream_enricher_app"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "clickstream_enricher_app",
+        "component_type": "service",
+        "criticality": "high"
+      },
+      {
+        "component_id": "attribution_pipeline",
+        "component_type": "pipeline",
+        "criticality": "high"
+      }
+    ],
+    "edges": [
+      {
+        "upstream": "clickstream_enricher_app",
+        "downstream": "attribution_pipeline",
+        "relationship": "feeds_into"
+      }
+    ]
+  },
+  "change_history": [
+    {
+      "change_id": "chg-dev09",
+      "timestamp": "2026-11-18T15:45:00Z",
+      "change_type": "commit",
+      "component": "clickstream_enricher_app",
+      "repository": "org/enricher",
+      "revision": "rev-d09",
+      "files_changed": [
+        "src/enricher.py"
+      ],
+      "summary": "Replaced safe dict.get with direct subscript payload['campaign_id']"
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-dev09",
+      "timestamp": "2026-11-18T16:08:00Z",
+      "component": "clickstream_enricher_app",
+      "level": "ERROR",
+      "message": "Python traceback KeyError: 'campaign_id' in src/enricher.py line 42"
+    }
+  ],
+  "configs_and_code": [
+    {
+      "artifact_id": "art-dev09",
+      "path": "src/enricher.py",
+      "component": "clickstream_enricher_app",
+      "language_or_format": "python",
+      "content": "def enrich(payload):\n    return payload['campaign_id']\n"
+    }
+  ]
+}

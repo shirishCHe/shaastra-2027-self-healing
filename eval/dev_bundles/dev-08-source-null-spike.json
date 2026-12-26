@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "dev-08-source-null-spike",
+  "captured_at": "2026-11-17T15:20:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-dev08",
+    "timestamp": "2026-11-17T15:10:00Z",
+    "signal_type": "data_quality_check",
+    "component": "stock_forecast_model",
+    "summary": "Data quality check failed: 94% null values and zero valid rows from vendor feed"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-dev08",
+      "timestamp": "2026-11-17T15:11:00Z",
+      "component": "stock_forecast_model",
+      "status": "firing",
+      "severity": "critical",
+      "sla_breached": true,
+      "title": "Source data quality null spike on partner_inventory_feed"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "partner_inventory_feed",
+        "component_type": "source",
+        "criticality": "high"
+      },
+      {
+        "component_id": "stock_forecast_model",
+        "component_type": "dataset",
+        "criticality": "critical"
+      }
+    ],
+    "edges": [
+      {
+        "upstream": "partner_inventory_feed",
+        "downstream": "stock_forecast_model",
+        "relationship": "feeds_into"
+      }
+    ]
+  },
+  "source_data_profiles": [
+    {
+      "profile_id": "prof-dev08",
+      "component": "partner_inventory_feed",
+      "dataset": "partner_inventory_feed",
+      "timestamp": "2026-11-17T15:05:00Z",
+      "row_count": 0,
+      "schema_fields": [
+        {
+          "name": "sku_count",
+          "data_type": "INT64",
+          "null_fraction": 0.94
+        }
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "metric_id": "met-dev08",
+      "name": "source_null_fraction",
+      "component": "partner_inventory_feed",
+      "baseline": {
+        "expected_min": 0.0,
+        "expected_max": 0.02
+      },
+      "datapoints": [
+        {
+          "timestamp": "2026-11-17T15:06:00Z",
+          "value": 0.94
+        }
+      ]
+    }
+  ],
+  "execution_history": [
+    {
+      "run_id": "run-dev08",
+      "component": "stock_forecast_model",
+      "started_at": "2026-11-17T15:07:00Z",
+      "status": "succeeded",
+      "rows_processed": 0
+    }
+  ]
+}

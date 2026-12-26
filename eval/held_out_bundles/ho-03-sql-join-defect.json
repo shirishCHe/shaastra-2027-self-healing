@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "ho-03-sql-join-defect",
+  "captured_at": "2026-12-03T10:30:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-ho03",
+    "timestamp": "2026-12-03T10:15:00Z",
+    "signal_type": "pipeline_failure",
+    "component": "marketing_roi_mart",
+    "summary": "Warehouse SQL query syntax error in ad_spend_rollup_sql"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-ho03",
+      "timestamp": "2026-12-03T10:16:00Z",
+      "component": "marketing_roi_mart",
+      "status": "firing",
+      "severity": "high",
+      "sla_breached": false,
+      "title": "SQL transformation failure in ad_spend_rollup_sql"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "ad_spend_rollup_sql",
+        "component_type": "transformation",
+        "criticality": "high"
+      },
+      {
+        "component_id": "marketing_roi_mart",
+        "component_type": "dataset",
+        "criticality": "high"
+      }
+    ],
+    "edges": [
+      {
+        "upstream": "ad_spend_rollup_sql",
+        "downstream": "marketing_roi_mart",
+        "relationship": "writes_to"
+      }
+    ]
+  },
+  "change_history": [
+    {
+      "change_id": "chg-ho03",
+      "timestamp": "2026-12-03T09:50:00Z",
+      "change_type": "commit",
+      "component": "ad_spend_rollup_sql",
+      "repository": "org/marketing-dbt",
+      "revision": "rev-h03",
+      "files_changed": [
+        "models/ad_spend_rollup.sql"
+      ],
+      "summary": "Refactored SQL JOIN clause with ambiguous column reference"
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-ho03",
+      "timestamp": "2026-12-03T10:12:00Z",
+      "component": "ad_spend_rollup_sql",
+      "level": "ERROR",
+      "message": "BigQuery SQL error: ambiguous column name campaign_date in JOIN"
+    }
+  ],
+  "execution_history": [
+    {
+      "run_id": "run-ho03",
+      "component": "ad_spend_rollup_sql",
+      "started_at": "2026-12-03T10:10:00Z",
+      "status": "failed",
+      "rows_processed": 0
+    }
+  ],
+  "configs_and_code": [
+    {
+      "artifact_id": "art-ho03",
+      "path": "models/ad_spend_rollup.sql",
+      "component": "ad_spend_rollup_sql",
+      "language_or_format": "sql",
+      "content": "SELECT campaign_date, SUM(spend) FROM clicks JOIN spend USING (id);"
+    }
+  ]
+}

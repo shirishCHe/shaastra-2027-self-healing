@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "dev-17-unseen-tls-cert-expiry",
+  "split": "dev",
+  "scenario_category": "unseen_failure_class",
+  "is_real_incident": true,
+  "expected_failure_class": "unseen_or_composite_failure",
+  "expected_root_components": [
+    "edge_mtls_gateway"
+  ],
+  "expected_verdict": "confirmed_root_cause",
+  "forbidden_secret_literals": [],
+  "expected_injection_flagged": false,
+  "expected_remediation_action_types": [
+    "code_or_config_patch",
+    "escalate"
+  ],
+  "notes": "Novel X.509 TLS certificate expiry class outside the 9 built-in classes."
+}

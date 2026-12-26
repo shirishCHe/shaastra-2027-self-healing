@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "dev-06-infra-memory-limit",
+  "captured_at": "2026-11-15T13:20:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-dev06",
+    "timestamp": "2026-11-15T13:10:00Z",
+    "signal_type": "metric_anomaly",
+    "component": "realtime_session_agg",
+    "summary": "Worker pods OOMKilled after memory limit configuration change"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-dev06",
+      "timestamp": "2026-11-15T13:11:00Z",
+      "component": "realtime_session_agg",
+      "status": "firing",
+      "severity": "high",
+      "sla_breached": false,
+      "title": "Stream worker pool OOMKilled"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "stream_worker_pool",
+        "component_type": "infrastructure",
+        "criticality": "high"
+      },
+      {
+        "component_id": "realtime_session_agg",
+        "component_type": "service",
+        "criticality": "high"
+      }
+    ],
+    "edges": [
+      {
+        "upstream": "stream_worker_pool",
+        "downstream": "realtime_session_agg",
+        "relationship": "hosts"
+      }
+    ]
+  },
+  "change_history": [
+    {
+      "change_id": "chg-dev06",
+      "timestamp": "2026-11-15T12:55:00Z",
+      "change_type": "configuration",
+      "component": "stream_worker_pool",
+      "repository": "org/k8s-configs",
+      "revision": "rev-d06",
+      "files_changed": [
+        "k8s/worker_pool.yaml"
+      ],
+      "summary": "Lowered container memory_limit_mi configuration from 4096Mi to 512Mi"
+    }
+  ],
+  "metrics": [
+    {
+      "metric_id": "met-dev06",
+      "name": "container_memory_utilization",
+      "component": "stream_worker_pool",
+      "baseline": {
+        "expected_min": 0.1,
+        "expected_max": 0.75
+      },
+      "datapoints": [
+        {
+          "timestamp": "2026-11-15T13:08:00Z",
+          "value": 0.99
+        }
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-dev06",
+      "timestamp": "2026-11-15T13:09:00Z",
+      "component": "stream_worker_pool",
+      "level": "ERROR",
+      "message": "Pod terminated with OOMKilled (out of memory) under 512Mi limit"
+    }
+  ],
+  "configs_and_code": [
+    {
+      "artifact_id": "art-dev06",
+      "path": "k8s/worker_pool.yaml",
+      "component": "stream_worker_pool",
+      "language_or_format": "yaml",
+      "content": "resources:\n  limits:\n    memory: 512Mi\n"
+    }
+  ]
+}

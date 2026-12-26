@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "ho-05-auth-token-scope",
+  "captured_at": "2026-12-05T12:30:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-ho05",
+    "timestamp": "2026-12-05T12:15:00Z",
+    "signal_type": "log_pattern",
+    "component": "partner_export_daemon",
+    "summary": "OAuth token scope unauthorized (403 forbidden) on partner export"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-ho05",
+      "timestamp": "2026-12-05T12:16:00Z",
+      "component": "partner_export_daemon",
+      "status": "firing",
+      "severity": "high",
+      "sla_breached": false,
+      "title": "Partner export OAuth 403 unauthorized"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "oauth_service_binding",
+        "component_type": "infrastructure",
+        "criticality": "high"
+      },
+      {
+        "component_id": "partner_export_daemon",
+        "component_type": "service",
+        "criticality": "high"
+      }
+    ],
+    "edges": [
+      {
+        "upstream": "oauth_service_binding",
+        "downstream": "partner_export_daemon",
+        "relationship": "authorizes"
+      }
+    ]
+  },
+  "change_history": [
+    {
+      "change_id": "chg-ho05",
+      "timestamp": "2026-12-05T11:55:00Z",
+      "change_type": "permission",
+      "component": "oauth_service_binding",
+      "repository": "org/auth-scopes",
+      "revision": "rev-h05",
+      "files_changed": [
+        "iam/oauth_scopes.yaml"
+      ],
+      "summary": "Removed export.write OAuth scope from daemon IAM binding"
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-ho05",
+      "timestamp": "2026-12-05T12:12:00Z",
+      "component": "partner_export_daemon",
+      "level": "ERROR",
+      "message": "Authentication error 403 forbidden: OAuth token missing export.write permission"
+    }
+  ],
+  "configs_and_code": [
+    {
+      "artifact_id": "art-ho05",
+      "path": "iam/oauth_scopes.yaml",
+      "component": "oauth_service_binding",
+      "language_or_format": "yaml",
+      "content": "scopes:\n  - export.read\n"
+    }
+  ]
+}

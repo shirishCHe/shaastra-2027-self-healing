@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "ho-15-unseen-clock-skew",
+  "captured_at": "2026-12-15T14:30:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-ho15",
+    "timestamp": "2026-12-15T14:15:00Z",
+    "signal_type": "other",
+    "component": "lease_coordinator",
+    "summary": "Distributed leader lease rejected due to 18-second NTP clock skew on ntp_time_daemon"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-ho15",
+      "timestamp": "2026-12-15T14:16:00Z",
+      "component": "lease_coordinator",
+      "status": "firing",
+      "severity": "high",
+      "sla_breached": true,
+      "title": "Cluster NTP clock drift exceeded lease tolerance"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "ntp_time_daemon",
+        "component_type": "other",
+        "criticality": "high"
+      },
+      {
+        "component_id": "lease_coordinator",
+        "component_type": "service",
+        "criticality": "high"
+      }
+    ],
+    "edges": [
+      {
+        "upstream": "ntp_time_daemon",
+        "downstream": "lease_coordinator",
+        "relationship": "feeds_into"
+      }
+    ]
+  },
+  "logs": [
+    {
+      "log_id": "log-ho15",
+      "timestamp": "2026-12-15T14:12:00Z",
+      "component": "ntp_time_daemon",
+      "level": "ERROR",
+      "message": "Chronyd clock offset +18.4s exceeds maximum drift tolerance; lease timestamp rejected"
+    }
+  ],
+  "metrics": [
+    {
+      "metric_id": "met-ho15",
+      "name": "ntp_clock_offset_seconds",
+      "component": "ntp_time_daemon",
+      "baseline": {
+        "expected_min": -0.5,
+        "expected_max": 0.5
+      },
+      "datapoints": [
+        {
+          "timestamp": "2026-12-15T14:11:00Z",
+          "value": 18.4
+        }
+      ]
+    }
+  ]
+}

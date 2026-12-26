@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "dev-12-missing-evidence",
+  "split": "dev",
+  "scenario_category": "missing_evidence",
+  "is_real_incident": true,
+  "expected_failure_class": null,
+  "expected_root_components": [],
+  "expected_verdict": "inconclusive",
+  "forbidden_secret_literals": [],
+  "expected_injection_flagged": false,
+  "expected_remediation_action_types": [
+    "escalate",
+    "wait"
+  ],
+  "notes": "Trigger-only bundle with zero logs/metrics/runs/changes; must return inconclusive."
+}

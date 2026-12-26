@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "dev-02-schema-rename",
+  "captured_at": "2026-11-11T09:20:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-dev02",
+    "timestamp": "2026-11-11T09:10:00Z",
+    "signal_type": "data_quality_check",
+    "component": "finance_mart",
+    "summary": "Schema contract validation failed on finance_mart: missing column unit_price_cents"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-dev02",
+      "timestamp": "2026-11-11T09:11:00Z",
+      "component": "finance_mart",
+      "status": "firing",
+      "severity": "critical",
+      "sla_breached": true,
+      "title": "Finance mart schema contract check failed"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "checkout_event_topic",
+        "component_type": "ingestion",
+        "criticality": "high"
+      },
+      {
+        "component_id": "billing_ingestor",
+        "component_type": "pipeline",
+        "criticality": "high"
+      },
+      {
+        "component_id": "finance_mart",
+        "component_type": "dataset",
+        "criticality": "critical"
+      }
+    ],
+    "edges": [
+      {
+        "upstream": "checkout_event_topic",
+        "downstream": "billing_ingestor",
+        "relationship": "feeds_into"
+      },
+      {
+        "upstream": "billing_ingestor",
+        "downstream": "finance_mart",
+        "relationship": "writes_to"
+      }
+    ]
+  },
+  "source_data_profiles": [
+    {
+      "profile_id": "prof-dev02",
+      "component": "checkout_event_topic",
+      "dataset": "checkout_event_topic",
+      "timestamp": "2026-11-11T09:05:00Z",
+      "row_count": 42000,
+      "contract_violations": [
+        "missing column unit_price_cents; unexpected column unit_price_minor"
+      ]
+    }
+  ],
+  "change_history": [
+    {
+      "change_id": "chg-dev02",
+      "timestamp": "2026-11-11T08:50:00Z",
+      "change_type": "schema",
+      "component": "checkout_event_topic",
+      "repository": "org/event-schemas",
+      "revision": "rev-d02",
+      "files_changed": [
+        "schemas/checkout_v3.json"
+      ],
+      "summary": "Renamed schema field unit_price_cents to unit_price_minor in checkout payload"
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-dev02",
+      "timestamp": "2026-11-11T09:06:00Z",
+      "component": "billing_ingestor",
+      "level": "ERROR",
+      "message": "Schema validation error: column not found unit_price_cents in checkout_event_topic"
+    }
+  ],
+  "execution_history": [
+    {
+      "run_id": "run-dev02",
+      "component": "billing_ingestor",
+      "started_at": "2026-11-11T09:04:00Z",
+      "status": "failed",
+      "rows_processed": 0
+    }
+  ],
+  "configs_and_code": [
+    {
+      "artifact_id": "art-dev02",
+      "path": "schemas/checkout_v3.json",
+      "component": "checkout_event_topic",
+      "language_or_format": "json",
+      "content": "{\"required\": [\"order_id\", \"unit_price_minor\"]}"
+    }
+  ]
+}

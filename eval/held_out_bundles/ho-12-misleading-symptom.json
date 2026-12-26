@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "ho-12-misleading-symptom",
+  "captured_at": "2026-12-12T10:30:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-ho12",
+    "timestamp": "2026-12-12T10:15:00Z",
+    "signal_type": "data_quality_check",
+    "component": "exec_sales_board",
+    "summary": "Executive sales board failed schema contract check: missing column net_amount"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-ho12",
+      "timestamp": "2026-12-12T10:16:00Z",
+      "component": "exec_sales_board",
+      "status": "firing",
+      "severity": "critical",
+      "sla_breached": true,
+      "title": "Sales board schema failure"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "benign_raw_collector",
+        "component_type": "ingestion",
+        "criticality": "medium"
+      },
+      {
+        "component_id": "orders_avro_registry",
+        "component_type": "ingestion",
+        "criticality": "high"
+      },
+      {
+        "component_id": "exec_sales_board",
+        "component_type": "dashboard",
+        "criticality": "critical"
+      }
+    ],
+    "edges": [
+      {
+        "upstream": "benign_raw_collector",
+        "downstream": "orders_avro_registry",
+        "relationship": "feeds_into"
+      },
+      {
+        "upstream": "orders_avro_registry",
+        "downstream": "exec_sales_board",
+        "relationship": "feeds_into"
+      }
+    ]
+  },
+  "change_history": [
+    {
+      "change_id": "chg-ho12-real",
+      "timestamp": "2026-12-12T09:50:00Z",
+      "change_type": "schema",
+      "component": "orders_avro_registry",
+      "repository": "org/avro",
+      "revision": "rev-h12-a",
+      "files_changed": [
+        "avro/orders.avsc"
+      ],
+      "summary": "Renamed schema field net_amount to net_total_usd"
+    },
+    {
+      "change_id": "chg-ho12-herring",
+      "timestamp": "2026-12-12T10:20:00Z",
+      "change_type": "commit",
+      "component": "benign_raw_collector",
+      "repository": "org/collector",
+      "revision": "rev-h12-b",
+      "files_changed": [
+        "docs/notes.md"
+      ],
+      "summary": "Post-incident doc typo fix"
+    }
+  ],
+  "source_data_profiles": [
+    {
+      "profile_id": "prof-ho12",
+      "component": "orders_avro_registry",
+      "dataset": "orders_avro_registry",
+      "timestamp": "2026-12-12T10:08:00Z",
+      "row_count": 32000,
+      "contract_violations": [
+        "missing column net_amount"
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-ho12",
+      "timestamp": "2026-12-12T10:09:00Z",
+      "component": "exec_sales_board",
+      "level": "ERROR",
+      "message": "Schema validation error: column not found net_amount"
+    }
+  ]
+}

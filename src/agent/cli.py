@@ -30,6 +30,7 @@ def execute_bundle(
     registry: PlaybookRegistry | None = None,
     fixed_timestamp: str | None = None,
     validate_input: bool = True,
+    allowed_roots: Sequence[str | Path] | None = None,
 ) -> OrchestratorResult:
     """Run Level 01 RCA on a bundle file, validate all JSON contracts, and emit the 4 outputs."""
     repo_root = _default_repo_root()
@@ -46,12 +47,18 @@ def execute_bundle(
         else (repo_root / "contracts").resolve()
     )
 
+    effective_allowed_roots = (
+        [Path(p).resolve() for p in allowed_roots]
+        if allowed_roots is not None
+        else [repo_root, resolved_bundle.parent]
+    )
+
     config = RunConfig.from_yaml(resolved_config) if resolved_config.exists() else RunConfig()
     orchestrator = IncidentOrchestrator(
         config=config,
         registry=registry if registry is not None else create_default_registry(),
         workspace_root=repo_root,
-        allowed_roots=[repo_root, resolved_bundle.parent],
+        allowed_roots=effective_allowed_roots,
         fixed_timestamp=fixed_timestamp,
     )
 

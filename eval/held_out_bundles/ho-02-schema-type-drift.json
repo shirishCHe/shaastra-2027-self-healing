@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "ho-02-schema-type-drift",
+  "captured_at": "2026-12-02T09:30:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-ho02",
+    "timestamp": "2026-12-02T09:15:00Z",
+    "signal_type": "data_quality_check",
+    "component": "fleet_telemetry_loader",
+    "summary": "Data contract type mismatch on iot_sensor_stream: altitude changed from FLOAT to STRING"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-ho02",
+      "timestamp": "2026-12-02T09:16:00Z",
+      "component": "fleet_telemetry_loader",
+      "status": "firing",
+      "severity": "high",
+      "sla_breached": true,
+      "title": "Fleet telemetry schema contract violation"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "iot_sensor_stream",
+        "component_type": "ingestion",
+        "criticality": "high"
+      },
+      {
+        "component_id": "fleet_telemetry_loader",
+        "component_type": "pipeline",
+        "criticality": "high"
+      }
+    ],
+    "edges": [
+      {
+        "upstream": "iot_sensor_stream",
+        "downstream": "fleet_telemetry_loader",
+        "relationship": "feeds_into"
+      }
+    ]
+  },
+  "change_history": [
+    {
+      "change_id": "chg-ho02",
+      "timestamp": "2026-12-02T08:50:00Z",
+      "change_type": "schema",
+      "component": "iot_sensor_stream",
+      "repository": "org/iot-contracts",
+      "revision": "rev-h02",
+      "files_changed": [
+        "contracts/sensor.avsc"
+      ],
+      "summary": "Changed Avro schema type of altitude from double to string"
+    }
+  ],
+  "source_data_profiles": [
+    {
+      "profile_id": "prof-ho02",
+      "component": "iot_sensor_stream",
+      "dataset": "iot_sensor_stream",
+      "timestamp": "2026-12-02T09:10:00Z",
+      "row_count": 90000,
+      "contract_violations": [
+        "type mismatch on column altitude: expected FLOAT got STRING"
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-ho02",
+      "timestamp": "2026-12-02T09:11:00Z",
+      "component": "fleet_telemetry_loader",
+      "level": "ERROR",
+      "message": "Schema contract deserialization failed for field altitude"
+    }
+  ],
+  "configs_and_code": [
+    {
+      "artifact_id": "art-ho02",
+      "path": "contracts/sensor.avsc",
+      "component": "iot_sensor_stream",
+      "language_or_format": "json",
+      "content": "{\"fields\": [{\"name\": \"altitude\", \"type\": \"string\"}]}"
+    }
+  ]
+}

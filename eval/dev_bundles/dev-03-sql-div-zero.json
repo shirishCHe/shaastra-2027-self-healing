@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "dev-03-sql-div-zero",
+  "captured_at": "2026-11-12T10:30:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-dev03",
+    "timestamp": "2026-11-12T10:15:00Z",
+    "signal_type": "pipeline_failure",
+    "component": "executive_growth_bi",
+    "summary": "SQL transformation query failed with division by zero in cohort retention model"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-dev03",
+      "timestamp": "2026-11-12T10:16:00Z",
+      "component": "executive_growth_bi",
+      "status": "firing",
+      "severity": "high",
+      "sla_breached": false,
+      "title": "Cohort retention SQL model failed"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "cohort_retention_sql",
+        "component_type": "transformation",
+        "criticality": "high"
+      },
+      {
+        "component_id": "executive_growth_bi",
+        "component_type": "dashboard",
+        "criticality": "medium"
+      }
+    ],
+    "edges": [
+      {
+        "upstream": "cohort_retention_sql",
+        "downstream": "executive_growth_bi",
+        "relationship": "feeds_into"
+      }
+    ]
+  },
+  "change_history": [
+    {
+      "change_id": "chg-dev03",
+      "timestamp": "2026-11-12T09:40:00Z",
+      "change_type": "commit",
+      "component": "cohort_retention_sql",
+      "repository": "org/dbt-models",
+      "revision": "rev-d03",
+      "files_changed": [
+        "models/cohort_retention.sql"
+      ],
+      "summary": "Removed SAFE_DIVIDE wrapper in SQL CTE ratio calculation"
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-dev03",
+      "timestamp": "2026-11-12T10:12:00Z",
+      "component": "cohort_retention_sql",
+      "level": "ERROR",
+      "message": "BigQuery SQL query failed: division by zero in cohort_retention.sql CTE"
+    }
+  ],
+  "execution_history": [
+    {
+      "run_id": "run-dev03",
+      "component": "cohort_retention_sql",
+      "started_at": "2026-11-12T10:10:00Z",
+      "status": "failed",
+      "rows_processed": 0
+    }
+  ],
+  "configs_and_code": [
+    {
+      "artifact_id": "art-dev03",
+      "path": "models/cohort_retention.sql",
+      "component": "cohort_retention_sql",
+      "language_or_format": "sql",
+      "content": "SELECT cohort_day, retained_users / total_users AS retention_rate FROM base_cte;"
+    }
+  ]
+}

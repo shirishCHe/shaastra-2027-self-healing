@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "ho-06-infra-cpu-throttle",
+  "captured_at": "2026-12-06T13:30:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-ho06",
+    "timestamp": "2026-12-06T13:15:00Z",
+    "signal_type": "metric_anomaly",
+    "component": "product_search_api",
+    "summary": "Search indexer cluster CPU throttled after container config limit edit"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-ho06",
+      "timestamp": "2026-12-06T13:16:00Z",
+      "component": "product_search_api",
+      "status": "firing",
+      "severity": "high",
+      "sla_breached": false,
+      "title": "Search indexer cluster CPU throttling >95%"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "search_indexer_cluster",
+        "component_type": "infrastructure",
+        "criticality": "high"
+      },
+      {
+        "component_id": "product_search_api",
+        "component_type": "service",
+        "criticality": "high"
+      }
+    ],
+    "edges": [
+      {
+        "upstream": "search_indexer_cluster",
+        "downstream": "product_search_api",
+        "relationship": "hosts"
+      }
+    ]
+  },
+  "change_history": [
+    {
+      "change_id": "chg-ho06",
+      "timestamp": "2026-12-06T12:55:00Z",
+      "change_type": "configuration",
+      "component": "search_indexer_cluster",
+      "repository": "org/helm-charts",
+      "revision": "rev-h06",
+      "files_changed": [
+        "helm/indexer/values.yaml"
+      ],
+      "summary": "Reduced CPU limit configuration from 4000m to 250m"
+    }
+  ],
+  "metrics": [
+    {
+      "metric_id": "met-ho06",
+      "name": "cpu_throttled_ratio",
+      "component": "search_indexer_cluster",
+      "baseline": {
+        "expected_min": 0.0,
+        "expected_max": 0.1
+      },
+      "datapoints": [
+        {
+          "timestamp": "2026-12-06T13:12:00Z",
+          "value": 0.97
+        }
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-ho06",
+      "timestamp": "2026-12-06T13:13:00Z",
+      "component": "search_indexer_cluster",
+      "level": "ERROR",
+      "message": "Kubernetes pod throttled by cgroup CPU limit 250m causing request timeouts"
+    }
+  ],
+  "configs_and_code": [
+    {
+      "artifact_id": "art-ho06",
+      "path": "helm/indexer/values.yaml",
+      "component": "search_indexer_cluster",
+      "language_or_format": "yaml",
+      "content": "resources:\n  limits:\n    cpu: 250m\n"
+    }
+  ]
+}

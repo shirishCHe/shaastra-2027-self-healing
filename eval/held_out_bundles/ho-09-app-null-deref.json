@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "ho-09-app-null-deref",
+  "captured_at": "2026-12-09T16:30:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-ho09",
+    "timestamp": "2026-12-09T16:15:00Z",
+    "signal_type": "log_pattern",
+    "component": "billing_dispatch_queue",
+    "summary": "Unhandled AttributeError traceback in invoice_pdf_worker_app"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-ho09",
+      "timestamp": "2026-12-09T16:16:00Z",
+      "component": "billing_dispatch_queue",
+      "status": "firing",
+      "severity": "high",
+      "sla_breached": false,
+      "title": "Invoice worker unhandled Python exception"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "invoice_pdf_worker_app",
+        "component_type": "service",
+        "criticality": "high"
+      },
+      {
+        "component_id": "billing_dispatch_queue",
+        "component_type": "pipeline",
+        "criticality": "high"
+      }
+    ],
+    "edges": [
+      {
+        "upstream": "invoice_pdf_worker_app",
+        "downstream": "billing_dispatch_queue",
+        "relationship": "feeds_into"
+      }
+    ]
+  },
+  "change_history": [
+    {
+      "change_id": "chg-ho09",
+      "timestamp": "2026-12-09T15:50:00Z",
+      "change_type": "commit",
+      "component": "invoice_pdf_worker_app",
+      "repository": "org/invoice-app",
+      "revision": "rev-h09",
+      "files_changed": [
+        "app/render_pdf.py"
+      ],
+      "summary": "Removed None check on optional tax_profile object"
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-ho09",
+      "timestamp": "2026-12-09T16:12:00Z",
+      "component": "invoice_pdf_worker_app",
+      "level": "ERROR",
+      "message": "Python traceback AttributeError: 'NoneType' object has no attribute 'vat_code' in app/render_pdf.py"
+    }
+  ],
+  "configs_and_code": [
+    {
+      "artifact_id": "art-ho09",
+      "path": "app/render_pdf.py",
+      "component": "invoice_pdf_worker_app",
+      "language_or_format": "python",
+      "content": "def vat_line(inv):\n    return inv.tax_profile.vat_code\n"
+    }
+  ]
+}

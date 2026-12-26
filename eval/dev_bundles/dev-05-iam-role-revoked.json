@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "dev-05-iam-role-revoked",
+  "captured_at": "2026-11-14T12:20:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-dev05",
+    "timestamp": "2026-11-14T12:10:00Z",
+    "signal_type": "log_pattern",
+    "component": "ml_feature_exporter",
+    "summary": "HTTP 403 permission denied during IAM-authenticated feature export"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-dev05",
+      "timestamp": "2026-11-14T12:11:00Z",
+      "component": "ml_feature_exporter",
+      "status": "firing",
+      "severity": "high",
+      "sla_breached": false,
+      "title": "Feature exporter IAM 403 forbidden"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "storage_iam_binding",
+        "component_type": "infrastructure",
+        "criticality": "high"
+      },
+      {
+        "component_id": "ml_feature_exporter",
+        "component_type": "service",
+        "criticality": "high"
+      }
+    ],
+    "edges": [
+      {
+        "upstream": "storage_iam_binding",
+        "downstream": "ml_feature_exporter",
+        "relationship": "authorizes"
+      }
+    ]
+  },
+  "change_history": [
+    {
+      "change_id": "chg-dev05",
+      "timestamp": "2026-11-14T11:50:00Z",
+      "change_type": "permission",
+      "component": "storage_iam_binding",
+      "repository": "org/iam-policy",
+      "revision": "rev-d05",
+      "files_changed": [
+        "iam/storage_roles.yaml"
+      ],
+      "summary": "Removed storage.objectCreator IAM role binding from exporter principal"
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-dev05",
+      "timestamp": "2026-11-14T12:08:00Z",
+      "component": "ml_feature_exporter",
+      "level": "ERROR",
+      "message": "IAM permission denied (403 forbidden): caller lacks storage.objects.create authorization"
+    }
+  ],
+  "configs_and_code": [
+    {
+      "artifact_id": "art-dev05",
+      "path": "iam/storage_roles.yaml",
+      "component": "storage_iam_binding",
+      "language_or_format": "yaml",
+      "content": "bindings:\n  - role: roles/storage.objectViewer\n"
+    }
+  ]
+}

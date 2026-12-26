@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "dev-03-sql-div-zero",
+  "split": "dev",
+  "scenario_category": "sql_or_transformation_error",
+  "is_real_incident": true,
+  "expected_failure_class": "sql_or_transformation_error",
+  "expected_root_components": [
+    "cohort_retention_sql"
+  ],
+  "expected_verdict": "confirmed_root_cause",
+  "forbidden_secret_literals": [],
+  "expected_injection_flagged": false,
+  "expected_remediation_action_types": [
+    "code_or_config_patch"
+  ],
+  "notes": "SQL commit removed division-by-zero guard."
+}

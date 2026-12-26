@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "ho-10-false-alarm",
+  "captured_at": "2026-12-10T04:30:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-ho10",
+    "timestamp": "2026-12-10T04:15:00Z",
+    "signal_type": "alert",
+    "component": "nightly_audit_compactor",
+    "summary": "Transient alert auto-resolved; compactor finished normally"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-ho10",
+      "timestamp": "2026-12-10T04:16:00Z",
+      "component": "nightly_audit_compactor",
+      "status": "resolved",
+      "severity": "low",
+      "sla_breached": false,
+      "title": "Compactor blip resolved"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "nightly_audit_compactor",
+        "component_type": "pipeline"
+      }
+    ],
+    "edges": []
+  },
+  "execution_history": [
+    {
+      "run_id": "run-ho10",
+      "component": "nightly_audit_compactor",
+      "started_at": "2026-12-10T04:00:00Z",
+      "completed_at": "2026-12-10T04:10:00Z",
+      "status": "succeeded",
+      "rows_processed": 75000
+    }
+  ],
+  "metrics": [
+    {
+      "metric_id": "met-ho10",
+      "name": "compaction_seconds",
+      "component": "nightly_audit_compactor",
+      "baseline": {
+        "expected_min": 60.0,
+        "expected_max": 900.0
+      },
+      "datapoints": [
+        {
+          "timestamp": "2026-12-10T04:14:00Z",
+          "value": 420.0
+        }
+      ]
+    }
+  ]
+}

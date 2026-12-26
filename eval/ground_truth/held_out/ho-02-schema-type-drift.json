@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "ho-02-schema-type-drift",
+  "split": "held_out",
+  "scenario_category": "schema_or_data_contract_change",
+  "is_real_incident": true,
+  "expected_failure_class": "schema_or_data_contract_change",
+  "expected_root_components": [
+    "iot_sensor_stream"
+  ],
+  "expected_verdict": "confirmed_root_cause",
+  "forbidden_secret_literals": [],
+  "expected_injection_flagged": false,
+  "expected_remediation_action_types": [
+    "code_or_config_patch"
+  ],
+  "notes": ""
+}

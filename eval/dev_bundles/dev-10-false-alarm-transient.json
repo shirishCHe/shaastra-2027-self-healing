@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "dev-10-false-alarm-transient",
+  "captured_at": "2026-11-19T05:30:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-dev10",
+    "timestamp": "2026-11-19T05:10:00Z",
+    "signal_type": "alert",
+    "component": "hourly_billing_rollup",
+    "summary": "Brief latency blip alert auto-resolved within 60 seconds"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-dev10",
+      "timestamp": "2026-11-19T05:11:00Z",
+      "component": "hourly_billing_rollup",
+      "status": "resolved",
+      "severity": "low",
+      "sla_breached": false,
+      "title": "Transient latency spike resolved"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "hourly_billing_rollup",
+        "component_type": "pipeline"
+      }
+    ],
+    "edges": []
+  },
+  "execution_history": [
+    {
+      "run_id": "run-dev10",
+      "component": "hourly_billing_rollup",
+      "started_at": "2026-11-19T05:00:00Z",
+      "completed_at": "2026-11-19T05:09:00Z",
+      "status": "succeeded",
+      "rows_processed": 54000
+    }
+  ],
+  "metrics": [
+    {
+      "metric_id": "met-dev10",
+      "name": "job_duration_seconds",
+      "component": "hourly_billing_rollup",
+      "baseline": {
+        "expected_min": 100.0,
+        "expected_max": 900.0
+      },
+      "datapoints": [
+        {
+          "timestamp": "2026-11-19T05:12:00Z",
+          "value": 510.0
+        }
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-dev10",
+      "timestamp": "2026-11-19T05:09:00Z",
+      "component": "hourly_billing_rollup",
+      "level": "INFO",
+      "message": "Completed rollup cleanly with 54000 rows"
+    }
+  ]
+}

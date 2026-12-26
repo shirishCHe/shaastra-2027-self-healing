@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "dev-17-unseen-tls-cert-expiry",
+  "captured_at": "2026-11-25T14:30:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-dev17",
+    "timestamp": "2026-11-25T14:15:00Z",
+    "signal_type": "other",
+    "component": "telemetry_collector",
+    "summary": "X.509 mutual-TLS leaf certificate expired on edge_mtls_gateway"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-dev17",
+      "timestamp": "2026-11-25T14:16:00Z",
+      "component": "telemetry_collector",
+      "status": "firing",
+      "severity": "critical",
+      "sla_breached": true,
+      "title": "Edge mTLS X.509 leaf certificate expired"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "edge_mtls_gateway",
+        "component_type": "other",
+        "criticality": "critical"
+      },
+      {
+        "component_id": "telemetry_collector",
+        "component_type": "service",
+        "criticality": "high"
+      }
+    ],
+    "edges": [
+      {
+        "upstream": "edge_mtls_gateway",
+        "downstream": "telemetry_collector",
+        "relationship": "feeds_into"
+      }
+    ]
+  },
+  "logs": [
+    {
+      "log_id": "log-dev17",
+      "timestamp": "2026-11-25T14:12:00Z",
+      "component": "edge_mtls_gateway",
+      "level": "ERROR",
+      "message": "x509 certificate has expired or is not yet valid: notAfter=2026-11-25T14:00:00Z"
+    }
+  ],
+  "metrics": [
+    {
+      "metric_id": "met-dev17",
+      "name": "tls_cert_days_remaining",
+      "component": "edge_mtls_gateway",
+      "baseline": {
+        "expected_min": 7.0,
+        "expected_max": 365.0
+      },
+      "datapoints": [
+        {
+          "timestamp": "2026-11-25T14:10:00Z",
+          "value": -0.01
+        }
+      ]
+    }
+  ]
+}

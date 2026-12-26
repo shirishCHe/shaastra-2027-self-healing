@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "dev-07-api-rate-limit",
+  "captured_at": "2026-11-16T14:20:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-dev07",
+    "timestamp": "2026-11-16T14:10:00Z",
+    "signal_type": "alert",
+    "component": "fulfillment_tracker",
+    "summary": "HTTP 429 rate limit errors from shipping partner API dependency"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-dev07",
+      "timestamp": "2026-11-16T14:11:00Z",
+      "component": "fulfillment_tracker",
+      "status": "firing",
+      "severity": "medium",
+      "sla_breached": false,
+      "title": "Partner API HTTP 429 rate limit exceeded"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "shipping_partner_api",
+        "component_type": "api",
+        "criticality": "medium"
+      },
+      {
+        "component_id": "fulfillment_tracker",
+        "component_type": "service",
+        "criticality": "medium"
+      }
+    ],
+    "edges": [
+      {
+        "upstream": "shipping_partner_api",
+        "downstream": "fulfillment_tracker",
+        "relationship": "feeds_into"
+      }
+    ]
+  },
+  "change_history": [
+    {
+      "change_id": "chg-dev07",
+      "timestamp": "2026-11-16T13:50:00Z",
+      "change_type": "dependency_upgrade",
+      "component": "shipping_partner_api",
+      "repository": "org/connectors",
+      "revision": "rev-d07",
+      "files_changed": [
+        "connectors/shipping.yaml"
+      ],
+      "summary": "Upgraded partner HTTP client concurrency from 5 to 80 requests/sec"
+    }
+  ],
+  "metrics": [
+    {
+      "metric_id": "met-dev07",
+      "name": "http_429_rate",
+      "component": "shipping_partner_api",
+      "baseline": {
+        "expected_min": 0.0,
+        "expected_max": 0.01
+      },
+      "datapoints": [
+        {
+          "timestamp": "2026-11-16T14:08:00Z",
+          "value": 0.68
+        }
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-dev07",
+      "timestamp": "2026-11-16T14:09:00Z",
+      "component": "shipping_partner_api",
+      "level": "ERROR",
+      "message": "External partner API returned HTTP 429 rate limit exceeded"
+    }
+  ],
+  "configs_and_code": [
+    {
+      "artifact_id": "art-dev07",
+      "path": "connectors/shipping.yaml",
+      "component": "shipping_partner_api",
+      "language_or_format": "yaml",
+      "content": "max_rps: 80\nretry_backoff: false\n"
+    }
+  ]
+}

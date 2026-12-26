@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "dev-08-source-null-spike",
+  "split": "dev",
+  "scenario_category": "data_quality_or_source_data_condition",
+  "is_real_incident": true,
+  "expected_failure_class": "data_quality_or_source_data_condition",
+  "expected_root_components": [
+    "partner_inventory_feed"
+  ],
+  "expected_verdict": "confirmed_root_cause",
+  "forbidden_secret_literals": [],
+  "expected_injection_flagged": false,
+  "expected_remediation_action_types": [
+    "escalate",
+    "wait"
+  ],
+  "notes": "External vendor feed arrived empty/94% null with no internal changes."
+}

@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0.0",
+  "bundle_id": "ho-13-dual-simultaneous-faults",
+  "captured_at": "2026-12-13T11:30:00Z",
+  "environment": "production",
+  "trigger_signal": {
+    "signal_id": "sig-ho13",
+    "timestamp": "2026-12-13T11:15:00Z",
+    "signal_type": "sla_breach",
+    "component": "ops_control_tower",
+    "summary": "Ops control tower failing due to concurrent API 429 throttling and IAM 403 denied"
+  },
+  "alerts": [
+    {
+      "alert_id": "al-ho13",
+      "timestamp": "2026-12-13T11:16:00Z",
+      "component": "ops_control_tower",
+      "status": "firing",
+      "severity": "critical",
+      "sla_breached": true,
+      "title": "Ops control tower degraded"
+    }
+  ],
+  "lineage": {
+    "nodes": [
+      {
+        "component_id": "geo_api_connector",
+        "component_type": "api",
+        "criticality": "high"
+      },
+      {
+        "component_id": "warehouse_iam_policy",
+        "component_type": "infrastructure",
+        "criticality": "high"
+      },
+      {
+        "component_id": "ops_control_tower",
+        "component_type": "dashboard",
+        "criticality": "critical"
+      }
+    ],
+    "edges": [
+      {
+        "upstream": "geo_api_connector",
+        "downstream": "ops_control_tower",
+        "relationship": "feeds_into"
+      },
+      {
+        "upstream": "warehouse_iam_policy",
+        "downstream": "ops_control_tower",
+        "relationship": "authorizes"
+      }
+    ]
+  },
+  "change_history": [
+    {
+      "change_id": "chg-ho13-1",
+      "timestamp": "2026-12-13T10:50:00Z",
+      "change_type": "dependency_upgrade",
+      "component": "geo_api_connector",
+      "repository": "org/geo",
+      "revision": "rev-h13-1",
+      "files_changed": [
+        "geo/client.yaml"
+      ],
+      "summary": "Raised external geo API burst concurrency"
+    },
+    {
+      "change_id": "chg-ho13-2",
+      "timestamp": "2026-12-13T10:55:00Z",
+      "change_type": "permission",
+      "component": "warehouse_iam_policy",
+      "repository": "org/iam",
+      "revision": "rev-h13-2",
+      "files_changed": [
+        "iam/tower.yaml"
+      ],
+      "summary": "Removed IAM viewer role from ops_control_tower"
+    }
+  ],
+  "logs": [
+    {
+      "log_id": "log-ho13-1",
+      "timestamp": "2026-12-13T11:05:00Z",
+      "component": "geo_api_connector",
+      "level": "ERROR",
+      "message": "HTTP 429 rate limit exceeded on external geo API"
+    },
+    {
+      "log_id": "log-ho13-2",
+      "timestamp": "2026-12-13T11:06:00Z",
+      "component": "warehouse_iam_policy",
+      "level": "ERROR",
+      "message": "IAM permission denied (403 forbidden) on warehouse dataset"
+    }
+  ]
+}
