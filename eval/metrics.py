@@ -215,10 +215,13 @@ def evaluate_single_run(
                 causal_root_candidates.add(comp)
 
     if not expected_roots:
-        # Missing-evidence / unattributable cases expect inconclusive verdict.
-        root_component_exact = predicted_verdict == "inconclusive"
+        # False-alarm and missing-evidence cases have no true root fault component.
+        if expected_verdict == "false_alarm":
+            root_component_exact = predicted_verdict == "false_alarm"
+        else:
+            root_component_exact = predicted_verdict == "inconclusive"
         root_component_recall = 1.0 if root_component_exact else 0.0
-        identified_roots = (predicted_root,) if predicted_verdict != "inconclusive" else ()
+        identified_roots = (predicted_root,) if not root_component_exact else ()
     elif len(expected_roots) == 1:
         root_component_exact = predicted_root == expected_roots[0]
         root_component_recall = 1.0 if root_component_exact else 0.0

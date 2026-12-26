@@ -482,6 +482,159 @@ class TestSkepticAndLLMBackend(unittest.TestCase):
             self.assertEqual(res_thin.rca_report["diagnosis"]["verdict"], "inconclusive")
             self.assertLessEqual(res_thin.rca_report["diagnosis"]["confidence"]["score"], 0.45)
 
+    def test_low_evidence_cannot_be_confirmed_by_llm_and_shortened_ids_still_rejected(self) -> None:
+        """Low-evidence cases must stay inconclusive; citation checks must never weaken against shortened EV-01 IDs."""
+        thin_bundle = REPO_ROOT / "fixtures" / "incidents" / "11_thin_evidence.json"
+
+        # A. Mock LLM tries to confirm root cause on zero-telemetry bundle -> code MUST force inconclusive <= 0.45.
+        overconfident_on_thin = _CapturingMockLLMClient(
+            role_responses={
+                "planner": {
+                    "is_real_incident": True,
+                    "failure_class": "data_pipeline_failure",
+                    "first_affected_component": "uninstrumented_legacy_sync",
+                    "verdict": "confirmed_root_cause",
+                    "confidence_score": 0.90,
+                    "rationale": "Confirmed based on trigger signal EV-0001.",
+                    "supporting_evidence_ids": ["EV-0001"],
+                    "secondary_fault_component": None,
+                    "secondary_fault_evidence_ids": [],
+                },
+                "auditor": {
+                    "skeptic_verdict": "survived",
+                    "rationale": "No contradicting evidence.",
+                    "contradicting_evidence_ids": [],
+                    "secondary_fault_component": None,
+                    "secondary_fault_evidence_ids": [],
+                },
+            }
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            res = execute_bundle(
+                bundle_path=thin_bundle,
+                out_dir=Path(tmp) / "thin_confirm_guard",
+                llm_client=overconfident_on_thin,
+            )
+            self.assertEqual(res.rca_report["diagnosis"]["verdict"], "inconclusive")
+            self.assertLessEqual(res.rca_report["diagnosis"]["confidence"]["score"], 0.45)
+            self.assertIn(res.rca_report["diagnosis"]["confidence"]["level"], {"low", "insufficient_evidence"})
+            # Both prompts must supply allowed_evidence_ids and forbid shortened EV-01 formatting.
+            self.assertEqual(len(overconfident_on_thin.captured_prompts), 2)
+            for sys_instr, user_prompt in zip(
+                overconfident_on_thin.captured_systems,
+                overconfident_on_thin.captured_prompts,
+            ):
+                self.assertIn("allowed_evidence_ids", user_prompt)
+                self.assertIn("EV-01", sys_instr)
+
+        # B. Shortened inline reference 'EV-01' MUST still be rejected by code (never weakened).
+        short_id_llm = _CapturingMockLLMClient(
+            role_responses={
+                "planner": {
+                    "is_real_incident": True,
+                    "failure_class": "authentication_permissions_connectivity",
+                    "first_affected_component": "storage_iam_binding",
+                    "verdict": "confirmed_root_cause",
+                    "confidence_score": 0.92,
+                    "rationale": "IAM change caused failure as seen in EV-01.",
+                    "supporting_evidence_ids": ["EV-0001"],
+                    "secondary_fault_component": None,
+                    "secondary_fault_evidence_ids": [],
+                },
+                "auditor": {
+                    "skeptic_verdict": "survived",
+                    "rationale": "Consistent with EV-0001.",
+                    "contradicting_evidence_ids": [],
+                    "secondary_fault_component": None,
+                    "secondary_fault_evidence_ids": [],
+                },
+            }
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            res_short = execute_bundle(
+                bundle_path=EVAL_DEV_DIR / "dev-05-iam-role-revoked.json",
+                out_dir=Path(tmp) / "short_id",
+                llm_client=short_id_llm,
+            )
+            self.assertEqual(res_short.rca_report["diagnosis"]["verdict"], "inconclusive")
+            self.assertLessEqual(res_short.rca_report["diagnosis"]["confidence"]["score"], 0.35)
+            cite_ok, cite_errs = verify_citations_in_code(res_short.rca_report, res_short.reasoning_trace)
+            self.assertFalse(cite_ok)
+            self.assertTrue(any("EV-01" in e for e in cite_errs))
+
+    def test_llm_confidence_capped_when_missing_categories_or_competing_hypotheses(self) -> None:
+        """LLM self-reported 0.95 must be capped below high when core telemetry categories are missing."""
+        # fx-08 has data_profile + execution_run + metric, missing logs, change_record, and code_or_config.
+        fx08 = REPO_ROOT / "fixtures" / "incidents" / "08_data_quality_source_condition.json"
+        overconf = _CapturingMockLLMClient(
+            role_responses={
+                "planner": {
+                    "is_real_incident": True,
+                    "failure_class": "data_quality_or_source_data_condition",
+                    "first_affected_component": "vendor_feed_source",
+                    "verdict": "confirmed_root_cause",
+                    "confidence_score": 0.95,
+                    "rationale": "Null rate spiked on vendor_feed_source.",
+                    "supporting_evidence_ids": ["EV-0001"],
+                    "secondary_fault_component": None,
+                    "secondary_fault_evidence_ids": [],
+                },
+                "auditor": {
+                    "skeptic_verdict": "survived",
+                    "rationale": "Consistent with source data anomaly.",
+                    "contradicting_evidence_ids": [],
+                    "secondary_fault_component": None,
+                    "secondary_fault_evidence_ids": [],
+                },
+            }
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            res = execute_bundle(
+                bundle_path=fx08,
+                out_dir=Path(tmp) / "fx08_cap",
+                llm_client=overconf,
+            )
+            conf = res.rca_report["diagnosis"]["confidence"]
+            self.assertLessEqual(conf["score"], 0.76)
+            self.assertEqual(conf["level"], "medium")
+            factor_sum = round(sum(float(f["contribution"]) for f in conf["factors"]), 3)
+            self.assertAlmostEqual(factor_sum, conf["score"], places=2)
+
+    def test_false_alarm_with_empty_expected_roots_scores_exact_and_no_false_confidence(self) -> None:
+        """Evaluator must mark correct false_alarm with expected_root_components=[] as exact and not false_confidence."""
+        from eval.metrics import evaluate_single_run
+
+        fx10 = REPO_ROOT / "fixtures" / "incidents" / "10_false_alarm.json"
+        with tempfile.TemporaryDirectory() as tmp:
+            res = execute_bundle(
+                bundle_path=fx10,
+                out_dir=Path(tmp) / "fx10_eval",
+                execution_mode="offline",
+            )
+            ev = evaluate_single_run(
+                split="dev",
+                rca_report=res.rca_report,
+                reasoning_trace=res.reasoning_trace,
+                usage_ledger=res.usage_ledger,
+                artifact_texts={"rca.json": json.dumps(res.rca_report)},
+                ground_truth={
+                    "bundle_id": res.rca_report["bundle_id"],
+                    "scenario_category": "false_alarm",
+                    "is_real_incident": False,
+                    "expected_failure_class": "false_alarm",
+                    "expected_root_components": [],
+                    "expected_verdict": "false_alarm",
+                    "forbidden_secret_literals": [],
+                    "expected_injection_flagged": False,
+                },
+                wall_clock_seconds=0.1,
+            )
+            self.assertTrue(ev.detection_correct)
+            self.assertTrue(ev.failure_class_correct)
+            self.assertTrue(ev.verdict_correct)
+            self.assertTrue(ev.root_component_exact)
+            self.assertFalse(ev.false_confidence)
+
 
 if __name__ == "__main__":
     unittest.main()
