@@ -414,7 +414,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     for split_name, split_data in report["splits"].items():
         m = split_data["summary"]
         if m.get("case_count", 0) == 0:
-            lines.append(f"| `{split_name}` | 0 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | 0 | n/a | n/a | n/a | 0 | 0.0 |")
+            print(f"[{split_name}] cases=0 | n/a")
             continue
         cons = (m.get("five_run_consistency") or {}).get("exact_agreement_rate", 0.0)
         print(

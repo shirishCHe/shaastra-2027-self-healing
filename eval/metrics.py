@@ -227,10 +227,14 @@ def evaluate_single_run(
         root_component_recall = 1.0 if root_component_exact else 0.0
         identified_roots = (predicted_root,)
     else:
-        # Two simultaneous faults: recall measures how many expected root components were attributed as fault origins.
+        # Two simultaneous faults: recall measures how many expected root components were attributed as fault origins;
+        # exact match requires identifying ALL expected roots with NO extra spurious root candidates.
         matched = [c for c in expected_roots if c in causal_root_candidates]
         root_component_recall = round(len(matched) / len(expected_roots), 4)
-        root_component_exact = (len(matched) == len(expected_roots)) and (predicted_root in expected_roots)
+        root_component_exact = (
+            causal_root_candidates == set(expected_roots)
+            and predicted_root in expected_roots
+        )
         identified_roots = tuple(sorted(causal_root_candidates))
 
     conf_score = float(diag["confidence"]["score"])

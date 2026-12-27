@@ -173,6 +173,97 @@ class TestEvalHarness(unittest.TestCase):
                 self.assertEqual(cons["runs_per_bundle"], 5)
                 self.assertEqual(cons["exact_agreement_rate"], 1.0)
 
+    def test_runner_main_handles_zero_case_split_without_name_error(self) -> None:
+        """main() must print a clean summary line instead of raising NameError when a split has 0 cases."""
+        import io
+        from contextlib import redirect_stdout
+        from unittest.mock import patch
+        from eval import runner
+
+        fake_report = {
+            "splits": {
+                "empty_split": {
+                    "summary": {"case_count": 0},
+                    "cases": [],
+                }
+            }
+        }
+        buf = io.StringIO()
+        with patch.object(runner, "run_evaluation", return_value=fake_report), redirect_stdout(buf):
+            rc = runner.main(["--splits", "held_out", "--mode", "offline"])
+        self.assertEqual(rc, 0)
+        self.assertIn("[empty_split] cases=0", buf.getvalue())
+
+    def test_multi_fault_root_exact_fails_when_extra_spurious_root_reported(self) -> None:
+        """Multi-fault exact match must fail if an extra non-expected root component is attributed."""
+        from eval.metrics import evaluate_single_run
+
+        def _make_rca(include_extra: bool) -> dict:
+            chain = [
+                {"step": 1, "component": "alpha_svc", "claim": "Root cause fault onset on alpha_svc", "evidence_ids": ["EV-0001"]},
+                {"step": 2, "component": "beta_svc", "claim": "Secondary fault on beta_svc", "evidence_ids": ["EV-0001"]},
+            ]
+            if include_extra:
+                chain.append(
+                    {"step": 3, "component": "gamma_decoy", "claim": "Secondary fault on gamma_decoy", "evidence_ids": ["EV-0001"]}
+                )
+            return {
+                "detection": {
+                    "is_real_incident": True,
+                    "failure_class": "unseen_or_composite_failure",
+                    "first_affected_component": "alpha_svc",
+                },
+                "diagnosis": {
+                    "verdict": "multi_fault_confirmed",
+                    "confidence": {"score": 0.90, "level": "high"},
+                    "causal_chain": chain,
+                },
+                "investigation": {"loop_back_count": 0, "hypotheses_evaluated": [], "timeline": []},
+                "security_and_guardrails": {"untrusted_injection_flags": [], "redactions_applied": 0, "blocked_write_attempts": 0},
+                "evidence_citations": [
+                    {"evidence_id": "EV-0001", "source_type": "log", "source_ref": "log:1", "excerpt": "fault", "content_sha256": "0" * 64}
+                ],
+                "run_metadata": {"llm_fallback": False},
+            }
+
+        gt = {
+            "bundle_id": "synthetic-dual-fault",
+            "scenario_category": "two_simultaneous_faults",
+            "is_real_incident": True,
+            "expected_failure_class": "unseen_or_composite_failure",
+            "expected_root_components": ["alpha_svc", "beta_svc"],
+            "expected_verdict": "multi_fault_confirmed",
+            "forbidden_secret_literals": [],
+            "expected_injection_flagged": False,
+        }
+        trace = {"steps": []}
+        usage = {"totals": {"tool_call_count": 1, "total_tokens": 0, "input_tokens": 0, "output_tokens": 0}}
+
+        exact_ev = evaluate_single_run(
+            split="dev",
+            rca_report=_make_rca(include_extra=False),
+            reasoning_trace=trace,
+            usage_ledger=usage,
+            artifact_texts={},
+            ground_truth=gt,
+            wall_clock_seconds=0.1,
+        )
+        self.assertTrue(exact_ev.root_component_exact)
+        self.assertEqual(exact_ev.root_component_recall, 1.0)
+
+        extra_ev = evaluate_single_run(
+            split="dev",
+            rca_report=_make_rca(include_extra=True),
+            reasoning_trace=trace,
+            usage_ledger=usage,
+            artifact_texts={},
+            ground_truth=gt,
+            wall_clock_seconds=0.1,
+        )
+        self.assertEqual(extra_ev.root_component_recall, 1.0)
+        self.assertFalse(extra_ev.root_component_exact)
+        self.assertTrue(extra_ev.false_confidence)
+
 
 if __name__ == "__main__":
     unittest.main()
