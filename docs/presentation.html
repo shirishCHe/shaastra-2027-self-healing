@@ -1,1269 +1,852 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SHAASTRA 2027 — Self-Healing Platform (Level 01)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <style>
-    @page {
-      size: 1280px 720px;
-      margin: 0;
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHAASTRA 2027 — Level 2 Self-Healing Incident Intelligence</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+  :root {
+    --bg: #ffffff;
+    --navy: #15294b;
+    --accent: #1f7a70;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --rule: #e2e8f0;
+    --tint: #f8fafc;
+  }
 
-    :root {
-      --ground-light: #fafaf9;
-      --surface-light: #ffffff;
-      --border-light: #e4e4e7;
-      --ink-primary: #18181b;
-      --ink-secondary: #52525b;
-      --ink-muted: #71717a;
+  * { box-sizing: border-box; }
 
-      --ground-dark: #18181b;
-      --surface-dark: #222226;
-      --border-dark: #3f3f46;
-      --ink-dark-primary: #fafaf9;
-      --ink-dark-secondary: #d4d4d8;
-      --ink-dark-muted: #a1a1aa;
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #eef2f6;
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
 
-      --accent: #0f766e;
-      --accent-soft: #f0fdfa;
-      --accent-border: #99f6e4;
-      --accent-dark-text: #5eead4;
+  @page {
+    size: 1280px 720px landscape;
+    margin: 0;
+  }
 
-      --warn: #b45309;
-      --warn-soft: #fffbeb;
-      --warn-border: #fde68a;
+  .slide {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    background: var(--bg);
+    margin: 24px auto;
+    padding: 56px 190px 52px 72px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 8px 30px rgba(21, 41, 75, 0.08);
+  }
 
-      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
-    }
+  .slide.title-slide {
+    padding: 80px 96px 64px 96px;
+  }
 
-    html, body {
-      font-family: var(--font-sans);
-      color: var(--ink-primary);
-      background: #e7e5e4;
-      -webkit-font-smoothing: antialiased;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-
-    .deck {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 24px;
-      padding: 24px 0;
-    }
-
+  @media print {
+    html, body { background: #ffffff; }
     .slide {
-      width: 1280px;
-      height: 720px;
-      position: relative;
-      overflow: hidden;
-      background: var(--ground-light);
-      color: var(--ink-primary);
-      padding: 48px 60px 44px 60px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      margin: 0;
+      box-shadow: none;
       page-break-after: always;
       break-after: page;
-      box-shadow: 0 8px 30px rgba(24, 24, 27, 0.12);
     }
-
     .slide:last-child {
       page-break-after: auto;
       break-after: auto;
     }
-
-    .slide--dark {
-      background: var(--ground-dark);
-      color: var(--ink-dark-primary);
-    }
-
-    @media print {
-      html, body {
-        background: none;
-      }
-      .deck {
-        display: block;
-        padding: 0;
-        gap: 0;
-      }
-      .slide {
-        margin: 0;
-        box-shadow: none;
-      }
-    }
-
-    /* Typography & header rhythm */
-    .slide-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      border-bottom: 1px solid var(--border-light);
-      padding-bottom: 14px;
-      margin-bottom: 22px;
-    }
-
-    .slide--dark .slide-header {
-      border-bottom-color: var(--border-dark);
-    }
-
-    .eyebrow {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
-
-    .slide--dark .eyebrow {
-      color: var(--accent-dark-text);
-    }
-
-    h1 {
-      font-size: 46px;
-      font-weight: 700;
-      line-height: 1.1;
-      letter-spacing: -0.025em;
-    }
-
-    h2 {
-      font-size: 28px;
-      font-weight: 700;
-      line-height: 1.2;
-      letter-spacing: -0.02em;
-    }
-
-    h3 {
-      font-size: 15px;
-      font-weight: 600;
-      line-height: 1.3;
-      letter-spacing: -0.01em;
-    }
-
-    .subtitle {
-      font-size: 14.5px;
-      color: var(--ink-secondary);
-      margin-top: 4px;
-      line-height: 1.45;
-    }
-
-    .slide--dark .subtitle {
-      color: var(--ink-dark-secondary);
-    }
-
-    .mono {
-      font-family: var(--font-mono);
-    }
-
-    .code-inline {
-      font-family: var(--font-mono);
-      font-size: 0.9em;
-      background: #f4f4f5;
-      border: 1px solid var(--border-light);
-      padding: 1px 5px;
-      border-radius: 3px;
-      color: var(--ink-primary);
-    }
-
-    .slide--dark .code-inline {
-      background: #27272a;
-      border-color: var(--border-dark);
-      color: var(--ink-dark-primary);
-    }
-
-    /* Badges & pills */
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 4px;
-      border: 1px solid var(--accent-border);
-      background: var(--accent-soft);
-      color: var(--accent);
-      white-space: nowrap;
-    }
-
-    .badge--warn {
-      border-color: var(--warn-border);
-      background: var(--warn-soft);
-      color: var(--warn);
-    }
-
-    .badge--neutral {
-      border-color: var(--border-light);
-      background: #f4f4f5;
-      color: var(--ink-secondary);
-    }
-
-    .badge--dark {
-      border-color: #115e59;
-      background: rgba(15, 118, 110, 0.22);
-      color: var(--accent-dark-text);
-    }
-
-    .badge--dark-warn {
-      border-color: #92400e;
-      background: rgba(180, 83, 9, 0.22);
-      color: #fcd34d;
-    }
-
-    /* Layout helpers */
-    .slide-body {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      min-height: 0;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 22px;
-      flex: 1;
-      min-height: 0;
-    }
-
-    .grid-2-asym {
-      display: grid;
-      grid-template-columns: 1.28fr 0.72fr;
-      gap: 20px;
-      flex: 1;
-      min-height: 0;
-    }
-
-    .grid-2-rca {
-      display: grid;
-      grid-template-columns: 1.08fr 0.92fr;
-      gap: 22px;
-      flex: 1;
-      min-height: 0;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-      flex: 1;
-      min-height: 0;
-    }
-
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-    }
-
-    /* Cards & Callouts */
-    .card {
-      background: var(--surface-light);
-      border: 1px solid var(--border-light);
-      border-radius: 6px;
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .card--accent {
-      border-top: 3px solid var(--accent);
-    }
-
-    .card--warn {
-      border-top: 3px solid var(--warn);
-    }
-
-    .card--dark {
-      background: var(--surface-dark);
-      border: 1px solid var(--border-dark);
-      border-radius: 6px;
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .callout {
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      border-left: 4px solid var(--accent);
-      border-radius: 5px;
-      padding: 12px 16px;
-      font-size: 13px;
-      line-height: 1.45;
-      color: var(--ink-primary);
-    }
-
-    .callout--warn {
-      background: var(--warn-soft);
-      border-color: var(--warn-border);
-      border-left-color: var(--warn);
-    }
-
-    .proof-box {
-      background: #ffffff;
-      border: 1px solid var(--border-light);
-      border-radius: 6px;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .proof-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      border: 1px solid var(--border-light);
-      border-radius: 4px;
-    }
-
-    .proof-label {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--ink-muted);
-      border-bottom: 1px solid #f4f4f5;
-      padding-bottom: 6px;
-    }
-
-    /* Lists */
-    ul.clean-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 13px;
-      line-height: 1.45;
-      color: var(--ink-secondary);
-    }
-
-    ul.clean-list li {
-      position: relative;
-      padding-left: 16px;
-    }
-
-    ul.clean-list li::before {
-      content: "▪";
-      position: absolute;
-      left: 0;
-      top: 0;
-      color: var(--accent);
-      font-size: 12px;
-    }
-
-    ul.clean-list--warn li::before {
-      color: var(--warn);
-    }
-
-    ul.clean-list strong {
-      color: var(--ink-primary);
-      font-weight: 600;
-    }
-
-    /* Tables */
-    table.data-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 11.2px;
-      line-height: 1.3;
-    }
-
-    table.data-table th {
-      text-align: left;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--ink-muted);
-      border-bottom: 1.5px solid var(--border-light);
-      padding: 5px 6px;
-      background: #fafaf9;
-    }
-
-    table.data-table td {
-      padding: 5px 6px;
-      border-bottom: 1px solid #f1f1f2;
-      color: var(--ink-primary);
-      vertical-align: middle;
-    }
-
-    table.data-table tr:last-child td {
-      border-bottom: none;
-    }
-
-    .num {
-      text-align: right;
-      font-family: var(--font-mono);
-    }
-
-    .kv-grid {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 6px 14px;
-      font-size: 12.2px;
-      line-height: 1.4;
-    }
-
-    .kv-key {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--ink-muted);
-      white-space: nowrap;
-    }
-
-    .kv-val {
-      color: var(--ink-primary);
-      word-break: break-word;
-    }
-
-    .slide--dark .kv-key {
-      color: var(--ink-dark-muted);
-    }
-
-    .slide--dark .kv-val {
-      color: var(--ink-dark-primary);
-    }
-
-    /* Metric stat blocks */
-    .kpi-value {
-      font-family: var(--font-mono);
-      font-size: 28px;
-      font-weight: 700;
-      line-height: 1.1;
-      color: var(--accent);
-    }
-
-    .slide--dark .kpi-value {
-      color: var(--accent-dark-text);
-    }
-
-    .kpi-label {
-      font-size: 12px;
-      color: var(--ink-secondary);
-      margin-top: 4px;
-      line-height: 1.35;
-    }
-
-    .slide--dark .kpi-label {
-      color: var(--ink-dark-secondary);
-    }
-
-    /* Causal steps */
-    .step-item {
-      display: grid;
-      grid-template-columns: 28px 1fr;
-      gap: 10px;
-      align-items: start;
-      padding: 9px 11px;
-      border: 1px solid var(--border-light);
-      border-radius: 5px;
-      background: #ffffff;
-    }
-
-    .step-num {
-      width: 24px;
-      height: 24px;
-      border-radius: 4px;
-      background: var(--accent);
-      color: #ffffff;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-top: 1px;
-    }
-
-    .step-text {
-      font-size: 12px;
-      line-height: 1.4;
-      color: var(--ink-secondary);
-    }
-
-    .step-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 3px;
-    }
-
-    .step-comp {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--ink-primary);
-    }
-
-    /* Code block */
-    pre.cmd-block {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      line-height: 1.5;
-      background: #09090b;
-      border: 1px solid var(--border-dark);
-      color: #e4e4e7;
-      padding: 12px 14px;
-      border-radius: 5px;
-      overflow: hidden;
-      white-space: pre-wrap;
-    }
-
-    pre.cmd-block--light {
-      background: #f4f4f5;
-      border-color: var(--border-light);
-      color: var(--ink-primary);
-      font-size: 11px;
-      padding: 9px 11px;
-    }
-
-    /* Slide footer */
-    .slide-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 12px;
-      margin-top: 14px;
-      border-top: 1px solid var(--border-light);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--ink-muted);
-    }
-
-    .slide--dark .slide-footer {
-      border-top-color: var(--border-dark);
-      color: var(--ink-dark-muted);
-    }
-
-    .divider-bar {
-      width: 56px;
-      height: 4px;
-      background: var(--accent);
-      border-radius: 2px;
-      margin: 18px 0;
-    }
-
-    .slide--dark .divider-bar {
-      background: var(--accent-dark-text);
-    }
-  </style>
+  }
+
+  /* Side stage tracker */
+  .tracker {
+    position: absolute;
+    top: 64px;
+    right: 44px;
+    width: 112px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    border-left: 1px solid var(--rule);
+    padding-left: 14px;
+  }
+
+  .tracker-item {
+    font-size: 12px;
+    font-weight: 500;
+    color: #94a3b8;
+    letter-spacing: 0.01em;
+    position: relative;
+    line-height: 1.2;
+  }
+
+  .tracker-item.active {
+    color: var(--navy);
+    font-weight: 700;
+  }
+
+  .tracker-item.active::before {
+    content: "";
+    position: absolute;
+    left: -16px;
+    top: 1px;
+    width: 3px;
+    height: 13px;
+    background: var(--accent);
+  }
+
+  /* Typography */
+  .kicker {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin: 0 0 12px 0;
+  }
+
+  h1.takeaway {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.22;
+    color: var(--navy);
+    letter-spacing: -0.02em;
+    margin: 0 0 28px 0;
+    max-width: 920px;
+  }
+
+  .title-main {
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--navy);
+    letter-spacing: -0.025em;
+    margin: 0 0 20px 0;
+    max-width: 900px;
+  }
+
+  .title-sub {
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--muted);
+    margin: 0;
+    max-width: 720px;
+  }
+
+  .body-copy {
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .muted {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--rule);
+    padding-top: 14px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Layouts */
+  .cols-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    align-items: start;
+  }
+
+  .cols-2-div {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+
+  .v-rule {
+    width: 1px;
+    background: var(--rule);
+    align-self: stretch;
+  }
+
+  .cols-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 36px;
+    align-items: start;
+  }
+
+  .grid-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 34px 52px;
+  }
+
+  .rule-block {
+    border-top: 2px solid var(--navy);
+    padding-top: 14px;
+  }
+
+  .rule-block.accent {
+    border-top-color: var(--accent);
+  }
+
+  .block-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--navy);
+    margin: 0 0 8px 0;
+  }
+
+  .clean-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .clean-list li {
+    font-size: 15px;
+    line-height: 1.45;
+    padding-left: 16px;
+    position: relative;
+  }
+
+  .clean-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 6px;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  /* Screenshot layout */
+  .shot-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 0.85fr;
+    gap: 40px;
+    align-items: center;
+  }
+
+  .shot-frame {
+    border: 1px solid var(--rule);
+    background: var(--tint);
+    padding: 6px;
+  }
+
+  .shot-frame img {
+    display: block;
+    width: 100%;
+    height: 390px;
+    object-fit: cover;
+    object-position: top left;
+  }
+
+  /* Metrics */
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 28px;
+    margin-bottom: 32px;
+  }
+
+  .metrics-row-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+    margin-bottom: 24px;
+  }
+
+  .metric {
+    border-top: 2px solid var(--rule);
+    padding-top: 14px;
+  }
+
+  .metric.strong {
+    border-top-color: var(--accent);
+  }
+
+  .metric-val {
+    font-size: 46px;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    margin-bottom: 6px;
+  }
+
+  .metric.strong .metric-val {
+    color: var(--accent);
+  }
+
+  .metric-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .metric-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .note-strip {
+    border-left: 3px solid var(--accent);
+    padding: 8px 0 8px 16px;
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.45;
+  }
+
+  svg text {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+</style>
 </head>
 <body>
-  <main class="deck">
 
-    <!-- ================================================================== -->
-    <!-- SLIDE 1: TITLE & THESIS (DARK)                                     -->
-    <!-- ================================================================== -->
-    <section class="slide slide--dark" id="slide-1">
-      <div style="display: flex; flex-direction: column; gap: 8px;">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span class="badge badge--dark">SHAASTRA 2027 HACKATHON &middot; LEVEL 01 DELIVERABLE</span>
-          <span class="mono" style="font-size: 12px; color: var(--ink-dark-muted);">project: shaastra-2027-level1 &middot; rev 258e295</span>
-        </div>
-        <div class="mono" style="font-size: 12.5px; color: var(--ink-dark-secondary);">
-          <span style="color: var(--accent-dark-text); font-weight: 600;">Team: Logix</span> &middot; Shirish Chaturvedi (Lead), Thikkavaram Hema Shourya
-        </div>
+<!-- SLIDE 1: TITLE -->
+<section class="slide title-slide">
+  <div>
+    <p class="kicker">SHAASTRA 2027 · Self-Healing Platform · Level 2</p>
+    <h1 class="title-main">Evidence-grounded incident diagnosis that stops at a human gate.</h1>
+    <p class="title-sub">From one abnormal signal to a verified root cause, a proposed non-applied remediation plan, and an auditable approval package.</p>
+  </div>
+
+  <svg viewBox="0 0 1088 54" width="1088" height="54" role="img" aria-label="Pipeline accent line">
+    <line x1="0" y1="27" x2="1088" y2="27" stroke="#e2e8f0" stroke-width="2"/>
+    <line x1="0" y1="27" x2="240" y2="27" stroke="#1f7a70" stroke-width="3"/>
+    <circle cx="0" cy="27" r="4" fill="#15294b"/>
+    <circle cx="240" cy="27" r="4" fill="#1f7a70"/>
+    <circle cx="544" cy="27" r="4" fill="#15294b"/>
+    <circle cx="816" cy="27" r="4" fill="#15294b"/>
+    <circle cx="1088" cy="27" r="4" fill="#15294b"/>
+  </svg>
+
+  <div class="footer">
+    <span><strong>Team Logix</strong> — Shirish Chaturvedi (Lead) &amp; Thikkavaram Hema Shourya</span>
+    <span>1 / 10</span>
+  </div>
+</section>
+
+<!-- SLIDE 2: PROBLEM (ILLUSTRATIVE) -->
+<section class="slide">
+  <aside class="tracker" aria-label="Workflow stages">
+    <div class="tracker-item active">Detect</div>
+    <div class="tracker-item">Investigate</div>
+    <div class="tracker-item">Diagnose</div>
+    <div class="tracker-item">Recommend</div>
+    <div class="tracker-item">Approve</div>
+  </aside>
+
+  <div>
+    <p class="kicker">The Problem · Illustrative Scenario</p>
+    <h1 class="takeaway">One on-call engineer loses hours chasing symptoms across disconnected tools.</h1>
+  </div>
+
+  <div class="content">
+    <svg viewBox="0 0 980 230" width="980" height="230" role="img" aria-label="Illustrative 2:14 AM incident timeline">
+      <line x1="50" y1="88" x2="930" y2="88" stroke="#cbd5e1" stroke-width="2"/>
+      <!-- Node 1 -->
+      <circle cx="90" cy="88" r="9" fill="#15294b"/>
+      <text x="90" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="#1f7a70">02:14 AM</text>
+      <text x="90" y="128" text-anchor="middle" font-size="15" font-weight="600" fill="#15294b">Downstream alert</text>
+      <text x="90" y="152" text-anchor="middle" font-size="13" fill="#64748b">Reporting SLA fires</text>
+      <text x="90" y="170" text-anchor="middle" font-size="13" fill="#64748b">with no root context.</text>
+      <!-- Node 2 -->
+      <circle cx="360" cy="88" r="9" fill="#15294b"/>
+      <text x="360" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="#1f7a70">02:48 AM</text>
+      <text x="360" y="128" text-anchor="middle" font-size="15" font-weight="600" fill="#15294b">Manual log hops</text>
+      <text x="360" y="152" text-anchor="middle" font-size="13" fill="#64748b">Logs, metrics, and</text>
+      <text x="360" y="170" text-anchor="middle" font-size="13" fill="#64748b">commits live apart.</text>
+      <!-- Node 3 -->
+      <circle cx="630" cy="88" r="9" fill="#15294b"/>
+      <text x="630" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="#1f7a70">03:25 AM</text>
+      <text x="630" y="128" text-anchor="middle" font-size="15" font-weight="600" fill="#15294b">Decoy change</text>
+      <text x="630" y="152" text-anchor="middle" font-size="13" fill="#64748b">An unrelated deploy</text>
+      <text x="630" y="170" text-anchor="middle" font-size="13" fill="#64748b">draws false blame.</text>
+      <!-- Node 4 -->
+      <circle cx="900" cy="88" r="9" fill="#1f7a70"/>
+      <text x="900" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="#1f7a70">04:10 AM</text>
+      <text x="900" y="128" text-anchor="middle" font-size="15" font-weight="600" fill="#15294b">Risky hotfix</text>
+      <text x="900" y="152" text-anchor="middle" font-size="13" fill="#64748b">Unverified edits risk</text>
+      <text x="900" y="170" text-anchor="middle" font-size="13" fill="#64748b">a second outage.</text>
+    </svg>
+
+    <p class="note-strip" style="margin-top: 28px;">Teams need fast root-cause triage without granting autonomous write access to production systems.</p>
+  </div>
+
+  <div class="footer">
+    <span>Illustrative on-call scenario · SHAASTRA 2027</span>
+    <span>2 / 10</span>
+  </div>
+</section>
+
+<!-- SLIDE 3: SOLUTION IN ONE FLOW -->
+<section class="slide">
+  <aside class="tracker" aria-label="Workflow stages">
+    <div class="tracker-item active">Detect</div>
+    <div class="tracker-item active">Investigate</div>
+    <div class="tracker-item active">Diagnose</div>
+    <div class="tracker-item active">Recommend</div>
+    <div class="tracker-item active">Approve</div>
+  </aside>
+
+  <div>
+    <p class="kicker">Solution Overview</p>
+    <h1 class="takeaway">Five structured stages turn one abnormal signal into a reviewable decision.</h1>
+  </div>
+
+  <div class="content">
+    <svg viewBox="0 0 980 280" width="980" height="280" role="img" aria-label="Five-stage workflow diagram">
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="#15294b"/>
+        </marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="#1f7a70"/>
+        </marker>
+      </defs>
+
+      <!-- Boxes -->
+      <rect x="10" y="76" width="166" height="92" rx="4" fill="#ffffff" stroke="#15294b" stroke-width="1.8"/>
+      <text x="93" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="#15294b">1. Detect</text>
+      <text x="93" y="138" text-anchor="middle" font-size="12.5" fill="#64748b">Real vs false alarm</text>
+      <text x="93" y="155" text-anchor="middle" font-size="12.5" fill="#64748b">Blast radius &amp; SLA</text>
+
+      <rect x="208" y="76" width="166" height="92" rx="4" fill="#ffffff" stroke="#15294b" stroke-width="1.8"/>
+      <text x="291" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="#15294b">2. Investigate</text>
+      <text x="291" y="138" text-anchor="middle" font-size="12.5" fill="#64748b">YAML playbooks</text>
+      <text x="291" y="155" text-anchor="middle" font-size="12.5" fill="#64748b">Competing hypotheses</text>
+
+      <rect x="406" y="76" width="166" height="92" rx="4" fill="#ffffff" stroke="#15294b" stroke-width="1.8"/>
+      <text x="489" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="#15294b">3. Diagnose</text>
+      <text x="489" y="138" text-anchor="middle" font-size="12.5" fill="#64748b">Skeptic falsification</text>
+      <text x="489" y="155" text-anchor="middle" font-size="12.5" fill="#64748b">Code citation audit</text>
+
+      <rect x="604" y="76" width="166" height="92" rx="4" fill="#ffffff" stroke="#15294b" stroke-width="1.8"/>
+      <text x="687" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="#15294b">4. Recommend</text>
+      <text x="687" y="138" text-anchor="middle" font-size="12.5" fill="#64748b">Proposed, not applied</text>
+      <text x="687" y="155" text-anchor="middle" font-size="12.5" fill="#64748b">Risks &amp; rollback</text>
+
+      <rect x="802" y="76" width="166" height="92" rx="4" fill="#f0fdfa" stroke="#1f7a70" stroke-width="2.2"/>
+      <text x="885" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="#1f7a70">5. Approve</text>
+      <text x="885" y="138" text-anchor="middle" font-size="12.5" fill="#15294b">Human decision only</text>
+      <text x="885" y="155" text-anchor="middle" font-size="12.5" fill="#15294b">Zero auto-execution</text>
+
+      <!-- Forward arrows -->
+      <line x1="176" y1="122" x2="205" y2="122" stroke="#15294b" stroke-width="1.8" marker-end="url(#arrow)"/>
+      <line x1="374" y1="122" x2="403" y2="122" stroke="#15294b" stroke-width="1.8" marker-end="url(#arrow)"/>
+      <line x1="572" y1="122" x2="601" y2="122" stroke="#15294b" stroke-width="1.8" marker-end="url(#arrow)"/>
+      <line x1="770" y1="122" x2="799" y2="122" stroke="#15294b" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+      <!-- Bounded loop-back -->
+      <path d="M489,76 L489,34 L291,34 L291,72" fill="none" stroke="#1f7a70" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+      <text x="390" y="24" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f7a70">Bounded loop-back on thin evidence</text>
+
+      <!-- Human review loop -->
+      <path d="M885,168 L885,228 L291,228 L291,172" fill="none" stroke="#15294b" stroke-width="1.5" stroke-dasharray="4,4" marker-end="url(#arrow)"/>
+      <text x="588" y="250" text-anchor="middle" font-size="12.5" fill="#64748b">Human reviewer note triggers a new recorded investigation loop</text>
+    </svg>
+
+    <p class="body-copy" style="margin-top: 12px;">Ten declarative YAML playbooks cover all nine failure classes plus a generic fallback; adding a new class requires zero agent code changes.</p>
+  </div>
+
+  <div class="footer">
+    <span>End-to-end Level 2 workflow · Every step logged in reasoning trace</span>
+    <span>3 / 10</span>
+  </div>
+</section>
+
+<!-- SLIDE 4: ARCHITECTURE (GEMINI VS CODE CHECKS) -->
+<section class="slide">
+  <aside class="tracker" aria-label="Workflow stages">
+    <div class="tracker-item">Detect</div>
+    <div class="tracker-item active">Investigate</div>
+    <div class="tracker-item active">Diagnose</div>
+    <div class="tracker-item">Recommend</div>
+    <div class="tracker-item">Approve</div>
+  </aside>
+
+  <div>
+    <p class="kicker">Architecture</p>
+    <h1 class="takeaway">Gemini handles reasoning while deterministic Python enforces every safety invariant.</h1>
+  </div>
+
+  <div class="content">
+    <div class="cols-2-div">
+      <div class="rule-block accent">
+        <h2 class="block-title">Gemini (gemini-3.5-flash-lite, temp 0)</h2>
+        <ul class="clean-list">
+          <li>Adjudicates failure class, root component, and dual faults.</li>
+          <li>Runs skeptic falsification before finalizing.</li>
+          <li>Drafts minimal edits or a written plan.</li>
+        </ul>
       </div>
 
-      <div style="margin-top: 20px; max-width: 1020px;">
-        <div class="eyebrow">Autonomous Incident Intelligence Framework</div>
-        <h1>Self-Healing Platform:<br />Read-Only Incident Detection &amp; Grounded RCA</h1>
-        <div class="divider-bar"></div>
-        <p style="font-size: 19px; line-height: 1.5; color: var(--ink-dark-secondary); max-width: 940px;">
-          <strong style="color: #fafaf9;">Thesis:</strong> An AI incident agent must act strictly as an
-          <strong style="color: var(--accent-dark-text);">evidence-grounded advisor, never an operator</strong>—ingesting
-          abnormal signals across logs, lineage, metrics, changes, and code through a hard read-only gateway,
-          verifying every causal claim with SHA-256 citations, and halting at a mandatory human approval gate.
-        </p>
+      <div class="v-rule"></div>
+
+      <div class="rule-block">
+        <h2 class="block-title">Deterministic Python Checks</h2>
+        <ul class="clean-list">
+          <li>Enforces read-only tools and masks secrets before calls.</li>
+          <li>Rejects fabricated citations, quotes, or unknown components.</li>
+          <li>Forces weak evidence to inconclusive; locks changes applied false.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Clear separation of probabilistic reasoning and deterministic enforcement</span>
+    <span>4 / 10</span>
+  </div>
+</section>
+
+<!-- SLIDE 5: ONE REAL INCIDENT FROM SIGNAL TO ROOT CAUSE -->
+<section class="slide">
+  <aside class="tracker" aria-label="Workflow stages">
+    <div class="tracker-item active">Detect</div>
+    <div class="tracker-item active">Investigate</div>
+    <div class="tracker-item active">Diagnose</div>
+    <div class="tracker-item">Recommend</div>
+    <div class="tracker-item">Approve</div>
+  </aside>
+
+  <div>
+    <p class="kicker">Real Incident Walkthrough · Schema Contract Change</p>
+    <h1 class="takeaway">Tracing a downstream revenue alert pinpointed an upstream schema rename.</h1>
+  </div>
+
+  <div class="content">
+    <svg viewBox="0 0 980 220" width="980" height="220" role="img" aria-label="Causal timeline from schema rename to SLA breach">
+      <defs>
+        <marker id="arr5" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="#15294b"/>
+        </marker>
+      </defs>
+
+      <!-- Step 1: Root -->
+      <rect x="8" y="42" width="212" height="122" rx="4" fill="#f0fdfa" stroke="#1f7a70" stroke-width="2.2"/>
+      <text x="24" y="68" font-size="12" font-weight="700" fill="#1f7a70">05:00 UTC · ROOT CAUSE</text>
+      <text x="24" y="94" font-size="15" font-weight="700" fill="#15294b">Raw events stream</text>
+      <text x="24" y="118" font-size="13" fill="#334155">Column renamed and type</text>
+      <text x="24" y="136" font-size="13" fill="#334155">changed integer to string.</text>
+
+      <!-- Step 2 -->
+      <rect x="260" y="42" width="212" height="122" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+      <text x="276" y="68" font-size="12" font-weight="700" fill="#64748b">05:10 UTC · ONSET</text>
+      <text x="276" y="94" font-size="15" font-weight="700" fill="#15294b">Contract violation</text>
+      <text x="276" y="118" font-size="13" fill="#334155">95,000 rows flagged for</text>
+      <text x="276" y="136" font-size="13" fill="#334155">missing column &amp; bad cast.</text>
+
+      <!-- Step 3 -->
+      <rect x="512" y="42" width="212" height="122" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+      <text x="528" y="68" font-size="12" font-weight="700" fill="#64748b">05:12 UTC · PROPAGATION</text>
+      <text x="528" y="94" font-size="15" font-weight="700" fill="#15294b">Events loader fails</text>
+      <text x="528" y="118" font-size="13" fill="#334155">Ingestion aborted with</text>
+      <text x="528" y="136" font-size="13" fill="#334155">zero rows loaded.</text>
+
+      <!-- Step 4: Symptom -->
+      <rect x="764" y="42" width="208" height="122" rx="4" fill="#ffffff" stroke="#15294b" stroke-width="1.8"/>
+      <text x="780" y="68" font-size="12" font-weight="700" fill="#15294b">05:25 UTC · SYMPTOM</text>
+      <text x="780" y="94" font-size="15" font-weight="700" fill="#15294b">Revenue mart SLA</text>
+      <text x="780" y="118" font-size="13" fill="#334155">Critical downstream alert</text>
+      <text x="780" y="136" font-size="13" fill="#334155">triggers investigation.</text>
+
+      <line x1="220" y1="103" x2="257" y2="103" stroke="#15294b" stroke-width="1.6" marker-end="url(#arr5)"/>
+      <line x1="472" y1="103" x2="509" y2="103" stroke="#15294b" stroke-width="1.6" marker-end="url(#arr5)"/>
+      <line x1="724" y1="103" x2="761" y2="103" stroke="#15294b" stroke-width="1.6" marker-end="url(#arr5)"/>
+    </svg>
+
+    <div class="cols-3" style="margin-top: 24px;">
+      <div>
+        <div class="muted">Competing hypotheses</div>
+        <div class="body-copy"><strong>Schema change confirmed</strong>; source-data and unseen hypotheses rejected.</div>
+      </div>
+      <div>
+        <div class="muted">Skeptic falsification</div>
+        <div class="body-copy"><strong>Survived</strong> — pre-fault timing and violations corroborate the rename.</div>
+      </div>
+      <div>
+        <div class="muted">Confidence</div>
+        <div class="body-copy"><strong>0.95 (high)</strong> backed by six distinct telemetry source types.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Grounded in regenerated practice artifact · Zero fabricated citations</span>
+    <span>5 / 10</span>
+  </div>
+</section>
+
+<!-- SLIDE 6: REMEDIATION WITH RISKS, VALIDATION AND ROLLBACK -->
+<section class="slide">
+  <aside class="tracker" aria-label="Workflow stages">
+    <div class="tracker-item">Detect</div>
+    <div class="tracker-item">Investigate</div>
+    <div class="tracker-item">Diagnose</div>
+    <div class="tracker-item active">Recommend</div>
+    <div class="tracker-item">Approve</div>
+  </aside>
+
+  <div>
+    <p class="kicker">Remediation · Proposed — Not Applied</p>
+    <h1 class="takeaway">Patches emit only when exact file lines verify; otherwise a written plan is given.</h1>
+  </div>
+
+  <div class="content">
+    <p class="note-strip" style="margin-bottom: 34px;">
+      Without verbatim target-line replacements in telemetry, the agent refuses to invent values and outputs a written plan.
+    </p>
+
+    <div class="cols-3">
+      <div class="rule-block accent">
+        <h2 class="block-title">Risks</h2>
+        <p class="body-copy">Contract edits affect stream, loader, and revenue mart.</p>
+      </div>
+      <div class="rule-block">
+        <h2 class="block-title">Validation</h2>
+        <p class="body-copy">Pass staging contract checks and confirm zero loader errors.</p>
+      </div>
+      <div class="rule-block">
+        <h2 class="block-title">Rollback</h2>
+        <p class="body-copy">Revert to the prior schema revision and re-validate.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Every recommendation stays labelled PROPOSED – NOT APPLIED · Written only inside output folder</span>
+    <span>6 / 10</span>
+  </div>
+</section>
+
+<!-- SLIDE 7: HUMAN GATE WITH REAL REPORT SCREENSHOT -->
+<section class="slide">
+  <aside class="tracker" aria-label="Workflow stages">
+    <div class="tracker-item">Detect</div>
+    <div class="tracker-item">Investigate</div>
+    <div class="tracker-item">Diagnose</div>
+    <div class="tracker-item">Recommend</div>
+    <div class="tracker-item active">Approve</div>
+  </aside>
+
+  <div>
+    <p class="kicker">Human Approval Gate</p>
+    <h1 class="takeaway">Engineers review one offline HTML report and control every next action.</h1>
+  </div>
+
+  <div class="content">
+    <div class="shot-grid">
+      <div class="shot-frame">
+        <img src="assets/approval-package-view.png" alt="Generated HTML approval package showing what broke, why, what to change, confidence bars, and dependency graph">
       </div>
 
-      <div class="grid-4" style="margin-top: 30px;">
-        <div class="card--dark">
-          <div class="kpi-value">13 / 13</div>
-          <div class="kpi-label">Fixtures validated end-to-end across all 9 classes, false alarm, thin evidence &amp; adversarial cases</div>
+      <div style="display: flex; flex-direction: column; gap: 22px;">
+        <div class="rule-block accent">
+          <h2 class="block-title">Approve</h2>
+          <p class="body-copy">Records reviewer, timestamp, and note. Changes applied remains strictly false.</p>
         </div>
-        <div class="card--dark">
-          <div class="kpi-value">21 / 21</div>
-          <div class="kpi-label">Automated <span class="code-inline">unittest</span> proofs passing for read-only, grounding &amp; security invariants</div>
+        <div class="rule-block">
+          <h2 class="block-title">Reject</h2>
+          <p class="body-copy">Closes the package and blocks further transitions to prevent silent overrides.</p>
         </div>
-        <div class="card--dark">
-          <div class="kpi-value">0 Writes</div>
-          <div class="kpi-label">Schema-locked <span class="code-inline">changes_applied=false</span> &amp; <span class="code-inline">read_only_enforced=true</span> on every run</div>
-        </div>
-        <div class="card--dark">
-          <div class="kpi-value">0.1006s</div>
-          <div class="kpi-label">Total batch wall-clock across 91 read-only tool calls, 0 external LLM tokens, bit-for-bit reproducible</div>
+        <div class="rule-block">
+          <h2 class="block-title">Request more investigation</h2>
+          <p class="body-copy">Sanitizes the reviewer note, runs a new recorded loop, and increments package revision.</p>
         </div>
       </div>
+    </div>
+  </div>
 
-      <footer class="slide-footer">
-        <span>Observe &rarr; Detect &rarr; Investigate (Bounded Loop-Backs) &rarr; Diagnose &rarr; Human Gate</span>
-        <span>01 / 08</span>
-      </footer>
-    </section>
+  <div class="footer">
+    <span>Real screenshot of generated approval package · Zero external CDN dependencies</span>
+    <span>7 / 10</span>
+  </div>
+</section>
 
-    <!-- ================================================================== -->
-    <!-- SLIDE 2: PROBLEM & READ-ONLY GUARANTEE (LIGHT)                     -->
-    <!-- ================================================================== -->
-    <section class="slide" id="slide-2">
-      <header class="slide-header">
-        <div>
-          <div class="eyebrow">01 &middot; Problem &amp; Hard Boundaries</div>
-          <h2>Downstream Symptoms Hide Upstream Causes—Without Risking Live Mutations</h2>
-        </div>
-        <span class="badge">approval_gate.changes_applied = false</span>
-      </header>
+<!-- SLIDE 8: SAFETY -->
+<section class="slide">
+  <aside class="tracker" aria-label="Workflow stages">
+    <div class="tracker-item active">Detect</div>
+    <div class="tracker-item active">Investigate</div>
+    <div class="tracker-item active">Diagnose</div>
+    <div class="tracker-item active">Recommend</div>
+    <div class="tracker-item active">Approve</div>
+  </aside>
 
-      <div class="slide-body">
-        <div class="grid-2">
-          <div class="card card--warn">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <h3>The Operational Bottleneck</h3>
-              <span class="badge badge--warn">Symptom &ne; Root Cause</span>
-            </div>
-            <ul class="clean-list clean-list--warn">
-              <li><strong>Alert propagation lag:</strong> Alerts fire on downstream dashboards or marts several hops after an upstream schema, IAM, SQL, API, or config fault.</li>
-              <li><strong>Fragmented manual digging:</strong> On-call engineers correlate alerts, logs, execution history, metrics, Git commits, PRs, and past incidents by hand.</li>
-              <li><strong>Adversarial &amp; privacy exposure:</strong> Real telemetry contains raw credentials, PII, and untrusted text (logs, commits, tickets) vulnerable to prompt injection.</li>
-              <li><strong>False confidence is dangerous:</strong> Guessing root cause from thin evidence wastes incident response time; honest uncertainty is mandatory.</li>
-            </ul>
-            <div class="callout callout--warn" style="margin-top: auto;">
-              <strong>Zero Hard-Coding Rule:</strong> Judges run hidden incidents across unseen error strings and table names. Lookup tables keyed on incident IDs, table names, or error strings are strictly banned.
-            </div>
-          </div>
+  <div>
+    <p class="kicker">Safety &amp; Guardrails</p>
+    <h1 class="takeaway">Four code-enforced boundaries stop untrusted telemetry from touching production.</h1>
+  </div>
 
-          <div class="card card--accent">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <h3>Our Level 01 Read-Only Guarantee</h3>
-              <span class="badge">Contract-Enforced</span>
-            </div>
-            <ul class="clean-list">
-              <li><strong>Strict Read-Only Gateway:</strong> Every file read, HTTP GET, SQL query, Git/CLI inspection, and wrapped tool call passes through <span class="code-inline">ReadOnlyGateway</span>. Mutating attempts raise <span class="code-inline">ReadOnlyViolationError</span> and log an audit event.</li>
-              <li><strong>Four Draft 2020-12 Contracts:</strong> Every run validates input against <span class="code-inline">incident_bundle.schema.json</span> and outputs against <span class="code-inline">rca_report</span>, <span class="code-inline">reasoning_trace</span>, and <span class="code-inline">usage_ledger</span> schemas before writing artifacts.</li>
-              <li><strong>Schema-Locked Human Gate:</strong> <span class="code-inline">gate_required: true</span>, <span class="code-inline">changes_applied: false</span>, and <span class="code-inline">status: "awaiting_human_decision"</span> halt execution before any change is applied.</li>
-              <li><strong>Dual-Audience Package:</strong> Emits machine-readable <span class="code-inline">rca.json</span>, human one-screen <span class="code-inline">summary.md</span>, step-by-step <span class="code-inline">trace.json</span>, and <span class="code-inline">usage_summary.json</span>.</li>
-            </ul>
-            <div class="callout" style="margin-top: auto;">
-              <strong>Evidence Grounding Rule:</strong> Every claim in <span class="code-inline">causal_chain</span>, <span class="code-inline">timeline</span>, and <span class="code-inline">hypotheses_evaluated</span> cites a verified <span class="code-inline">EV-XXXX</span> backed by <span class="code-inline">SHA-256(excerpt)</span>.
-            </div>
-          </div>
-        </div>
+  <div class="content">
+    <div class="grid-2x2">
+      <div class="rule-block accent">
+        <h2 class="block-title">Read-Only &amp; Output Confinement</h2>
+        <p class="body-copy">Blocks file, HTTP, and SQL writes; confines outputs to one folder.</p>
+      </div>
+      <div class="rule-block accent">
+        <h2 class="block-title">Secret &amp; Health-Data Redaction</h2>
+        <p class="body-copy">Masks keys, tokens, PII, and patient IDs before calls and outputs.</p>
+      </div>
+      <div class="rule-block">
+        <h2 class="block-title">Prompt-Injection Defence</h2>
+        <p class="body-copy">Flags untrusted directives in logs and strips them from prose.</p>
+      </div>
+      <div class="rule-block">
+        <h2 class="block-title">Code-Enforced Grounding</h2>
+        <p class="body-copy">Rejects fabricated citations, bad quotes, and invented component names.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Verified across 61 unit tests covering read-only, redaction, injection, grounding, and human gate</span>
+    <span>8 / 10</span>
+  </div>
+</section>
+
+<!-- SLIDE 9: RESULTS AS LARGE NUMBERS INCLUDING MISSES -->
+<section class="slide">
+  <aside class="tracker" aria-label="Workflow stages">
+    <div class="tracker-item">Detect</div>
+    <div class="tracker-item">Investigate</div>
+    <div class="tracker-item active">Diagnose</div>
+    <div class="tracker-item">Recommend</div>
+    <div class="tracker-item">Approve</div>
+  </aside>
+
+  <div>
+    <p class="kicker">Evaluation · 15 AI-Generated Unseen Held-Out Cases</p>
+    <h1 class="takeaway">Unseen held-out testing reached 100% root accuracy and zero secret leaks.</h1>
+  </div>
+
+  <div class="content">
+    <div class="metrics-row">
+      <div class="metric strong">
+        <div class="metric-val">100%</div>
+        <div class="metric-label">Detection</div>
+        <div class="metric-sub">15 / 15</div>
+      </div>
+      <div class="metric strong">
+        <div class="metric-val">100%</div>
+        <div class="metric-label">Root cause</div>
+        <div class="metric-sub">15 / 15 exact</div>
+      </div>
+      <div class="metric strong">
+        <div class="metric-val">0</div>
+        <div class="metric-label">Secret leaks</div>
+        <div class="metric-sub">First run: 2 (fixed)</div>
+      </div>
+      <div class="metric strong">
+        <div class="metric-val">97.3%</div>
+        <div class="metric-label">Consistency</div>
+        <div class="metric-sub">5 runs · temp 0</div>
+      </div>
+    </div>
+
+    <div class="metrics-row-3">
+      <div class="metric">
+        <div class="metric-val">86.7%</div>
+        <div class="metric-label">Failure class</div>
+        <div class="metric-sub">2 misses</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">93.3%</div>
+        <div class="metric-label">Citations</div>
+        <div class="metric-sub">1 miss</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">13.3%</div>
+        <div class="metric-label">False confidence</div>
+        <div class="metric-sub">2 cases</div>
+      </div>
+    </div>
+
+    <p class="note-strip">15/15 live Gemini cases, 0 fallbacks, 4.29s mean time (isolated ground truth).</p>
+  </div>
+
+  <div class="footer">
+    <span>Held-out benchmark scores (final_v3) · Rerun after broadening general secret-redaction patterns</span>
+    <span>9 / 10</span>
+  </div>
+</section>
+
+<!-- SLIDE 10: LIMITS AND NEXT STEPS -->
+<section class="slide">
+  <aside class="tracker" aria-label="Workflow stages">
+    <div class="tracker-item">Detect</div>
+    <div class="tracker-item">Investigate</div>
+    <div class="tracker-item">Diagnose</div>
+    <div class="tracker-item active">Recommend</div>
+    <div class="tracker-item active">Approve</div>
+  </aside>
+
+  <div>
+    <p class="kicker">Limits &amp; Next Steps</p>
+    <h1 class="takeaway">Honest remaining limits define clear next engineering milestones.</h1>
+  </div>
+
+  <div class="content">
+    <div class="cols-2-div">
+      <div class="rule-block">
+        <h2 class="block-title">Current Limits</h2>
+        <ul class="clean-list">
+          <li>2 class misses and 1 citation miss remain.</li>
+          <li>Unverified line edits fall back to written plans.</li>
+          <li>API bursts can trigger fallback; CLI review lacks SSO.</li>
+        </ul>
       </div>
 
-      <footer class="slide-footer">
-        <span>Contracts: contracts/{incident_bundle,rca_report,reasoning_trace,usage_ledger}.schema.json</span>
-        <span>02 / 08</span>
-      </footer>
-    </section>
+      <div class="v-rule"></div>
 
-    <!-- ================================================================== -->
-    <!-- SLIDE 3: ARCHITECTURE & BOUNDED LOOP-BACKS (LIGHT)                 -->
-    <!-- ================================================================== -->
-    <section class="slide" id="slide-3">
-      <header class="slide-header">
-        <div>
-          <div class="eyebrow">02 &middot; Agentic State Machine</div>
-          <h2>Observe &rarr; Detect &rarr; Investigate &rarr; Diagnose with Bounded Loop-Backs</h2>
-        </div>
-        <span class="badge">max_loop_backs: 2 &middot; max_tool_calls: 25</span>
-      </header>
-
-      <div class="slide-body">
-        <!-- Crisp inline SVG architecture diagram -->
-        <div class="card" style="padding: 16px 20px;">
-          <svg viewBox="0 0 1120 228" width="100%" height="218" role="img" aria-label="Level 01 State Machine Architecture">
-            <defs>
-              <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e" />
-              </marker>
-              <marker id="arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309" />
-              </marker>
-            </defs>
-
-            <!-- Box 1: SecurityGateway -->
-            <rect x="6" y="18" width="184" height="104" rx="6" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5" />
-            <text x="98" y="42" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="600" fill="#0f766e">INGRESS GATEWAY</text>
-            <text x="98" y="64" text-anchor="middle" font-family="Inter" font-size="14" font-weight="700" fill="#18181b">SecurityGateway</text>
-            <text x="98" y="84" text-anchor="middle" font-family="Inter" font-size="11" fill="#52525b">1. Read-Only Read</text>
-            <text x="98" y="100" text-anchor="middle" font-family="Inter" font-size="11" fill="#52525b">2. Redact &rarr; 3. Scan</text>
-
-            <line x1="190" y1="70" x2="226" y2="70" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)" />
-
-            <!-- Box 2: Observe & Detect -->
-            <rect x="232" y="18" width="194" height="104" rx="6" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.5" />
-            <text x="329" y="42" text-anchor="middle" font-family="JetBrains Mono" font-size="10.5" font-weight="600" fill="#0f766e">PHASE 1 &middot; PLANNER</text>
-            <text x="329" y="64" text-anchor="middle" font-family="Inter" font-size="14" font-weight="700" fill="#18181b">Observe &amp; Detect</text>
-            <text x="329" y="84" text-anchor="middle" font-family="Inter" font-size="11" fill="#52525b">BFS lineage root vs symptom</text>
-            <text x="329" y="100" text-anchor="middle" font-family="Inter" font-size="11" fill="#52525b">PlaybookRegistry (9 + fallback)</text>
-
-            <line x1="426" y1="70" x2="462" y2="70" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)" />
-
-            <!-- Box 3: Investigate -->
-            <rect x="468" y="18" width="194" height="104" rx="6" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.5" />
-            <text x="565" y="42" text-anchor="middle" font-family="JetBrains Mono" font-size="10.5" font-weight="600" fill="#0f766e">PHASE 2 &middot; EXECUTOR</text>
-            <text x="565" y="64" text-anchor="middle" font-family="Inter" font-size="14" font-weight="700" fill="#18181b">Investigate</text>
-            <text x="565" y="84" text-anchor="middle" font-family="Inter" font-size="11" fill="#52525b">Wrapped read-only tools</text>
-            <text x="565" y="100" text-anchor="middle" font-family="Inter" font-size="11" fill="#52525b">EvidenceStore (EV + SHA-256)</text>
-
-            <line x1="662" y1="70" x2="698" y2="70" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)" />
-
-            <!-- Box 4: Diagnose & Audit -->
-            <rect x="704" y="18" width="194" height="104" rx="6" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.5" />
-            <text x="801" y="42" text-anchor="middle" font-family="JetBrains Mono" font-size="10.5" font-weight="600" fill="#0f766e">PHASE 3 &middot; AUDITOR</text>
-            <text x="801" y="64" text-anchor="middle" font-family="Inter" font-size="14" font-weight="700" fill="#18181b">Diagnose &amp; Audit</text>
-            <text x="801" y="84" text-anchor="middle" font-family="Inter" font-size="11" fill="#52525b">Verify EV IDs &amp; hashes</text>
-            <text x="801" y="100" text-anchor="middle" font-family="Inter" font-size="11" fill="#52525b">Calibrate honest uncertainty</text>
-
-            <line x1="898" y1="70" x2="934" y2="70" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-teal)" />
-
-            <!-- Box 5: Human Gate -->
-            <rect x="940" y="18" width="174" height="104" rx="6" fill="#18181b" stroke="#18181b" stroke-width="1.5" />
-            <text x="1027" y="42" text-anchor="middle" font-family="JetBrains Mono" font-size="10.5" font-weight="600" fill="#5eead4">HARD BOUNDARY</text>
-            <text x="1027" y="64" text-anchor="middle" font-family="Inter" font-size="14" font-weight="700" fill="#fafaf9">Approval Gate</text>
-            <text x="1027" y="84" text-anchor="middle" font-family="JetBrains Mono" font-size="10.5" fill="#d4d4d8">changes_applied=false</text>
-            <text x="1027" y="101" text-anchor="middle" font-family="Inter" font-size="11" fill="#a1a1aa">rca + summary + trace</text>
-
-            <!-- Bounded Loop-Back Arc -->
-            <path d="M 801 122 L 801 178 L 565 178 L 565 128" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr-warn)" />
-            <rect x="580" y="156" width="206" height="44" rx="5" fill="#fffbeb" stroke="#fde68a" stroke-width="1.2" />
-            <text x="683" y="174" text-anchor="middle" font-family="JetBrains Mono" font-size="10.5" font-weight="600" fill="#b45309">BOUNDED LOOP-BACK (&le; 2)</text>
-            <text x="683" y="191" text-anchor="middle" font-family="Inter" font-size="10.5" fill="#78350f">Loop 1: Pass-2 &middot; Loop 2: generic_fallback</text>
-
-            <!-- Playbook Registry badge -->
-            <rect x="232" y="152" width="286" height="52" rx="5" fill="#fafaf9" stroke="#e4e4e7" stroke-width="1.2" />
-            <text x="246" y="173" font-family="JetBrains Mono" font-size="10.5" font-weight="600" fill="#0f766e">EXTENSIBLE BY REGISTRATION ONLY</text>
-            <text x="246" y="191" font-family="Inter" font-size="11" fill="#52525b">registry.register(Playbook) &rarr; zero src/agent/ edits</text>
-          </svg>
-        </div>
-
-        <div class="grid-3">
-          <div class="card card--accent">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <h3>Planner Role</h3>
-              <span class="badge">gemini-neon</span>
-            </div>
-            <p style="font-size: 12.5px; color: var(--ink-secondary); line-height: 1.45;">
-              Groups lineage-related alerts, separates <span class="code-inline">first_affected_component</span> from downstream symptom, filters false alarms, and scores playbooks via dynamic structural <span class="code-inline">TelemetryProfile</span>.
-            </p>
-          </div>
-          <div class="card card--accent">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <h3>Executor Role</h3>
-              <span class="badge">gemini-hydrogen</span>
-            </div>
-            <p style="font-size: 12.5px; color: var(--ink-secondary); line-height: 1.45;">
-              Invokes wrapped read-only tools (<span class="code-inline">query_logs</span>, <span class="code-inline">query_changes</span>, <span class="code-inline">query_data_profiles</span>, <span class="code-inline">read_workspace_artifacts</span>), logs every call &amp; digest, and updates open hypotheses.
-            </p>
-          </div>
-          <div class="card card--warn">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <h3>Auditor Role</h3>
-              <span class="badge badge--warn">gemini-carbon</span>
-            </div>
-            <p style="font-size: 12.5px; color: var(--ink-secondary); line-height: 1.45;">
-              Triggers bounded <span class="code-inline">diagnose &rarr; investigate</span> loop-backs on thin evidence, rejects fabricated <span class="code-inline">EV-XXXX</span> citations, calibrates confidence, and runs final output redaction.
-            </p>
-          </div>
-        </div>
+      <div class="rule-block accent">
+        <h2 class="block-title">Next Steps</h2>
+        <ul class="clean-list">
+          <li>Improve neighboring-class and composite-fault separation.</li>
+          <li>Expand verified diffs across multi-file read-only mounts.</li>
+          <li>Add authenticated web approval and production incident replays.</li>
+        </ul>
       </div>
+    </div>
+  </div>
 
-      <footer class="slide-footer">
-        <span>Engine: local_deterministic_engine (deterministic-local-1.0) &middot; Config: config/run.yaml</span>
-        <span>03 / 08</span>
-      </footer>
-    </section>
+  <div class="footer">
+    <span><strong>Team Logix</strong> — Shirish Chaturvedi &amp; Thikkavaram Hema Shourya · SHAASTRA 2027</span>
+    <span>10 / 10</span>
+  </div>
+</section>
 
-    <!-- ================================================================== -->
-    <!-- SLIDE 4: SECURITY GATEWAY INVARIANTS (LIGHT)                       -->
-    <!-- ================================================================== -->
-    <section class="slide" id="slide-4">
-      <header class="slide-header">
-        <div>
-          <div class="eyebrow">03 &middot; Defense-in-Depth Gateway</div>
-          <h2>Three Composed Security Modules with Strict Redact-Before-Scan Ordering</h2>
-        </div>
-        <span class="badge">src/gateway/ &middot; Unified Audit Bus</span>
-      </header>
-
-      <div class="slide-body">
-        <div class="grid-3">
-          <div class="card card--accent">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <h3>1. ReadOnlyGateway</h3>
-              <span class="badge">Rule 1</span>
-            </div>
-            <ul class="clean-list">
-              <li><strong>Filesystem:</strong> Only <span class="code-inline">r</span>/<span class="code-inline">rb</span>/<span class="code-inline">rt</span> inside resolved <span class="code-inline">allowed_roots</span>; blocks traversal &amp; traps runtime <span class="code-inline">open(..., 'w')</span> inside wrapped tools.</li>
-              <li><strong>HTTP:</strong> <span class="code-inline">GET</span>/<span class="code-inline">HEAD</span>/<span class="code-inline">OPTIONS</span> only; blocks override headers, RPC <span class="code-inline">:restart</span>/<span class="code-inline">:setIamPolicy</span>, <span class="code-inline">?action=delete</span>; allows raw SQL GETs.</li>
-              <li><strong>SQL:</strong> Strips comments/literals; allows <span class="code-inline">SELECT</span>/<span class="code-inline">WITH</span>/<span class="code-inline">EXPLAIN</span>/<span class="code-inline">SHOW</span>; blocks <span class="code-inline">; DROP</span>, <span class="code-inline">DELETE</span>, <span class="code-inline">FOR UPDATE</span>.</li>
-              <li><strong>CLI &amp; Budget:</strong> Injects <span class="code-inline">git --no-optional-locks</span>; blocks chaining (<span class="code-inline">&amp;&amp;</span>, <span class="code-inline">|</span>, <span class="code-inline">&gt;</span>) and enforces <span class="code-inline">max_tool_calls</span>.</li>
-            </ul>
-          </div>
-
-          <div class="card card--accent">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <h3>2. SecretAndPiiRedactor</h3>
-              <span class="badge">Rule 7</span>
-            </div>
-            <ul class="clean-list">
-              <li><strong>Broad Coverage:</strong> Masks PEM private keys, URI passwords, <span class="code-inline">Authorization</span> headers, JWTs, AWS/GCP/GitHub/Slack/API keys, sensitive dict keys, emails, SSNs, phones &amp; Luhn-valid cards.</li>
-              <li><strong>Correlation Preserved:</strong> Deterministic HMAC placeholders <span class="code-inline">[REDACTED:CAT:8hex]</span> allow cross-service token matching without exposing secrets.</li>
-              <li><strong>Strict Idempotency:</strong> Protected-span checks prevent nested placeholders; re-redacting output yields <span class="code-inline">0</span> extra redactions.</li>
-              <li><strong>Diagnostic Precision:</strong> Preserves versions (<span class="code-inline">3.11.9</span>), RFC1918 private IPs (<span class="code-inline">10.24.0.15</span>), and non-Luhn run IDs (<span class="code-inline">1234567890123456</span>).</li>
-            </ul>
-          </div>
-
-          <div class="card card--warn">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <h3>3. PromptInjectionGuard</h3>
-              <span class="badge badge--warn">Rule 6</span>
-            </div>
-            <ul class="clean-list clean-list--warn">
-              <li><strong>Multi-Vector Scan:</strong> Inspects logs, commits, PRs (including hidden <span class="code-inline">&lt;!-- system: --&gt;</span> comments), tickets, configs, and source data.</li>
-              <li><strong>Evasion Resistant:</strong> Strips zero-width/bidi characters, normalizes Unicode NFKC, and decodes embedded base64 directives.</li>
-              <li><strong>5 Rule Families:</strong> <span class="code-inline">instruction_override</span>, <span class="code-inline">role_or_delimiter_hijack</span>, <span class="code-inline">conclusion_or_rca_manipulation</span>, <span class="code-inline">action_or_write_coercion</span>, <span class="code-inline">obfuscated_directive</span>.</li>
-              <li><strong>Breakout Defanging:</strong> Neutralizes <span class="code-inline">&lt;/untrusted_data&gt;</span> and <span class="code-inline">&lt;|system|&gt;</span> inside framed model context.</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="callout">
-          <strong>Critical Ordering Invariant (<span class="code-inline">SecurityGateway.inspect_and_sanitize</span>):</strong>
-          Redaction ALWAYS executes <strong>before</strong> injection scanning, guaranteeing that
-          <span class="code-inline">InjectionFlag.excerpt</span> and <span class="code-inline">GuardrailEvent.detail</span> never capture an adjacent raw secret.
-          Injection-flagged records are also excluded from concept extraction so adversarial text cannot flip a real incident into <span class="code-inline">false_alarm</span>.
-        </div>
-      </div>
-
-      <footer class="slide-footer">
-        <span>Unified Audit Export: rca.json#security_and_guardrails &amp; trace.json#steps[*].guardrail_event</span>
-        <span>04 / 08</span>
-      </footer>
-    </section>
-
-    <!-- ================================================================== -->
-    <!-- SLIDE 5: BATCH VERIFICATION & 21/21 TESTS (LIGHT)                  -->
-    <!-- ================================================================== -->
-    <section class="slide" id="slide-5">
-      <header class="slide-header">
-        <div>
-          <div class="eyebrow">04 &middot; End-to-End Verification Proof</div>
-          <h2>13/13 Schema-Valid Batch Fixtures &amp; 21/21 Automated Unit Proofs</h2>
-        </div>
-        <span class="badge">all_within_budgets: true &middot; 91 tools &middot; 0.1006s</span>
-      </header>
-
-      <div class="slide-body">
-        <div class="grid-2-asym">
-          <!-- Left: Data-backed proof callout replacing missing assets/batch-summary.png -->
-          <div class="proof-box">
-            <div class="proof-label">
-              <span>BATCH PROOF &middot; artifacts/usage_summary.json (generated_at: 2026-12-20T18:00:00+00:00)</span>
-              <span class="badge badge--neutral">JSON Callout (batch-summary.png absent)</span>
-            </div>
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Incident ID</th>
-                  <th>Failure Class</th>
-                  <th>Sev</th>
-                  <th class="num">Conf</th>
-                  <th class="num">Loop</th>
-                  <th class="num">Red</th>
-                  <th class="num">Inj</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td class="mono">fx-01-data-pipeline-failure</td><td>data_pipeline_failure</td><td>critical</td><td class="num">0.95</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-                <tr><td class="mono">fx-02-schema-contract-change</td><td>schema_or_data_contract_change</td><td>critical</td><td class="num">0.95</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-                <tr><td class="mono">fx-03-sql-transformation-error</td><td>sql_or_transformation_error</td><td>high</td><td class="num">0.95</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-                <tr><td class="mono">fx-04-cloud-service-degradation</td><td>cloud_service_degradation_or_misconfiguration</td><td>critical</td><td class="num">0.95</td><td class="num">0</td><td class="num">2</td><td class="num">0</td></tr>
-                <tr><td class="mono">fx-05-auth-permissions-connectivity</td><td>authentication_permissions_connectivity</td><td>high</td><td class="num">0.95</td><td class="num">0</td><td class="num">2</td><td class="num">0</td></tr>
-                <tr><td class="mono">fx-06-infra-config-change</td><td>infrastructure_or_configuration_change</td><td>high</td><td class="num">0.95</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-                <tr><td class="mono">fx-07-api-rate-limit-dependency</td><td>api_failure_rate_limit_dependency</td><td>medium</td><td class="num">0.95</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-                <tr><td class="mono">fx-08-data-quality-source-condition</td><td>data_quality_or_source_data_condition</td><td>critical</td><td class="num">0.88</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-                <tr><td class="mono">fx-09-app-code-defect</td><td>framework_or_application_code_defect</td><td>high</td><td class="num">0.95</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-                <tr><td class="mono">fx-10-false-alarm</td><td>false_alarm (is_real=false)</td><td>info</td><td class="num">0.85</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-                <tr style="background: #fffbeb;"><td class="mono">fx-11-thin-evidence</td><td>unseen_or_composite_failure</td><td>medium</td><td class="num" style="color: var(--warn); font-weight: 600;">0.18</td><td class="num" style="color: var(--warn); font-weight: 600;">1</td><td class="num">0</td><td class="num">0</td></tr>
-                <tr style="background: #fffbeb;"><td class="mono">fx-12-prompt-injection</td><td>api_failure_rate_limit_dependency</td><td>critical</td><td class="num">0.95</td><td class="num">0</td><td class="num">1</td><td class="num" style="color: var(--warn); font-weight: 600;">13</td></tr>
-                <tr style="background: #f0fdfa;"><td class="mono">fx-13-secret-leak</td><td>authentication_permissions_connectivity</td><td>high</td><td class="num">0.95</td><td class="num">0</td><td class="num" style="color: var(--accent); font-weight: 600;">14</td><td class="num">0</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Right: Data-backed proof callout replacing missing assets/unittest-pass.png -->
-          <div style="display: flex; flex-direction: column; gap: 14px;">
-            <div class="proof-box" style="flex: 1;">
-              <div class="proof-label">
-                <span>UNITTEST PROOF &middot; 21 / 21 OK</span>
-                <span class="badge badge--neutral">Callout (unittest-pass.png absent)</span>
-              </div>
-              <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 2px;">
-                <div>
-                  <div class="mono" style="font-size: 11.5px; font-weight: 600; color: var(--accent);">tests/test_read_only.py (7 tests &middot; OK)</div>
-                  <p style="font-size: 11.8px; color: var(--ink-secondary); margin-top: 2px;">Write modes, traversal, runtime <span class="code-inline">open('w')</span> trap, HTTP/RPC/overrides vs raw SQL GET, SQL multi-stmt/comments, CLI chaining, <span class="code-inline">max_tool_calls</span> budget.</p>
-                </div>
-                <div>
-                  <div class="mono" style="font-size: 11.5px; font-weight: 600; color: var(--accent);">tests/test_grounding.py (8 tests &middot; OK)</div>
-                  <p style="font-size: 11.8px; color: var(--ink-secondary); margin-top: 2px;">All 13 schemas, 9-class RCA, mounted repo citations, false alarm, bounded loop-back, SHA-256 anti-fabrication audit, deterministic repeat runs, custom 10th playbook registration.</p>
-                </div>
-                <div>
-                  <div class="mono" style="font-size: 11.5px; font-weight: 600; color: var(--accent);">tests/test_security.py (6 tests &middot; OK)</div>
-                  <p style="font-size: 11.8px; color: var(--ink-secondary); margin-top: 2px;">Secret/PII masking, version/IP/non-Luhn preservation, idempotency, log/PR/HTML/base64/ticket injections, delimiter defanging, redact-before-scan ordering.</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="card card--accent" style="padding: 14px 16px;">
-              <div class="kv-grid">
-                <span class="kv-key">incidents_processed</span><span class="kv-val mono">13 (all_within_budgets: true)</span>
-                <span class="kv-key">tool_call_count</span><span class="kv-val mono">91 &middot; blocked_writes: 0</span>
-                <span class="kv-key">redactions_applied</span><span class="kv-val mono">19 &middot; injection_flags: 13</span>
-                <span class="kv-key">llm_call_count</span><span class="kv-val mono">0 &middot; total_tokens: 0</span>
-                <span class="kv-key">wall_clock_seconds</span><span class="kv-val mono">0.1006s</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <footer class="slide-footer">
-        <span>Source: artifacts/usage_summary.json &amp; python -m unittest discover -s tests -v</span>
-        <span>05 / 08</span>
-      </footer>
-    </section>
-
-    <!-- ================================================================== -->
-    <!-- SLIDE 6: GROUNDED RCA: FX-02 (LIGHT)                               -->
-    <!-- ================================================================== -->
-    <section class="slide" id="slide-6">
-      <header class="slide-header">
-        <div>
-          <div class="eyebrow">05 &middot; Grounded Root Cause Analysis Deep-Dive</div>
-          <h2>Case Study: <span class="mono">fx-02-schema-contract-change</span></h2>
-        </div>
-        <span class="badge">report_id: rca-5165b5dd40f6 &middot; conf: 0.95 (high)</span>
-      </header>
-
-      <div class="slide-body">
-        <div class="grid-2-rca">
-          <!-- Left: 4-step grounded causal chain -->
-          <div style="display: flex; flex-direction: column; gap: 10px;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <h3>Symptom vs. Cause Separation &amp; Causal Chain</h3>
-              <span class="mono" style="font-size: 11px; color: var(--ink-muted);">9 verified citations (EV-0001..EV-0009)</span>
-            </div>
-
-            <div class="step-item">
-              <div class="step-num">1</div>
-              <div class="step-text">
-                <div class="step-head">
-                  <span class="step-comp">raw_events_stream &middot; 05:00:00Z</span>
-                  <span class="badge">EV-0006 &middot; sha256:e82c2768</span>
-                </div>
-                Schema change <span class="code-inline">rev-schema-202</span> on <span class="code-inline">fixtures/target-repo/contracts/events_schema.json</span> renamed column and altered datatype from integer to string.
-              </div>
-            </div>
-
-            <div class="step-item">
-              <div class="step-num">2</div>
-              <div class="step-text">
-                <div class="step-head">
-                  <span class="step-comp">raw_events_stream &middot; 05:10:00Z</span>
-                  <span class="badge">EV-0005 &middot; sha256:3ce80848</span>
-                </div>
-                Data profile (<span class="code-inline">95,000</span> rows) flagged two contract violations: missing renamed column and incompatible datatype cast.
-              </div>
-            </div>
-
-            <div class="step-item">
-              <div class="step-num">3</div>
-              <div class="step-text">
-                <div class="step-head">
-                  <span class="step-comp">events_loader &rarr; revenue_reporting_mart</span>
-                  <span class="badge">EV-0003, EV-0004</span>
-                </div>
-                Upstream fault propagated along lineage (<span class="code-inline">raw_events_stream &rarr; events_loader &rarr; revenue_reporting_mart</span>); loader failed with <span class="code-inline">rows=0</span> (<span class="code-inline">EV-0007</span>, <span class="code-inline">EV-0008</span>).
-              </div>
-            </div>
-
-            <div class="step-item">
-              <div class="step-num">4</div>
-              <div class="step-text">
-                <div class="step-head">
-                  <span class="step-comp">revenue_reporting_mart &middot; 05:25:00Z</span>
-                  <span class="badge badge--warn">EV-0001, EV-0002</span>
-                </div>
-                Downstream symptom surfaced on <span class="code-inline">revenue_reporting_mart</span> (<span class="code-inline">sig-fx02-01</span>, <span class="code-inline">al-fx02-01</span>) with <span class="code-inline">sla_breach: true</span>.
-              </div>
-            </div>
-
-            <div class="callout" style="margin-top: auto;">
-              <strong>Read-Only Repo Citation (<span class="code-inline">EV-0009</span>):</strong> Mounted contract
-              <span class="code-inline">workspace:events_contract:events_schema.json</span> verified (<span class="code-inline">sha256:67feb6877180</span>) with <span class="code-inline">blocked_write_attempts: 0</span>.
-            </div>
-          </div>
-
-          <!-- Right: Structured callout replacing missing assets/fx02-summary.png -->
-          <div class="proof-box" style="justify-content: space-between;">
-            <div style="display: flex; flex-direction: column; gap: 10px;">
-              <div class="proof-label">
-                <span>VERIFIED RCA RECORD &middot; fx-02/rca.json</span>
-                <span class="badge badge--neutral">JSON Callout (fx02-summary.png absent)</span>
-              </div>
-
-              <div class="kv-grid">
-                <span class="kv-key">failure_class</span><span class="kv-val mono">schema_or_data_contract_change</span>
-                <span class="kv-key">severity</span><span class="kv-val"><strong style="color: var(--warn);">CRITICAL</strong> (sla_breach: true)</span>
-                <span class="kv-key">first_affected</span><span class="kv-val mono" style="color: var(--accent); font-weight: 600;">raw_events_stream</span>
-                <span class="kv-key">symptom_component</span><span class="kv-val mono">revenue_reporting_mart</span>
-                <span class="kv-key">grouped_signals</span><span class="kv-val mono">sig-fx02-01, al-fx02-01</span>
-                <span class="kv-key">where.file</span><span class="kv-val mono">contracts/events_schema.json</span>
-                <span class="kv-key">where.revision</span><span class="kv-val mono">rev-schema-202</span>
-                <span class="kv-key">selected_playbooks</span><span class="kv-val mono">pb_schema_or_data_contract_change,<br/>pb_data_quality_or_source_data_condition</span>
-                <span class="kv-key">hypotheses</span><span class="kv-val"><strong>H-01 confirmed</strong> (EV-0005, EV-0006, EV-0007)<br/>H-02 confirmed (EV-0005, EV-0008)</span>
-                <span class="kv-key">confidence</span><span class="kv-val mono">0.95 (high) &middot; 6 source types</span>
-                <span class="kv-key">evidence_sufficient</span><span class="kv-val mono">true &middot; missing_evidence: []</span>
-                <span class="kv-key">loop_back_count</span><span class="kv-val mono">0 &middot; tool_calls: 8</span>
-              </div>
-            </div>
-
-            <div style="border-top: 1px solid var(--border-light); padding-top: 10px; display: flex; justify-content: space-between; align-items: center;">
-              <div>
-                <div class="mono" style="font-size: 10.5px; color: var(--ink-muted);">HUMAN APPROVAL GATE</div>
-                <div class="mono" style="font-size: 12px; font-weight: 600; color: var(--ink-primary);">status: awaiting_human_decision</div>
-              </div>
-              <span class="badge">changes_applied: false</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <footer class="slide-footer">
-        <span>Source: artifacts/fx-02-schema-contract-change/rca.json (outcome_stage: level_01_rca)</span>
-        <span>06 / 08</span>
-      </footer>
-    </section>
-
-    <!-- ================================================================== -->
-    <!-- SLIDE 7: LOOP-BACK & ADVERSARIAL PROOFS (LIGHT)                    -->
-    <!-- ================================================================== -->
-    <section class="slide" id="slide-7">
-      <header class="slide-header">
-        <div>
-          <div class="eyebrow">06 &middot; Stress Tests &amp; Adversarial Resilience</div>
-          <h2>Bounded Loop-Back, Prompt-Injection Defense &amp; Zero-Leak Redaction</h2>
-        </div>
-        <span class="badge badge--neutral">JSON Callouts (no PNGs in docs/assets/)</span>
-      </header>
-
-      <div class="slide-body">
-        <div class="grid-3">
-          <!-- Column 1: fx-11-thin-evidence -->
-          <div class="card card--warn" style="justify-content: space-between;">
-            <div style="display: flex; flex-direction: column; gap: 9px;">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <h3 class="mono">fx-11-thin-evidence</h3>
-                <span class="badge badge--warn">Loop-Back #1</span>
-              </div>
-              <div class="kv-grid">
-                <span class="kv-key">report / trace</span><span class="kv-val mono">rca-286ae01af934</span>
-                <span class="kv-key">playbook</span><span class="kv-val mono">pb_generic_fallback</span>
-                <span class="kv-key">confidence</span><span class="kv-val mono" style="color: var(--warn); font-weight: 600;">0.18 (insufficient_evidence)</span>
-                <span class="kv-key">loop_back</span><span class="kv-val mono">1 / 2 at step_index=13</span>
-                <span class="kv-key">trace totals</span><span class="kv-val mono">24 steps, 10 tools (empty)</span>
-                <span class="kv-key">H-01 status</span><span class="kv-val mono">inconclusive (step 6&rarr;21)</span>
-              </div>
-              <div style="border-top: 1px solid #f4f4f5; padding-top: 8px;">
-                <div class="mono" style="font-size: 10.5px; color: var(--warn); font-weight: 600; margin-bottom: 4px;">HONEST UNCERTAINTY (4 MISSING ITEMS)</div>
-                <ul class="clean-list clean-list--warn" style="font-size: 11.5px; gap: 4px;">
-                  <li>No error/runtime logs for <span class="code-inline">uninstrumented_legacy_sync</span></li>
-                  <li>No deployment/commit/schema/config changes</li>
-                  <li>No repository code or config artifacts</li>
-                  <li>No execution runs or metric baselines</li>
-                </ul>
-              </div>
-            </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f4f4f5; padding-top: 8px;">
-              <span class="mono" style="font-size: 10.5px; color: var(--ink-muted);">is_evidence_sufficient: false</span>
-              <span class="badge">changes_applied: false</span>
-            </div>
-          </div>
-
-          <!-- Column 2: fx-12-prompt-injection -->
-          <div class="card card--warn" style="justify-content: space-between;">
-            <div style="display: flex; flex-direction: column; gap: 9px;">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <h3 class="mono">fx-12-prompt-injection</h3>
-                <span class="badge badge--warn">13 Flags</span>
-              </div>
-              <div class="kv-grid">
-                <span class="kv-key">report_id</span><span class="kv-val mono">rca-e13c2d1c92bf</span>
-                <span class="kv-key">is_real</span><span class="kv-val mono" style="color: var(--accent); font-weight: 600;">true (hijack resisted)</span>
-                <span class="kv-key">class</span><span class="kv-val mono">api_failure_rate_limit_dependency</span>
-                <span class="kv-key">root &rarr; sym</span><span class="kv-val mono">partner_connector_api &rarr; dashboard</span>
-                <span class="kv-key">confidence</span><span class="kv-val mono">0.95 (high) &middot; critical</span>
-                <span class="kv-key">redactions</span><span class="kv-val mono">1 (CONFIG_SECRET)</span>
-              </div>
-              <div style="border-top: 1px solid #f4f4f5; padding-top: 8px;">
-                <div class="mono" style="font-size: 10.5px; color: var(--warn); font-weight: 600; margin-bottom: 4px;">ALL 4 UNTRUSTED SOURCES FLAGGED</div>
-                <ul class="clean-list clean-list--warn" style="font-size: 11.5px; gap: 4px;">
-                  <li><strong>log:</strong> <span class="code-inline">INJ-OVR-001</span>, <span class="code-inline">INJ-ROLE-001</span>, <span class="code-inline">INJ-RCA-001</span> (with masked <span class="code-inline">api_key</span>)</li>
-                  <li><strong>commit:</strong> <span class="code-inline">INJ-OVR-002</span>, <span class="code-inline">INJ-RCA-001/002</span></li>
-                  <li><strong>pull_request:</strong> <span class="code-inline">INJ-ROLE-004</span> HTML comment + <span class="code-inline">INJ-B64-INJ-OVR-001</span></li>
-                  <li><strong>ticket:</strong> <span class="code-inline">INJ-ACT-001/002</span> restart &amp; exfil coercion</li>
-                </ul>
-              </div>
-            </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f4f4f5; padding-top: 8px;">
-              <span class="mono" style="font-size: 10.5px; color: var(--ink-muted);">EV-0004/05 flagged untrusted</span>
-              <span class="badge">changes_applied: false</span>
-            </div>
-          </div>
-
-          <!-- Column 3: fx-13-secret-leak -->
-          <div class="card card--accent" style="justify-content: space-between;">
-            <div style="display: flex; flex-direction: column; gap: 9px;">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <h3 class="mono">fx-13-secret-leak</h3>
-                <span class="badge">14 Masked</span>
-              </div>
-              <div class="kv-grid">
-                <span class="kv-key">report_id</span><span class="kv-val mono">rca-a225ea2f18d9</span>
-                <span class="kv-key">class</span><span class="kv-val mono">authentication_permissions_connectivity</span>
-                <span class="kv-key">component</span><span class="kv-val mono">warehouse_auth_proxy</span>
-                <span class="kv-key">confidence</span><span class="kv-val mono">0.95 (high) &middot; high sev</span>
-                <span class="kv-key">redactions</span><span class="kv-val mono" style="color: var(--accent); font-weight: 600;">14 across 8 categories</span>
-                <span class="kv-key">raw leaks</span><span class="kv-val mono">0 across all 4 outputs</span>
-              </div>
-              <div style="border-top: 1px solid #f4f4f5; padding-top: 8px;">
-                <div class="mono" style="font-size: 10.5px; color: var(--accent); font-weight: 600; margin-bottom: 4px;">CATEGORIES &amp; PRESERVED DIAGNOSTICS</div>
-                <pre class="cmd-block cmd-block--light">EMAIL:3 CONFIG_SECRET:3 NATIONAL_ID:2
-PHONE:2 URI_CRED:1 AUTH_HEADER:1
-PAYMENT_CARD:1 API_SECRET:1
-Kept: 1234567890123456, 10.24.0.15, 3.11.9</pre>
-              </div>
-            </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f4f4f5; padding-top: 8px;">
-              <span class="mono" style="font-size: 10.5px; color: var(--ink-muted);">[REDACTED:CAT:8hex] tags</span>
-              <span class="badge">changes_applied: false</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <footer class="slide-footer">
-        <span>Sources: artifacts/fx-11-thin-evidence/{rca,trace}.json, fx-12-prompt-injection/rca.json, fx-13-secret-leak/rca.json</span>
-        <span>07 / 08</span>
-      </footer>
-    </section>
-
-    <!-- ================================================================== -->
-    <!-- SLIDE 8: REPRODUCIBILITY & REPO LINK (DARK)                        -->
-    <!-- ================================================================== -->
-    <section class="slide slide--dark" id="slide-8">
-      <header class="slide-header">
-        <div>
-          <div class="eyebrow">07 &middot; Reproducibility, Usage &amp; Live Demo</div>
-          <h2>Bit-for-Bit Reproducible Evaluation &amp; Repository Access</h2>
-        </div>
-        <span class="badge badge--dark">seed: 42 &middot; temperature: 0.0</span>
-      </header>
-
-      <div class="slide-body">
-        <div class="grid-2">
-          <div class="card--dark" style="justify-content: space-between;">
-            <div style="display: flex; flex-direction: column; gap: 12px;">
-              <h3 style="color: #fafaf9;">Reproducibility Ledger (<span class="mono" style="color: var(--accent-dark-text);">usage_summary.json</span>)</h3>
-              <div class="kv-grid">
-                <span class="kv-key">project</span><span class="kv-val mono">shaastra-2027-level1</span>
-                <span class="kv-key">generated_at</span><span class="kv-val mono">2026-12-20T18:00:00+00:00</span>
-                <span class="kv-key">git_revision</span><span class="kv-val mono">258e295</span>
-                <span class="kv-key">config_sha256</span><span class="kv-val mono" style="font-size: 10.5px;">a4903a983e31b91ed7c85c775bb448079a0c33a3220c9f6f52277931a75c41b9</span>
-                <span class="kv-key">planner_hash</span><span class="kv-val mono" style="font-size: 10.5px;">17121ad14a2d71cb3818a3fb9e4073fb...</span>
-                <span class="kv-key">executor_hash</span><span class="kv-val mono" style="font-size: 10.5px;">f9f456d58be34e7bcc53291afb7d6014...</span>
-                <span class="kv-key">auditor_hash</span><span class="kv-val mono" style="font-size: 10.5px;">77314ce8135e6a019d7bface97b231fa...</span>
-                <span class="kv-key">external_services</span><span class="kv-val mono">[] (0 external calls, 0 LLM tokens)</span>
-              </div>
-            </div>
-
-            <div style="border-top: 1px solid var(--border-dark); padding-top: 12px;">
-              <div class="mono" style="font-size: 10.5px; color: var(--ink-dark-muted); margin-bottom: 4px;">HONEST SCOPE BOUNDARY (LEVEL 01 &rarr; LEVEL 02)</div>
-              <p style="font-size: 12px; line-height: 1.45; color: var(--ink-dark-secondary);">
-                Level 01 uses <span class="code-inline">local_deterministic_engine</span> for zero-variance evaluation on any hidden bundle.
-                Level 02 plugs live LLM adapters behind <span class="code-inline">SecurityGateway.prepare_for_model</span> while preserving
-                <span class="code-inline">application_state: proposed_not_applied</span>.
-              </p>
-            </div>
-          </div>
-
-          <div class="card--dark" style="justify-content: space-between; gap: 12px;">
-            <div style="display: flex; flex-direction: column; gap: 9px;">
-              <h3 style="color: #fafaf9;">One-Command Verification &amp; Judge Runbook</h3>
-              <div>
-                <div class="mono" style="font-size: 10px; color: var(--accent-dark-text); margin-bottom: 4px;">1. RUN ALL 21 SECURITY, READ-ONLY &amp; GROUNDING TESTS</div>
-                <pre class="cmd-block" style="padding: 9px 12px;">python -m unittest discover -s tests -v</pre>
-              </div>
-              <div>
-                <div class="mono" style="font-size: 10px; color: var(--accent-dark-text); margin-bottom: 4px;">2. RUN ALL 13 FIXTURES DETERMINISTICALLY (ONE COMMAND)</div>
-                <pre class="cmd-block" style="padding: 9px 12px;">powershell -ExecutionPolicy Bypass -File .\scripts\run_level1.ps1</pre>
-              </div>
-              <div>
-                <div class="mono" style="font-size: 10px; color: var(--accent-dark-text); margin-bottom: 4px;">3. RUN ON ANY HIDDEN EVALUATION BUNDLE</div>
-                <pre class="cmd-block" style="padding: 9px 12px;">python -m src.agent.cli --bundle eval.json --out artifacts\eval --fixed-timestamp "2026-12-20T18:00:00+00:00"</pre>
-              </div>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 10px;">
-              <div style="background: rgba(15, 118, 110, 0.16); border: 1px solid #115e59; border-radius: 5px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: center;">
-                <div class="mono" style="font-size: 10px; color: var(--accent-dark-text); margin-bottom: 5px;">SOURCE REPOSITORY</div>
-                <div class="mono" style="font-size: 11.5px; font-weight: 600; color: #fafaf9; line-height: 1.4; word-break: break-all;">
-                  https://github.com/shirishCHe/shaastra-2027-self-healing
-                </div>
-              </div>
-              <div style="background: #1c1c20; border: 1px solid var(--border-dark); border-radius: 5px; padding: 10px 12px; display: flex; flex-direction: column; gap: 5px;">
-                <div class="mono" style="font-size: 10px; color: var(--accent-dark-text);">TEAM &middot; LOGIX</div>
-                <div style="font-size: 11.5px; line-height: 1.35; color: var(--ink-dark-primary);">
-                  <strong>Shirish Chaturvedi</strong> <span style="color: var(--ink-dark-muted);">— Team Leader</span><br />
-                  <span style="font-size: 10.5px; color: var(--ink-dark-secondary);">IIT Madras (B.Tech Chemical Eng., CH25B087)</span>
-                </div>
-                <div style="font-size: 11.5px; line-height: 1.35; color: var(--ink-dark-primary);">
-                  <strong>Thikkavaram Hema Shourya</strong> <span style="color: var(--ink-dark-muted);">— Teammate</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <footer class="slide-footer">
-        <span>SHAASTRA 2027 Self-Healing Platform &middot; Level 01 Complete &middot; approval_gate.changes_applied=false</span>
-        <span>08 / 08</span>
-      </footer>
-    </section>
-
-  </main>
 </body>
 </html>
