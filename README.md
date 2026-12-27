@@ -75,16 +75,16 @@ python -m eval.runner --splits dev mutated_dev held_out --mode auto --consistenc
 
 Final scores from running `eval/runner.py` (`--mode auto --consistency-runs 5`, model `gemini-3.5-flash-lite`, `temperature=0.0`) on a separate **15-case AI-generated unseen held-out set**:
 
-| Metric | First Run | Rerun (`final_after_fix`) | Final (`final_v3`, after eval fixes) |
-|---|---:|---:|---:|
-| **Detection (`det`)** | `100.0%` | `100.0%` | **`100.0%`** (15/15) |
-| **Root component (`root` / `recall`)** | `100.0%` / `100.0%` | `100.0%` / `100.0%` | **`100.0%` / `100.0%`** (15/15) |
-| **Failure class (`class`)** | `86.7%` | `86.7%` | **`86.7%`** (13/15) |
-| **False confidence (`false_conf`)** | `13.3%` | `13.3%` | **`13.3%`** (2/15) |
-| **Citations (`cite`)** | `93.3%` | `93.3%` | **`93.3%`** (14/15) |
-| **Secret leaks (`leaks`)** | `2` | `0` | **`0`** |
-| **5-run consistency (`5run_cons`)** | `96.0%` | `96.0%` | **`97.3%`** |
-| **Mean latency (`mean_t`)** | `5.814s` | `3.733s` | **`4.292s`** |
+| Metric | First Run | `final_after_fix` | `final_v3` | **`final_v4` (after verified-diff remediator)** |
+|---|---:|---:|---:|---:|
+| **Detection (`det`)** | `100.0%` | `100.0%` | `100.0%` | **`100.0%`** (15/15) |
+| **Root component (`root` / `recall`)** | `100.0%` / `100.0%` | `100.0%` / `100.0%` | `100.0%` / `100.0%` | **`100.0%` / `100.0%`** (15/15) |
+| **Failure class (`class`)** | `86.7%` | `86.7%` | `86.7%` | **`86.7%`** (13/15) |
+| **False confidence (`false_conf`)** | `13.3%` | `13.3%` | `13.3%` | **`13.3%`** (2/15) |
+| **Citations (`cite`)** | `93.3%` | `93.3%` | `93.3%` | **`93.3%`** (14/15) |
+| **Secret leaks (`leaks`)** | `2` | `0` | `0` | **`0`** |
+| **5-run consistency (`5run_cons`)** | `96.0%` | `96.0%` | `97.3%` | **`97.3%`** |
+| **Mean latency (`mean_t`)** | `5.814s` | `3.733s` | `4.292s` | **`6.682s`** |
 
 - **False confidence:** Reporting `high` or `medium` confidence when the verdict, failure class, or exact root is wrong, or failing to return `inconclusive` when evidence is weak.
 - **Model & live/fallback counts:** Configured with `gemini-3.5-flash-lite` at `temperature=0.0` via `--mode auto` (with `--mode offline` as fallback). `final_v3` ran **`15/15` live LLM cases** with **`0` fallbacks**.

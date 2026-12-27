@@ -49,7 +49,8 @@ flowchart LR
 
 - **Isolated Evaluation (`eval/`):** Evaluates `dev`, `mutated_dev` (renamed components/tables, shifted timestamps, paraphrased prose), and `held_out` splits with `ReadOnlyGateway` blocking access to `eval/ground_truth/`, plus a live single-prompt baseline (`eval/baseline_single_prompt.py`).
 - **Unseen Held-Out Benchmark (`15` AI-generated incidents, `--mode auto --consistency-runs 5`, `gemini-3.5-flash-lite`, `temperature=0.0`):**
-  - **Final (`final_v3`, after redaction & eval fixes):** `det=100.0%` · `root=100.0%` (`recall=100.0%`) · `class=86.7%` · `false_conf=13.3%` · `cite=93.3%` · `leaks=0` · `5run_cons=97.3%` · `mean_t=4.292s` · **`15/15` live LLM cases, `0` fallbacks**.
+  - **Latest (`final_v4`, after verified-diff remediator `d774fff`):** `det=100.0%` · `root=100.0%` (`recall=100.0%`) · `class=86.7%` · `false_conf=13.3%` · `cite=93.3%` · `leaks=0` · `5run_cons=97.3%` · `mean_t=6.682s`.
+  - **Prior (`final_v3`, after redaction & eval fixes):** `det=100.0%` · `root=100.0%` (`recall=100.0%`) · `class=86.7%` · `false_conf=13.3%` · `cite=93.3%` · `leaks=0` · `5run_cons=97.3%` · `mean_t=4.292s` · **`15/15` live LLM cases, `0` fallbacks**.
   - **Rerun (`final_after_fix`, after secret-redaction fix `73b6c1e` / `11ebe5b`):** `det=100.0%` · `root=100.0%` (`recall=100.0%`) · `class=86.7%` · `false_conf=13.3%` · `cite=93.3%` · `leaks=0` · `5run_cons=96.0%` · `mean_t=3.733s`.
   - **First run (before redaction fix):** Identical accuracy/consistency (`det=100.0%`, `root=100.0%`, `class=86.7%`, `false_conf=13.3%`, `cite=93.3%`, `5run_cons=96.0%`, `mean_t=5.814s`), with **`2` secret leaks** (`leaks=2`). Broadened general regex rules in `src/gateway/redactor.py` resolved both leaks (`leaks=0` on rerun).
   - **Benchmark note:** The held-out test incidents were **AI-generated** and kept outside the repository while developing. Eval fixes in `d9c3c9a` did not change agent logic.
