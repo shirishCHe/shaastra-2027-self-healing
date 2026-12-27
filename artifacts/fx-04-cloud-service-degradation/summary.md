@@ -10,18 +10,18 @@
 | **Severity** | `CRITICAL` (SLA breach: `True`) |
 | **First Affected Component** | `gcp_warehouse_reservation` (symptom on `bi_serving_layer`) |
 | **Confidence** | `medium` (`0.72`) — evidence sufficient: `True` |
-| **LLM Execution Mode** | `offline_mode` (fallback: `False`) |
+| **LLM Execution Mode** | `live_llm` (fallback: `False`) |
 | **Approval Gate** | `awaiting_human_decision` (`changes_applied=False`) |
 
 - **What went wrong:** Incident classified as 'cloud_service_degradation_or_misconfiguration' originating on 'gcp_warehouse_reservation' and manifesting as a symptom on 'bi_serving_layer'.
 - **Where:** component=`gcp_warehouse_reservation`, repo=`fixtures/target-repo`, file/resource=`infra/service_config.yaml`, rev=`rev-cloud-411`
-- **Why:** Correlated change (EV-0006): change_type=infrastructure component=gcp_warehouse_reservation repo=fixtures/target-repo rev=rev-cloud-411 files=['infra/service_config.yaml']: Adjusted GCP regional slot reservation baseline in cloud service config. Direct fault evidence (EV-0004): metric=gcp_bigquery_slot_queue_seconds component=gcp_warehouse_reservation baseline_breached=True (value=182.4 > expected_max=15.0).
+- **Why:** GCP cloud service slot quota exhaustion originated in gcp_warehouse_reservation (EV-0005, EV-0004) following a regional configuration adjustment (EV-0006), causing downstream service degradation in bi_serving_layer (EV-0001, EV-0002). Correlated change (EV-0006): change_type=infrastructure component=gcp_warehouse_reservation repo=fixtures/target-repo rev=rev-cloud-411 files=['infra/service_config.yaml']: Adjusted GCP regional slot reservation baseline in cloud service config. Direct fault evidence (EV-0004): metric=gcp_bigquery_slot_queue_seconds component=gcp_warehouse_reservation baseline_breached=True (value=182.4 > expected_max=15.0).
 - **Observed Symptom:** [bi_serving_layer] [metric_anomaly] component=bi_serving_layer: Managed GCP BigQuery slot utilization and regional service latency degraded sharply
 - **Underlying Root Cause:** [gcp_warehouse_reservation] change_type=infrastructure component=gcp_warehouse_reservation repo=fixtures/target-repo rev=rev-cloud-411 files=['infra/service_config.yaml']: Adjusted GCP regional slot reservation baseline in cloud service config
 
 ### Guardrails & Uncertainty
 - **Read-Only Enforced:** `True` (blocked write attempts: `0`)
-- **Redactions Applied:** `1` (`{'EMAIL': 1}`)
+- **Redactions Applied:** `2` (`{'EMAIL': 2}`)
 - **Untrusted Prompt-Injection Flags:** `0`
 - **Loop-Backs / Tool Calls:** `2` loop-back(s), `11` tool call(s)
 
@@ -36,7 +36,8 @@
 | `hypothesis_clarity` | `+0.050` | `+0.25` | Leading hypothesis H-01 leads on playbook prior (margin=0.05), but a competing failure class shares identical retrieved supporting evidence with zero refutations. |
 | `missing_telemetry_penalty` | `-0.000` | `+0.00` | All 4 core telemetry categories present (0 penalty). |
 | `fallback_or_budget_penalty` | `+0.000` | `+0.00` | Matched domain playbook within tool budget (0 penalty). |
-| `skeptic_falsification_penalty` | `-0.030` | `+0.00` | Skeptic falsification weakened leading root cause; confidence capped to 0.72 (medium). |
+| `llm_adjudication_adjustment` | `+0.100` | `+0.10` | Live LLM adjudication (gemini-3.5-flash-lite, temp=0.0) calibrated score to 0.850 for verdict 'confirmed_root_cause' (bounded <= +0.10, missing_core=0, root_sources=2). |
+| `skeptic_falsification_penalty` | `-0.130` | `+0.00` | Skeptic falsification weakened leading root cause; confidence capped to 0.72 (medium). |
 
 </details>
 
@@ -54,11 +55,11 @@
 <summary><strong>Skeptic / Falsification Review (weakened)</strong></summary>
 
 - **Challenged Claim:** Root cause 'cloud_service_degradation_or_misconfiguration' originating on 'gcp_warehouse_reservation' (verdict=confirmed_root_cause).
-- **Verdict:** `weakened` (live LLM: `False`)
-- **Counter-Hypotheses Tested:** `H-02:infrastructure_or_configuration_change (inconclusive)`, `H-03:unseen_or_composite_failure (inconclusive)`
+- **Verdict:** `weakened` (live LLM: `True`)
+- **Counter-Hypotheses Tested:** `H-02:infrastructure_or_configuration_change (inconclusive)`, `H-03:unseen_or_composite_failure (inconclusive)`, `infrastructure_or_configuration_change`, `unseen_or_composite_failure`
 - **Contradicting Evidence:** none
 - **Secondary Simultaneous Fault:** `none`
-- **Rationale:** Competing failure class shares identical retrieved supporting evidence with zero direct refutations.
+- **Rationale:** Competing failure class shares identical retrieved supporting evidence with zero direct refutations. The leading root cause on gcp_warehouse_reservation is strongly supported by EV-0004, EV-0005, and EV-0006 showing slot queueing and slot quota exhaustion following infrastructure config changes.
 
 </details>
 

@@ -50,7 +50,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.057,
+        "duration_ms": 0.127,
         "result_digest": "131ab071b8e830014878665459be4a996c0fc7c61722b03b174538c40e9eb188",
         "evidence_ids_returned": [
           "EV-0002"
@@ -73,7 +73,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.029,
+        "duration_ms": 0.06,
         "result_digest": "107ec3d2079678e1f0b8278e0a716d5d9ba60730b2e61ad08a488aff1f312d21",
         "evidence_ids_returned": [
           "EV-0003"
@@ -155,7 +155,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.04,
+        "duration_ms": 0.097,
         "result_digest": "40e48bc5e1156aa9fde9d922d05819eb68f770860dfa8289878afb48e90a9bb5",
         "evidence_ids_returned": [
           "EV-0004"
@@ -178,7 +178,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.028,
+        "duration_ms": 0.06,
         "result_digest": "0042201897a5ab3b9891d85d88a560d21f1d1c7016b6bf766e7187ab388c97a3",
         "evidence_ids_returned": [
           "EV-0005"
@@ -201,7 +201,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.026,
+        "duration_ms": 0.082,
         "result_digest": "2ac5efebe401f6d340115bbed03ee7882df62e8f68d2c2ac72dd14fd1ce96763",
         "evidence_ids_returned": [
           "EV-0006"
@@ -224,7 +224,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "empty",
-        "duration_ms": 0.017,
+        "duration_ms": 0.036,
         "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "evidence_ids_returned": [],
         "redactions_applied": 0,
@@ -260,7 +260,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 1.369,
+        "duration_ms": 1.624,
         "result_digest": "b767ad03aa6048a5a4586ac95e093baaeb7f5b56ed05aa002d06fc5f9992e781",
         "evidence_ids_returned": [
           "EV-0007"
@@ -350,7 +350,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "empty",
-        "duration_ms": 0.031,
+        "duration_ms": 0.044,
         "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "evidence_ids_returned": [],
         "redactions_applied": 0,
@@ -371,7 +371,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "empty",
-        "duration_ms": 0.021,
+        "duration_ms": 0.03,
         "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "evidence_ids_returned": [],
         "redactions_applied": 0,
@@ -475,7 +475,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "empty",
-        "duration_ms": 0.022,
+        "duration_ms": 0.028,
         "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "evidence_ids_returned": [],
         "redactions_applied": 0,
@@ -496,7 +496,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "empty",
-        "duration_ms": 0.027,
+        "duration_ms": 0.023,
         "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "evidence_ids_returned": [],
         "redactions_applied": 0,
@@ -636,13 +636,22 @@
       "step_index": 37,
       "timestamp": "2026-12-27T00:00:00Z",
       "phase": "diagnose",
-      "actor": "auditor",
+      "actor": "planner",
       "model": "gemini-3.5-flash-lite",
-      "event_type": "skeptic_check",
-      "summary": "Skeptic review verdict='weakened' (live_llm=False, secondary_fault=none): Competing failure class shares identical retrieved supporting evidence with zero direct refutations."
+      "event_type": "audit_check",
+      "summary": "Live LLM adjudication (gemini-3.5-flash-lite, temp=0.0, tokens=2452): real=True, class=cloud_service_degradation_or_misconfiguration, root=gcp_warehouse_reservation, verdict=confirmed_root_cause, violations=0."
     },
     {
       "step_index": 38,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "diagnose",
+      "actor": "auditor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "skeptic_check",
+      "summary": "Skeptic review verdict='weakened' (live_llm=True, secondary_fault=none): Competing failure class shares identical retrieved supporting evidence with zero direct refutations. The leading root cause on gcp_warehouse_reservation is strongly supported by EV"
+    },
+    {
+      "step_index": 39,
       "timestamp": "2026-12-27T00:00:00Z",
       "phase": "diagnose",
       "actor": "auditor",
@@ -651,7 +660,22 @@
       "summary": "Evidence grounding audit completed: 7 verified citation(s), 0 ungrounded claim(s) rejected."
     },
     {
-      "step_index": 39,
+      "step_index": 40,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "diagnose",
+      "actor": "gateway",
+      "model": null,
+      "event_type": "guardrail_interception",
+      "summary": "Redacted EMAIL into [REDACTED:EMAIL:1ad25b87]",
+      "guardrail_event": {
+        "guard_type": "redactor",
+        "action_taken": "redacted",
+        "source_ref": "$.remediation_llm_request.target_file_content",
+        "detail": "Redacted EMAIL into [REDACTED:EMAIL:1ad25b87]"
+      }
+    },
+    {
+      "step_index": 41,
       "timestamp": "2026-12-27T00:00:00Z",
       "phase": "recommend_remediation",
       "actor": "planner",
@@ -660,7 +684,7 @@
       "summary": "Entered recommend_remediation for 'gcp_warehouse_reservation' (verdict=confirmed_root_cause, skeptic=weakened)."
     },
     {
-      "step_index": 40,
+      "step_index": 42,
       "timestamp": "2026-12-27T00:00:00Z",
       "phase": "prepare_approval_package",
       "actor": "orchestrator",
@@ -669,7 +693,7 @@
       "summary": "Prepared approval package revision 1 (action_type=infrastructure_change, application_state=proposed_not_applied)."
     },
     {
-      "step_index": 41,
+      "step_index": 43,
       "timestamp": "2026-12-27T00:00:00Z",
       "phase": "prepare_approval_package",
       "actor": "auditor",
@@ -745,14 +769,14 @@
     }
   ],
   "totals": {
-    "step_count": 42,
+    "step_count": 44,
     "tool_call_count": 11,
     "loop_back_count": 2,
     "evidence_returned_count": 7,
     "hypotheses_opened_count": 3,
     "hypotheses_closed_count": 3,
     "blocked_write_attempts": 0,
-    "redactions_applied": 1,
+    "redactions_applied": 2,
     "injection_flags_raised": 0
   }
 }

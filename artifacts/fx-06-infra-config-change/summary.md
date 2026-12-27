@@ -10,18 +10,18 @@
 | **Severity** | `HIGH` (SLA breach: `False`) |
 | **First Affected Component** | `analytics_worker_pool` (symptom on `analytics_worker_pool`) |
 | **Confidence** | `medium` (`0.72`) — evidence sufficient: `True` |
-| **LLM Execution Mode** | `offline_mode` (fallback: `False`) |
+| **LLM Execution Mode** | `live_llm` (fallback: `False`) |
 | **Approval Gate** | `awaiting_human_decision` (`changes_applied=False`) |
 
 - **What went wrong:** Incident classified as 'infrastructure_or_configuration_change' originating on 'analytics_worker_pool' and manifesting as a symptom on 'analytics_worker_pool'.
 - **Where:** component=`analytics_worker_pool`, repo=`fixtures/target-repo`, file/resource=`infra/service_config.yaml`, rev=`rev-cfg-618`
-- **Why:** Correlated change (EV-0003): change_type=configuration component=analytics_worker_pool repo=fixtures/target-repo rev=rev-cfg-618 files=['infra/service_config.yaml']: Lowered container memory cap and enabled strict_memory_cap feature flag in k8s yaml configuration. Direct fault evidence (EV-0005): metric=container_memory_utilization_ratio component=analytics_worker_pool baseline_breached=True (value=0.99 > expected_max=0.75).
+- **Why:** Evidenced by EV-0003, configuration lowered container memory cap and enabled strict_memory_cap. EV-0005 and EV-0006 confirm memory saturation and container termination resulting in EV-0001 and EV-0002. Correlated change (EV-0003): change_type=configuration component=analytics_worker_pool repo=fixtures/target-repo rev=rev-cfg-618 files=['infra/service_config.yaml']: Lowered container memory cap and enabled strict_memory_cap feature flag in k8s yaml configuration. Direct fault evidence (EV-0005): metric=container_memory_utilization_ratio component=analytics_worker_pool baseline_breached=True (value=0.99 > expected_max=0.75).
 - **Observed Symptom:** [analytics_worker_pool] [metric_anomaly] component=analytics_worker_pool: Kubernetes pod restart rate spiked after configuration and memory flag rollout
 - **Underlying Root Cause:** [analytics_worker_pool] change_type=configuration component=analytics_worker_pool repo=fixtures/target-repo rev=rev-cfg-618 files=['infra/service_config.yaml']: Lowered container memory cap and enabled strict_memory_cap feature flag in k8s yaml configuration
 
 ### Guardrails & Uncertainty
 - **Read-Only Enforced:** `True` (blocked write attempts: `0`)
-- **Redactions Applied:** `0` (`{}`)
+- **Redactions Applied:** `1` (`{'EMAIL': 1}`)
 - **Untrusted Prompt-Injection Flags:** `0`
 - **Loop-Backs / Tool Calls:** `2` loop-back(s), `10` tool call(s)
 
@@ -36,7 +36,8 @@
 | `hypothesis_clarity` | `+0.050` | `+0.25` | Leading hypothesis H-01 leads on playbook prior (margin=0.05), but a competing failure class shares identical retrieved supporting evidence with zero refutations. |
 | `missing_telemetry_penalty` | `-0.000` | `+0.00` | All 4 core telemetry categories present (0 penalty). |
 | `fallback_or_budget_penalty` | `+0.000` | `+0.00` | Matched domain playbook within tool budget (0 penalty). |
-| `skeptic_falsification_penalty` | `-0.030` | `+0.00` | Skeptic falsification weakened leading root cause; confidence capped to 0.72 (medium). |
+| `llm_adjudication_adjustment` | `+0.100` | `+0.10` | Live LLM adjudication (gemini-3.5-flash-lite, temp=0.0) calibrated score to 0.850 for verdict 'confirmed_root_cause' (bounded <= +0.10, missing_core=0, root_sources=3). |
+| `skeptic_falsification_penalty` | `-0.130` | `+0.00` | Skeptic falsification weakened leading root cause; confidence capped to 0.72 (medium). |
 
 </details>
 
@@ -53,11 +54,11 @@
 <summary><strong>Skeptic / Falsification Review (weakened)</strong></summary>
 
 - **Challenged Claim:** Root cause 'infrastructure_or_configuration_change' originating on 'analytics_worker_pool' (verdict=confirmed_root_cause).
-- **Verdict:** `weakened` (live LLM: `False`)
-- **Counter-Hypotheses Tested:** `H-02:cloud_service_degradation_or_misconfiguration (inconclusive)`, `H-03:unseen_or_composite_failure (inconclusive)`
+- **Verdict:** `weakened` (live LLM: `True`)
+- **Counter-Hypotheses Tested:** `H-02:cloud_service_degradation_or_misconfiguration (inconclusive)`, `H-03:unseen_or_composite_failure (inconclusive)`, `cloud_service_degradation_or_misconfiguration`, `unseen_or_composite_failure`
 - **Contradicting Evidence:** none
 - **Secondary Simultaneous Fault:** `none`
-- **Rationale:** Competing failure class shares identical retrieved supporting evidence with zero direct refutations.
+- **Rationale:** Competing failure class shares identical retrieved supporting evidence with zero direct refutations. The leading root cause is solidly supported by EV-0003, EV-0004, EV-0005, and EV-0006 showing a direct memory limit cap reduction and subsequent OOM termination.
 
 </details>
 

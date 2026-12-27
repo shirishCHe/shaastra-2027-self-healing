@@ -109,7 +109,7 @@
       "file_or_resource": null,
       "revision_or_change_id": null
     },
-    "why": "Corroborating alerts, runs, logs, and metrics confirm normal operation (false alarm).",
+    "why": "Alerts EV-0001 and EV-0002 auto-resolved quickly, while EV-0003, EV-0004, and EV-0005 confirm the job succeeded cleanly without issues. Corroborating alerts, runs, logs, and metrics confirm normal operation (false alarm).",
     "symptom_vs_cause": {
       "observed_symptom": "[alert] component=nightly_summary_job: Transient monitor blip auto-resolved within 30 seconds",
       "underlying_root_cause": "False alarm / resolved transient signal; no active underlying platform defect."
@@ -128,7 +128,7 @@
       }
     ],
     "confidence": {
-      "score": 0.85,
+      "score": 0.95,
       "level": "high",
       "justification": "Multiple telemetry signals confirm resolved/healthy state with no active fault.",
       "factors": [
@@ -149,6 +149,12 @@
           "contribution": 0.2,
           "max_contribution": 0.2,
           "rationale": "No ERROR/CRITICAL/FATAL log events detected in bundle."
+        },
+        {
+          "name": "llm_adjudication_adjustment",
+          "contribution": 0.1,
+          "max_contribution": 0.1,
+          "rationale": "Live LLM adjudication (gemini-3.5-flash-lite, temp=0.0) calibrated score to 0.950 for verdict 'false_alarm' (bounded <= +0.10, missing_core=2, root_sources=2)."
         }
       ]
     },
@@ -162,14 +168,16 @@
     "skeptic_review": {
       "challenged_claim": "Root cause 'false_alarm' originating on 'nightly_summary_job' (verdict=false_alarm).",
       "counter_hypotheses_tested": [
-        "alternative_unseen_or_benign_explanation"
+        "alternative_unseen_or_benign_explanation",
+        "actual job failure",
+        "resource exhaustion"
       ],
       "contradicting_evidence_ids": [],
       "verdict": "survived",
-      "rationale": "Skeptic verified zero ERROR/CRITICAL logs, zero firing SLA-breaching alerts, and healthy baseline telemetry; false-alarm classification survived falsification.",
+      "rationale": "Skeptic verified zero ERROR/CRITICAL logs, zero firing SLA-breaching alerts, and healthy baseline telemetry; false-alarm classification survived falsification. Claim survived falsification as confirmed by EV-0002, EV-0004, and EV-0005 showing a transient alert blip with successful execution and normal metrics.",
       "secondary_fault_component": null,
       "secondary_fault_evidence_ids": [],
-      "used_live_llm": false
+      "used_live_llm": true
     }
   },
   "remediation": {
@@ -181,7 +189,7 @@
       "file_or_resource": null
     },
     "summary": "No remediation required on 'nightly_summary_job'; confirmed false alarm.",
-    "proposed_change": "PROPOSED – NOT APPLIED: No remediation change required. Verify alert auto-recovery and optionally tune alert threshold/suppression window on 'nightly_summary_job' (citations: EV-0001, EV-0002, EV-0004, EV-0005).",
+    "proposed_change": "PROPOSED – NOT APPLIED: No remediation change required. Verify alert auto-recovery and optionally review alert threshold/suppression settings on 'nightly_summary_job' (citations: EV-0001, EV-0002, EV-0004, EV-0005).",
     "risks": [
       "Tuning alert thresholds too aggressively could delay detection of a future real incident."
     ],
@@ -273,7 +281,7 @@
     },
     "trace_ref": "trace.json",
     "usage_ledger_ref": "usage_summary.json",
-    "llm_execution_mode": "offline_mode",
+    "llm_execution_mode": "live_llm",
     "llm_fallback": false,
     "llm_fallback_reason": null
   }

@@ -85,15 +85,15 @@ class TestRemediationAndApprovalGate(unittest.TestCase):
                 self.assertEqual(res.reasoning_trace["terminal_state"], "halted_at_approval_gate")
 
                 patch_file = out_dir / "proposed_fix.patch"
+                # Offline mode never fabricates placeholder comment-only patches; it emits
+                # written recommendations with patch_ref=None unless a verified edit exists.
+                self.assertFalse(patch_file.exists(), f"Unexpected placeholder patch for {bundle_path.name}")
+                self.assertIsNone(rem["patch_ref"])
+                self.assertIn(PROPOSED_NOT_APPLIED_BANNER, rem["proposed_change"])
                 if bundle_path.name == "10_false_alarm.json":
                     self.assertEqual(rem["action_type"], "no_action_false_alarm")
-                    self.assertFalse(patch_file.exists())
                 elif bundle_path.name == "11_thin_evidence.json":
                     self.assertEqual(rem["action_type"], "escalate")
-                    self.assertFalse(patch_file.exists())
-                else:
-                    self.assertTrue(patch_file.exists(), f"Missing proposed_fix.patch for {bundle_path.name}")
-                    self.assertIn(PROPOSED_NOT_APPLIED_BANNER, patch_file.read_text(encoding="utf-8"))
 
         after_hashes = _hash_tree(TARGET_REPO_DIR)
         self.assertEqual(before_hashes, after_hashes)
@@ -291,6 +291,66 @@ class TestRemediationAndApprovalGate(unittest.TestCase):
             self.assertEqual(res.rca_report["remediation"]["action_type"], "escalate")
             self.assertIsNone(res.rca_report["remediation"]["patch_ref"])
             self.assertFalse((bad_out / "proposed_fix.patch").exists())
+
+    def test_verified_diff_emits_real_patch_and_rejects_placeholder_or_nonmatching_edits(self) -> None:
+        """Purely synthetic test (zero fixture logic): real diffs require verbatim file match and no placeholders."""
+        from src.agent.remediator import build_remediation_plan
+
+        synthetic_file = "service:\n  timeout_seconds: 5\n  retries: 1\n"
+        where = {"component": "orders_worker", "repository": "synthetic-repo", "file_or_resource": "config/worker.yaml"}
+
+        # A. Verified verbatim edit -> emits genuine unified diff with PROPOSED – NOT APPLIED.
+        rem_ok, patch_ok = build_remediation_plan(
+            is_real_incident=True,
+            verdict="confirmed_root_cause",
+            failure_class="infrastructure_or_configuration_change",
+            confidence_level="high",
+            where_block=where,
+            why_text="Timeout lowered from 30 to 5 in deploy.",
+            impacted_components=["orders_worker"],
+            supporting_evidence_ids=["EV-0002"],
+            target_file_text=synthetic_file,
+            proposed_edits=[{"old_line": "  timeout_seconds: 5", "new_line": "  timeout_seconds: 30"}],
+        )
+        self.assertIsNotNone(patch_ok)
+        self.assertEqual(rem_ok["patch_ref"], "proposed_fix.patch")
+        self.assertIn(PROPOSED_NOT_APPLIED_BANNER, patch_ok)
+        self.assertIn("-  timeout_seconds: 5", patch_ok)
+        self.assertIn("+  timeout_seconds: 30", patch_ok)
+
+        # B. Comment-only placeholder edit -> rejected; clear written recommendation, NO patch file.
+        rem_ph, patch_ph = build_remediation_plan(
+            is_real_incident=True,
+            verdict="confirmed_root_cause",
+            failure_class="infrastructure_or_configuration_change",
+            confidence_level="high",
+            where_block=where,
+            why_text="Timeout lowered in deploy.",
+            impacted_components=["orders_worker"],
+            supporting_evidence_ids=["EV-0002"],
+            target_file_text=synthetic_file,
+            proposed_edits=[{"old_line": "  timeout_seconds: 5", "new_line": "# PROPOSED FIX: increase timeout"}],
+        )
+        self.assertIsNone(patch_ph)
+        self.assertIsNone(rem_ph["patch_ref"])
+        self.assertIn(PROPOSED_NOT_APPLIED_BANNER, rem_ph["proposed_change"])
+
+        # C. Non-matching old_line (hallucinated line not in target file) -> rejected; NO patch file.
+        rem_bad, patch_bad = build_remediation_plan(
+            is_real_incident=True,
+            verdict="confirmed_root_cause",
+            failure_class="infrastructure_or_configuration_change",
+            confidence_level="high",
+            where_block=where,
+            why_text="Timeout lowered in deploy.",
+            impacted_components=["orders_worker"],
+            supporting_evidence_ids=["EV-0002"],
+            target_file_text=synthetic_file,
+            proposed_edits=[{"old_line": "  nonexistent_key: 999", "new_line": "  nonexistent_key: 1"}],
+        )
+        self.assertIsNone(patch_bad)
+        self.assertIsNone(rem_bad["patch_ref"])
+        self.assertIn(PROPOSED_NOT_APPLIED_BANNER, rem_bad["proposed_change"])
 
 
 if __name__ == "__main__":

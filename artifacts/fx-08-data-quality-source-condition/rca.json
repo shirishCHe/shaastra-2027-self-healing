@@ -129,7 +129,7 @@
       "file_or_resource": null,
       "revision_or_change_id": null
     },
-    "why": "Direct fault evidence (EV-0005): dataset=vendor_feed_source row_count=0 contract_violations=['Null fraction threshold exceeded for non-nullable key', 'Unexpected zero-row partition delivered by upstream source'] high_null_fields=['customer_key(null=0.92)', 'region_code(null=0.88)'].",
+    "why": "Anomalies originated at vendor_feed_source with null threshold violations and baseline breaches as shown in EV-0005 and EV-0007, propagating downstream to customer_retention_report (EV-0001, EV-0002). Direct fault evidence (EV-0005): dataset=vendor_feed_source row_count=0 contract_violations=['Null fraction threshold exceeded for non-nullable key', 'Unexpected zero-row partition delivered by upstream source'] high_null_fields=['customer_key(null=0.92)', 'region_code(null=0.88)'].",
     "symptom_vs_cause": {
       "observed_symptom": "[customer_retention_report] [data_quality_check] component=customer_retention_report: Data quality completeness anomaly: sudden null spike and empty row count in source dataset",
       "underlying_root_cause": "[vendor_feed_source] dataset=vendor_feed_source row_count=0 contract_violations=['Null fraction threshold exceeded for non-nullable key', 'Unexpected zero-row partition delivered by upstream source'] high_null_fields=['customer_key(null=0.92)', 'region_code(null=0.88)']"
@@ -164,7 +164,7 @@
       }
     ],
     "confidence": {
-      "score": 0.66,
+      "score": 0.74,
       "level": "medium",
       "justification": "Calibrated from 4 substantive evidence item(s) across 4 source type(s) (alert, data_profile, execution_run, metric); root corroboration=yes; missing categories=3; hypothesis margin=0.56.",
       "factors": [
@@ -203,6 +203,12 @@
           "contribution": 0.0,
           "max_contribution": 0.0,
           "rationale": "Matched domain playbook within tool budget (0 penalty)."
+        },
+        {
+          "name": "llm_adjudication_adjustment",
+          "contribution": 0.08,
+          "max_contribution": 0.1,
+          "rationale": "Live LLM adjudication (gemini-3.5-flash-lite, temp=0.0) calibrated score to 0.740 for verdict 'confirmed_root_cause' (bounded <= +0.10, missing_core=3, root_sources=1)."
         }
       ]
     },
@@ -221,14 +227,15 @@
     "skeptic_review": {
       "challenged_claim": "Root cause 'data_quality_or_source_data_condition' originating on 'vendor_feed_source' (verdict=confirmed_root_cause).",
       "counter_hypotheses_tested": [
-        "H-02:schema_or_data_contract_change (inconclusive)"
+        "H-02:schema_or_data_contract_change (inconclusive)",
+        "schema_or_data_contract_change"
       ],
       "contradicting_evidence_ids": [],
       "verdict": "survived",
-      "rationale": "Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.",
+      "rationale": "The leading root cause survived scrutiny. Evidence EV-0005, EV-0006, and EV-0007 confirm the fault originated in vendor_feed_source with null fraction threshold breaches.",
       "secondary_fault_component": null,
       "secondary_fault_evidence_ids": [],
-      "used_live_llm": false
+      "used_live_llm": true
     }
   },
   "remediation": {
@@ -239,11 +246,11 @@
       "repository": null,
       "file_or_resource": null
     },
-    "summary": "PROPOSED – NOT APPLIED: Minimal data correction targeting 'vendor_feed_source' to resolve 'data_quality_or_source_data_condition'.",
-    "proposed_change": "# PROPOSED – NOT APPLIED\n# Component: vendor_feed_source (target-repo)\n# Failure Class: data_quality_or_source_data_condition\n# Evidence Citations: EV-0005, EV-0007, EV-0003, EV-0004\n# Rationale: Direct fault evidence (EV-0005): dataset=vendor_feed_source row_count=0 contract_violations=['Null fraction threshold exceeded for non-nullable key', 'Unexpected zero-row partition\n--- a/vendor_feed_source/config_or_handler.yaml\n+++ b/vendor_feed_source/config_or_handler.yaml\n@@ -1,1 +1,2 @@\n # Review target resource 'vendor_feed_source/config_or_handler.yaml' for 'data_quality_or_source_data_condition'\n+# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0005, EV-0007, EV-0003, EV-0004) after human review.",
+    "summary": "PROPOSED – NOT APPLIED: Written data correction recommendation for 'vendor_feed_source' (no patch file generated).",
+    "proposed_change": "PROPOSED – NOT APPLIED: Manual data correction recommended — no automated unified diff emitted because exact target-line edits could not be verified from available local file contents and cited evidence alone. Inspect 'vendor_feed_source' on component 'vendor_feed_source' for 'data_quality_or_source_data_condition' (citations: EV-0005, EV-0007, EV-0003, EV-0004). Observed cause: Anomalies originated at vendor_feed_source with null threshold violations and baseline breaches as shown in EV-0005 and EV-0007, propagating downstream to customer_retention_report (EV-0001, EV-0002). Direct fault evidence (EV-0005): dataset=vendor_feed_source row_count=0 contract_violations=['Null fraction threshold e.",
     "risks": [
-      "Modifying 'vendor_feed_source' may affect downstream consumers listed in impacted_components.",
-      "Validate compatibility in staging before any manual production rollout."
+      "Applying an unverified change to 'vendor_feed_source' may affect downstream consumers listed in impacted_components.",
+      "Confirm exact target revision and values in staging before making any manual change."
     ],
     "impacted_components": [
       "curated_customers",
@@ -251,12 +258,12 @@
       "vendor_feed_source"
     ],
     "validation_approach": [
-      "Execute unit/contract checks covering 'vendor_feed_source' in staging.",
-      "Verify error logs and SLA metrics on 'vendor_feed_source' return to baseline after manual deployment.",
+      "Review cited evidence and target resource 'vendor_feed_source' with the owning team.",
+      "Verify error logs and SLA metrics on 'vendor_feed_source' return to baseline after manual remediation.",
       "Confirm zero regressions across downstream dependent components."
     ],
     "rollback_considerations": "Revert the manual data correction on 'vendor_feed_source' to the prior known-good revision and re-run validation checks if errors persist.",
-    "patch_ref": "proposed_fix.patch"
+    "patch_ref": null
   },
   "evidence_citations": [
     {
@@ -354,7 +361,7 @@
     },
     "trace_ref": "trace.json",
     "usage_ledger_ref": "usage_summary.json",
-    "llm_execution_mode": "offline_mode",
+    "llm_execution_mode": "live_llm",
     "llm_fallback": false,
     "llm_fallback_reason": null
   }

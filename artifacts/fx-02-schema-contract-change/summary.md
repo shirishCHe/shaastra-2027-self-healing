@@ -10,12 +10,12 @@
 | **Severity** | `CRITICAL` (SLA breach: `True`) |
 | **First Affected Component** | `raw_events_stream` (symptom on `revenue_reporting_mart`) |
 | **Confidence** | `high` (`0.95`) — evidence sufficient: `True` |
-| **LLM Execution Mode** | `offline_mode` (fallback: `False`) |
+| **LLM Execution Mode** | `live_llm` (fallback: `False`) |
 | **Approval Gate** | `awaiting_human_decision` (`changes_applied=False`) |
 
 - **What went wrong:** Incident classified as 'schema_or_data_contract_change' originating on 'raw_events_stream' and manifesting as a symptom on 'revenue_reporting_mart'.
 - **Where:** component=`raw_events_stream`, repo=`fixtures/target-repo`, file/resource=`contracts/events_schema.json`, rev=`rev-schema-202`
-- **Why:** Correlated change (EV-0006): change_type=schema component=raw_events_stream repo=fixtures/target-repo rev=rev-schema-202 files=['contracts/events_schema.json']: Renamed schema column and changed payload datatype from integer to string in avro/json contract. Direct fault evidence (EV-0005): dataset=raw_events_stream row_count=95000 contract_violations=['Expected column from contract missing after producer rename', 'Incompatible schema datatype cast detected'] high_null_fields=[].
+- **Why:** An upstream schema contract change on raw_events_stream in EV-0006 caused data profile violations in EV-0005, propagating errors through events_loader in EV-0007 and EV-0008, leading to downstream failure in revenue_reporting_mart (EV-0001, EV-0002). Correlated change (EV-0006): change_type=schema component=raw_events_stream repo=fixtures/target-repo rev=rev-schema-202 files=['contracts/events_schema.json']: Renamed schema column and changed payload datatype from integer to string in avro/json contract. Direct fault evidence (EV-0005): dataset=raw_events_stream row_count=95000 contract_violations=['Expected column from contract missing after producer rename', 'Incompatible schema datatype cast detected'] high_null_fields=[].
 - **Observed Symptom:** [revenue_reporting_mart] [data_quality_check] component=revenue_reporting_mart: Data contract validation failed downstream due to missing column and dtype mismatch
 - **Underlying Root Cause:** [raw_events_stream] change_type=schema component=raw_events_stream repo=fixtures/target-repo rev=rev-schema-202 files=['contracts/events_schema.json']: Renamed schema column and changed payload datatype from integer to string in avro/json contract
 
@@ -53,11 +53,11 @@
 <summary><strong>Skeptic / Falsification Review (survived)</strong></summary>
 
 - **Challenged Claim:** Root cause 'schema_or_data_contract_change' originating on 'raw_events_stream' (verdict=confirmed_root_cause).
-- **Verdict:** `survived` (live LLM: `False`)
-- **Counter-Hypotheses Tested:** `H-02:data_quality_or_source_data_condition (rejected)`, `H-03:unseen_or_composite_failure (rejected)`
+- **Verdict:** `survived` (live LLM: `True`)
+- **Counter-Hypotheses Tested:** `H-02:data_quality_or_source_data_condition (rejected)`, `H-03:unseen_or_composite_failure (rejected)`, `H-02: data_quality_or_source_data_condition`, `H-03: unseen_or_composite_failure`
 - **Contradicting Evidence:** none
 - **Secondary Simultaneous Fault:** `none`
-- **Rationale:** Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.
+- **Rationale:** The leading root cause survived scrutiny. Evidence EV-0006 proves a schema change on raw_events_stream, and EV-0005 confirms contract violations and datatype mismatch.
 
 </details>
 

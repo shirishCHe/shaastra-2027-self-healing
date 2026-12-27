@@ -9,13 +9,13 @@
 | **Failure Class** | `framework_or_application_code_defect` |
 | **Severity** | `HIGH` (SLA breach: `False`) |
 | **First Affected Component** | `event_enrichment_app` (symptom on `event_enrichment_app`) |
-| **Confidence** | `high` (`0.84`) — evidence sufficient: `True` |
-| **LLM Execution Mode** | `offline_mode` (fallback: `False`) |
+| **Confidence** | `high` (`0.90`) — evidence sufficient: `True` |
+| **LLM Execution Mode** | `live_llm` (fallback: `False`) |
 | **Approval Gate** | `awaiting_human_decision` (`changes_applied=False`) |
 
 - **What went wrong:** Incident classified as 'framework_or_application_code_defect' originating on 'event_enrichment_app' and manifesting as a symptom on 'event_enrichment_app'.
 - **Where:** component=`event_enrichment_app`, repo=`fixtures/target-repo`, file/resource=`connectors/partner_api_client.py`, rev=`rev-app-904`
-- **Why:** Correlated change (EV-0004): change_type=commit component=event_enrichment_app repo=fixtures/target-repo rev=rev-app-904 files=['connectors/partner_api_client.py']: Refactored payload normalizer function without optional key guard causing regression bug. Direct fault evidence (EV-0003): [ERROR] component=event_enrichment_app: Traceback unhandled exception KeyError in Python framework worker: crash regression on missing nested field.
+- **Why:** An unhandled exception crash loop occurred in event_enrichment_app as evidenced by EV-0001, EV-0002, and EV-0003, caused by code regression from commit EV-0004 and artifact EV-0005. Correlated change (EV-0004): change_type=commit component=event_enrichment_app repo=fixtures/target-repo rev=rev-app-904 files=['connectors/partner_api_client.py']: Refactored payload normalizer function without optional key guard causing regression bug. Direct fault evidence (EV-0003): [ERROR] component=event_enrichment_app: Traceback unhandled exception KeyError in Python framework worker: crash regression on missing nested field.
 - **Observed Symptom:** [event_enrichment_app] [log_pattern] component=event_enrichment_app: Unhandled Python KeyError / AttributeError exception traceback crashing enrichment application
 - **Underlying Root Cause:** [event_enrichment_app] change_type=commit component=event_enrichment_app repo=fixtures/target-repo rev=rev-app-904 files=['connectors/partner_api_client.py']: Refactored payload normalizer function without optional key guard causing regression bug
 
@@ -28,7 +28,7 @@
   - Neither execution run history nor metric baseline series were available.
 
 <details>
-<summary><strong>Confidence Factors (0.84 / high)</strong></summary>
+<summary><strong>Confidence Factors (0.90 / high)</strong></summary>
 
 | Factor | Contribution | Max | Rationale |
 |---|---:|---:|---|
@@ -38,6 +38,7 @@
 | `hypothesis_clarity` | `+0.250` | `+0.25` | Leading hypothesis H-01 confirmed with clear evidence-backed margin (1.00). |
 | `missing_telemetry_penalty` | `-0.050` | `+0.00` | 1 core telemetry category/categories absent (-0.05 each). |
 | `fallback_or_budget_penalty` | `+0.000` | `+0.00` | Matched domain playbook within tool budget (0 penalty). |
+| `llm_adjudication_adjustment` | `+0.060` | `+0.10` | Live LLM adjudication (gemini-3.5-flash-lite, temp=0.0) calibrated score to 0.900 for verdict 'confirmed_root_cause' (bounded <= +0.10, missing_core=1, root_sources=3). |
 
 </details>
 
@@ -54,11 +55,11 @@
 <summary><strong>Skeptic / Falsification Review (survived)</strong></summary>
 
 - **Challenged Claim:** Root cause 'framework_or_application_code_defect' originating on 'event_enrichment_app' (verdict=confirmed_root_cause).
-- **Verdict:** `survived` (live LLM: `False`)
-- **Counter-Hypotheses Tested:** `alternative_unseen_or_benign_explanation`
+- **Verdict:** `survived` (live LLM: `True`)
+- **Counter-Hypotheses Tested:** `alternative_unseen_or_benign_explanation`, `External dependency failure`, `Infrastructure resource exhaustion`
 - **Contradicting Evidence:** none
 - **Secondary Simultaneous Fault:** `none`
-- **Rationale:** Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.
+- **Rationale:** The leading root cause survived scrutiny. EV-0004 and EV-0005 directly demonstrate the code change causing KeyErrors, supported by EV-0003.
 
 </details>
 

@@ -100,7 +100,7 @@
       "file_or_resource": "connectors/partner_api_client.py",
       "revision_or_change_id": "rev-app-904"
     },
-    "why": "Correlated change (EV-0004): change_type=commit component=event_enrichment_app repo=fixtures/target-repo rev=rev-app-904 files=['connectors/partner_api_client.py']: Refactored payload normalizer function without optional key guard causing regression bug. Direct fault evidence (EV-0003): [ERROR] component=event_enrichment_app: Traceback unhandled exception KeyError in Python framework worker: crash regression on missing nested field.",
+    "why": "An unhandled exception crash loop occurred in event_enrichment_app as evidenced by EV-0001, EV-0002, and EV-0003, caused by code regression from commit EV-0004 and artifact EV-0005. Correlated change (EV-0004): change_type=commit component=event_enrichment_app repo=fixtures/target-repo rev=rev-app-904 files=['connectors/partner_api_client.py']: Refactored payload normalizer function without optional key guard causing regression bug. Direct fault evidence (EV-0003): [ERROR] component=event_enrichment_app: Traceback unhandled exception KeyError in Python framework worker: crash regression on missing nested field.",
     "symptom_vs_cause": {
       "observed_symptom": "[event_enrichment_app] [log_pattern] component=event_enrichment_app: Unhandled Python KeyError / AttributeError exception traceback crashing enrichment application",
       "underlying_root_cause": "[event_enrichment_app] change_type=commit component=event_enrichment_app repo=fixtures/target-repo rev=rev-app-904 files=['connectors/partner_api_client.py']: Refactored payload normalizer function without optional key guard causing regression bug"
@@ -133,7 +133,7 @@
       }
     ],
     "confidence": {
-      "score": 0.84,
+      "score": 0.9,
       "level": "high",
       "justification": "Calibrated from 5 substantive evidence item(s) across 4 source type(s) (alert, change_record, code_or_config, log); root corroboration=yes; missing categories=1; hypothesis margin=1.00.",
       "factors": [
@@ -172,6 +172,12 @@
           "contribution": 0.0,
           "max_contribution": 0.0,
           "rationale": "Matched domain playbook within tool budget (0 penalty)."
+        },
+        {
+          "name": "llm_adjudication_adjustment",
+          "contribution": 0.06,
+          "max_contribution": 0.1,
+          "rationale": "Live LLM adjudication (gemini-3.5-flash-lite, temp=0.0) calibrated score to 0.900 for verdict 'confirmed_root_cause' (bounded <= +0.10, missing_core=1, root_sources=3)."
         }
       ]
     },
@@ -188,14 +194,16 @@
     "skeptic_review": {
       "challenged_claim": "Root cause 'framework_or_application_code_defect' originating on 'event_enrichment_app' (verdict=confirmed_root_cause).",
       "counter_hypotheses_tested": [
-        "alternative_unseen_or_benign_explanation"
+        "alternative_unseen_or_benign_explanation",
+        "External dependency failure",
+        "Infrastructure resource exhaustion"
       ],
       "contradicting_evidence_ids": [],
       "verdict": "survived",
-      "rationale": "Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.",
+      "rationale": "The leading root cause survived scrutiny. EV-0004 and EV-0005 directly demonstrate the code change causing KeyErrors, supported by EV-0003.",
       "secondary_fault_component": null,
       "secondary_fault_evidence_ids": [],
-      "used_live_llm": false
+      "used_live_llm": true
     }
   },
   "remediation": {
@@ -206,22 +214,22 @@
       "repository": "fixtures/target-repo",
       "file_or_resource": "connectors/partner_api_client.py"
     },
-    "summary": "PROPOSED – NOT APPLIED: Minimal code change targeting 'connectors/partner_api_client.py' to resolve 'framework_or_application_code_defect'.",
-    "proposed_change": "# PROPOSED – NOT APPLIED\n# Component: event_enrichment_app (fixtures/target-repo)\n# Failure Class: framework_or_application_code_defect\n# Evidence Citations: EV-0004, EV-0003, EV-0001, EV-0002\n# Rationale: Correlated change (EV-0004): change_type=commit component=event_enrichment_app repo=fixtures/target-repo rev=rev-app-904 files=['connectors/partner_api_client.py']: Refactored payl\n--- a/connectors/partner_api_client.py\n+++ b/connectors/partner_api_client.py\n@@ -1,1 +1,2 @@\n # Review target resource 'connectors/partner_api_client.py' for 'framework_or_application_code_defect'\n+# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0004, EV-0003, EV-0001, EV-0002) after human review.",
+    "summary": "PROPOSED – NOT APPLIED: Written code change recommendation for 'connectors/partner_api_client.py' (no patch file generated).",
+    "proposed_change": "PROPOSED – NOT APPLIED: As per EV-0004 and EV-0003, a KeyError occurs due to missing optional nested keys in connectors/partner_api_client.py. However, since no explicit safe-get or fallback value is provided in the cited evidence, a concrete minimal patch cannot be constructed without inventing new values. Therefore, set can_propose_patch=false and inspect the payload schema to safely handle optional keys.",
     "risks": [
-      "Modifying 'connectors/partner_api_client.py' may affect downstream consumers listed in impacted_components.",
-      "Validate compatibility in staging before any manual production rollout."
+      "Applying an unverified change to 'connectors/partner_api_client.py' may affect downstream consumers listed in impacted_components.",
+      "Confirm exact target revision and values in staging before making any manual change."
     ],
     "impacted_components": [
       "event_enrichment_app"
     ],
     "validation_approach": [
-      "Execute unit/contract checks covering 'connectors/partner_api_client.py' in staging.",
-      "Verify error logs and SLA metrics on 'event_enrichment_app' return to baseline after manual deployment.",
+      "Review cited evidence and target resource 'connectors/partner_api_client.py' with the owning team.",
+      "Verify error logs and SLA metrics on 'event_enrichment_app' return to baseline after manual remediation.",
       "Confirm zero regressions across downstream dependent components."
     ],
     "rollback_considerations": "Revert the manual code change on 'connectors/partner_api_client.py' to the prior known-good revision and re-run validation checks if errors persist.",
-    "patch_ref": "proposed_fix.patch"
+    "patch_ref": null
   },
   "evidence_citations": [
     {
@@ -310,7 +318,7 @@
     },
     "trace_ref": "trace.json",
     "usage_ledger_ref": "usage_summary.json",
-    "llm_execution_mode": "offline_mode",
+    "llm_execution_mode": "live_llm",
     "llm_fallback": false,
     "llm_fallback_reason": null
   }

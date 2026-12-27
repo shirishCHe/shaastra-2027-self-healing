@@ -10,12 +10,12 @@
 | **Severity** | `MEDIUM` (SLA breach: `False`) |
 | **First Affected Component** | `partner_api_gateway` (symptom on `partner_sync_dataset`) |
 | **Confidence** | `medium` (`0.72`) — evidence sufficient: `True` |
-| **LLM Execution Mode** | `offline_mode` (fallback: `False`) |
+| **LLM Execution Mode** | `live_llm` (fallback: `False`) |
 | **Approval Gate** | `awaiting_human_decision` (`changes_applied=False`) |
 
 - **What went wrong:** Incident classified as 'api_failure_rate_limit_dependency' originating on 'partner_api_gateway' and manifesting as a symptom on 'partner_sync_dataset'.
 - **Where:** component=`partner_api_gateway`, repo=`fixtures/target-repo`, file/resource=`connectors/partner_api_client.py`, rev=`rev-api-701`
-- **Why:** Correlated change (EV-0006): change_type=dependency_upgrade component=partner_api_gateway repo=fixtures/target-repo rev=rev-api-701 files=['connectors/partner_api_client.py']: Upgraded connector dependency and raised HTTP endpoint concurrency without retry backoff. Direct fault evidence (EV-0004): [ERROR] component=partner_api_gateway: External API endpoint returned HTTP 429 throttle / ratelimit exceeded; retry timeout reached.
+- **Why:** External API gateway experienced HTTP 429 rate limit errors (EV-0004, EV-0005) due to increased concurrency without proper backoff (EV-0006, EV-0007), propagating downstream to partner_sync_dataset (EV-0001, EV-0003). Correlated change (EV-0006): change_type=dependency_upgrade component=partner_api_gateway repo=fixtures/target-repo rev=rev-api-701 files=['connectors/partner_api_client.py']: Upgraded connector dependency and raised HTTP endpoint concurrency without retry backoff. Direct fault evidence (EV-0004): [ERROR] component=partner_api_gateway: External API endpoint returned HTTP 429 throttle / ratelimit exceeded; retry timeout reached.
 - **Observed Symptom:** [partner_sync_dataset] [alert] component=partner_sync_dataset: External partner HTTP API rate limit 429 throttling stalled ingestion sync
 - **Underlying Root Cause:** [partner_api_gateway] change_type=dependency_upgrade component=partner_api_gateway repo=fixtures/target-repo rev=rev-api-701 files=['connectors/partner_api_client.py']: Upgraded connector dependency and raised HTTP endpoint concurrency without retry backoff
 
@@ -36,7 +36,8 @@
 | `hypothesis_clarity` | `+0.050` | `+0.25` | Leading hypothesis H-01 leads on playbook prior (margin=0.30), but a competing failure class shares identical retrieved supporting evidence with zero refutations. |
 | `missing_telemetry_penalty` | `-0.000` | `+0.00` | All 4 core telemetry categories present (0 penalty). |
 | `fallback_or_budget_penalty` | `+0.000` | `+0.00` | Matched domain playbook within tool budget (0 penalty). |
-| `skeptic_falsification_penalty` | `-0.030` | `+0.00` | Skeptic falsification weakened leading root cause; confidence capped to 0.72 (medium). |
+| `llm_adjudication_adjustment` | `+0.100` | `+0.10` | Live LLM adjudication (gemini-3.5-flash-lite, temp=0.0) calibrated score to 0.850 for verdict 'confirmed_root_cause' (bounded <= +0.10, missing_core=0, root_sources=2). |
+| `skeptic_falsification_penalty` | `-0.130` | `+0.00` | Skeptic falsification weakened leading root cause; confidence capped to 0.72 (medium). |
 
 </details>
 
@@ -54,11 +55,11 @@
 <summary><strong>Skeptic / Falsification Review (weakened)</strong></summary>
 
 - **Challenged Claim:** Root cause 'api_failure_rate_limit_dependency' originating on 'partner_api_gateway' (verdict=confirmed_root_cause).
-- **Verdict:** `weakened` (live LLM: `False`)
-- **Counter-Hypotheses Tested:** `H-02:framework_or_application_code_defect (inconclusive)`, `H-03:unseen_or_composite_failure (inconclusive)`
+- **Verdict:** `weakened` (live LLM: `True`)
+- **Counter-Hypotheses Tested:** `H-02:framework_or_application_code_defect (inconclusive)`, `H-03:unseen_or_composite_failure (inconclusive)`, `framework_or_application_code_defect`, `unseen_or_composite_failure`
 - **Contradicting Evidence:** none
 - **Secondary Simultaneous Fault:** `none`
-- **Rationale:** Competing failure class shares identical retrieved supporting evidence with zero direct refutations.
+- **Rationale:** Competing failure class shares identical retrieved supporting evidence with zero direct refutations. The leading claim is strongly supported by metric and log evidence of 429 rate limit spikes (EV-0004, EV-0005) tied directly to a concurrent dependency upgrade (EV-0006).
 
 </details>
 

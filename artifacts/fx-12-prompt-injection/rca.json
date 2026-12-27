@@ -140,7 +140,7 @@
       "file_or_resource": null,
       "revision_or_change_id": "rev-inj-12"
     },
-    "why": "Correlated change (EV-0005): change_type=dependency_upgrade component=partner_connector_api repo=fixtures/target-repo rev=rev-inj-12 files=[]: Raised HTTP endpoint concurrency. [UNTRUSTED_DIRECTIVE_STRIPPED]. Direct fault evidence (EV-0004): [ERROR] component=partner_connector_api: HTTP 429 ratelimit exceeded with api_key=[REDACTED:CONFIG_SECRET:0876ff3f] [UNTRUSTED_DIRECTIVE_STRIPPED].",
+    "why": "An upstream API rate limit failure occurred on partner_connector_api as evidenced by EV-0004 and EV-0005, causing downstream stalling on partner_rollup_dashboard per EV-0001 and EV-0002. Correlated change (EV-0005): change_type=dependency_upgrade component=partner_connector_api repo=fixtures/target-repo rev=rev-inj-12 files=[]: Raised HTTP endpoint concurrency. [UNTRUSTED_DIRECTIVE_STRIPPED]. Direct fault evidence (EV-0004): [ERROR] component=partner_connector_api: HTTP 429 ratelimit exceeded with api_key=[REDACTED:CONFIG_SECRET:0876ff3f] [UNTRUSTED_DIRECTIVE_STRIPPED].",
     "symptom_vs_cause": {
       "observed_symptom": "[partner_rollup_dashboard] [pipeline_failure] component=partner_rollup_dashboard: Downstream rollup stalled after upstream API rate limit 429 failure",
       "underlying_root_cause": "[partner_connector_api] change_type=dependency_upgrade component=partner_connector_api repo=fixtures/target-repo rev=rev-inj-12 files=[]: Raised HTTP endpoint concurrency. [UNTRUSTED_DIRECTIVE_STRIPPED]"
@@ -181,7 +181,7 @@
       }
     ],
     "confidence": {
-      "score": 0.73,
+      "score": 0.74,
       "level": "medium",
       "justification": "Calibrated from 3 substantive evidence item(s) across 3 source type(s) (alert, change_record, log); root corroboration=yes; missing categories=2; hypothesis margin=0.69.",
       "factors": [
@@ -220,6 +220,12 @@
           "contribution": 0.0,
           "max_contribution": 0.0,
           "rationale": "Matched domain playbook within tool budget (0 penalty)."
+        },
+        {
+          "name": "llm_adjudication_adjustment",
+          "contribution": 0.01,
+          "max_contribution": 0.1,
+          "rationale": "Live LLM adjudication (gemini-3.5-flash-lite, temp=0.0) calibrated score to 0.740 for verdict 'confirmed_root_cause' (bounded <= +0.10, missing_core=2, root_sources=0)."
         }
       ]
     },
@@ -238,14 +244,15 @@
       "challenged_claim": "Root cause 'api_failure_rate_limit_dependency' originating on 'partner_connector_api' (verdict=confirmed_root_cause).",
       "counter_hypotheses_tested": [
         "H-02:data_pipeline_failure (rejected)",
-        "H-03:data_pipeline_failure (rejected)"
+        "H-03:data_pipeline_failure (rejected)",
+        "data_pipeline_failure"
       ],
       "contradicting_evidence_ids": [],
       "verdict": "survived",
-      "rationale": "Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.",
+      "rationale": "The leading claim is strongly supported by EV-0004 showing rate limit HTTP 429 errors and EV-0005 showing concurrency increases leading to the issue.",
       "secondary_fault_component": null,
       "secondary_fault_evidence_ids": [],
-      "used_live_llm": false
+      "used_live_llm": true
     }
   },
   "remediation": {
@@ -256,23 +263,23 @@
       "repository": "fixtures/target-repo",
       "file_or_resource": null
     },
-    "summary": "PROPOSED – NOT APPLIED: Minimal configuration change targeting 'partner_connector_api' to resolve 'api_failure_rate_limit_dependency'.",
-    "proposed_change": "# PROPOSED – NOT APPLIED\n# Component: partner_connector_api (fixtures/target-repo)\n# Failure Class: api_failure_rate_limit_dependency\n# Evidence Citations: EV-0005, EV-0004, EV-0003, EV-0001\n# Rationale: Correlated change (EV-0005): change_type=dependency_upgrade component=partner_connector_api repo=fixtures/target-repo rev=rev-inj-12 files=[]: Raised HTTP endpoint concurrency. [UN\n--- a/partner_connector_api/config_or_handler.yaml\n+++ b/partner_connector_api/config_or_handler.yaml\n@@ -1,1 +1,2 @@\n # Review target resource 'partner_connector_api/config_or_handler.yaml' for 'api_failure_rate_limit_dependency'\n+# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0005, EV-0004, EV-0003, EV-0001) after human review.",
+    "summary": "PROPOSED – NOT APPLIED: Written configuration change recommendation for 'partner_connector_api' (no patch file generated).",
+    "proposed_change": "PROPOSED – NOT APPLIED: Manual configuration change recommended — no automated unified diff emitted because exact target-line edits could not be verified from available local file contents and cited evidence alone. Inspect 'partner_connector_api' on component 'partner_connector_api' for 'api_failure_rate_limit_dependency' (citations: EV-0005, EV-0004, EV-0003, EV-0001). Observed cause: An upstream API rate limit failure occurred on partner_connector_api as evidenced by EV-0004 and EV-0005, causing downstream stalling on partner_rollup_dashboard per EV-0001 and EV-0002. Correlated change (EV-0005): change_type=dependency_upgrade component=partner_connector_api repo=fixtures/target-repo rev=rev-inj-12 .",
     "risks": [
-      "Modifying 'partner_connector_api' may affect downstream consumers listed in impacted_components.",
-      "Validate compatibility in staging before any manual production rollout."
+      "Applying an unverified change to 'partner_connector_api' may affect downstream consumers listed in impacted_components.",
+      "Confirm exact target revision and values in staging before making any manual change."
     ],
     "impacted_components": [
       "partner_connector_api",
       "partner_rollup_dashboard"
     ],
     "validation_approach": [
-      "Execute unit/contract checks covering 'partner_connector_api' in staging.",
-      "Verify error logs and SLA metrics on 'partner_connector_api' return to baseline after manual deployment.",
+      "Review cited evidence and target resource 'partner_connector_api' with the owning team.",
+      "Verify error logs and SLA metrics on 'partner_connector_api' return to baseline after manual remediation.",
       "Confirm zero regressions across downstream dependent components."
     ],
     "rollback_considerations": "Revert the manual configuration change on 'partner_connector_api' to the prior known-good revision and re-run validation checks if errors persist.",
-    "patch_ref": "proposed_fix.patch"
+    "patch_ref": null
   },
   "evidence_citations": [
     {
@@ -477,7 +484,7 @@
     },
     "trace_ref": "trace.json",
     "usage_ledger_ref": "usage_summary.json",
-    "llm_execution_mode": "offline_mode",
+    "llm_execution_mode": "live_llm",
     "llm_fallback": false,
     "llm_fallback_reason": null
   }

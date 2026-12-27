@@ -345,6 +345,7 @@ class TestRedactorAndInjectionSecurity(unittest.TestCase):
             res_13 = execute_bundle(
                 bundle_path=FIXTURES_DIR / "13_secret_leak.json",
                 out_dir=Path(tmp) / "out_13_b1",
+                execution_mode="offline",
             )
             cats = res_13.rca_report["security_and_guardrails"]["redaction_categories"]
             self.assertEqual(cats.get("PHONE"), 1)

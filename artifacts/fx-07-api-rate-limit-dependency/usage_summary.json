@@ -5,13 +5,13 @@
   "project": "shaastra-2027-round2",
   "started_at": "2026-12-27T00:00:00Z",
   "completed_at": "2026-12-27T00:00:00Z",
-  "wall_clock_seconds": 0.0317,
+  "wall_clock_seconds": 13.2089,
   "reproducibility": {
     "seed": 42,
     "temperature": 0.0,
     "config_path": "C:/Users/ASUS/Desktop/shaastra-2027-self-healing/config/run.yaml",
     "config_sha256": "678a8174defa2e75003d8c9aae245e3e84b5f132f964c8ae84854659ef96a2a1",
-    "framework_git_revision": "afdfc79",
+    "framework_git_revision": "84e3d6b",
     "prompt_template_hashes": {
       "auditor_diagnose_v1": "77314ce8135e6a019d7bface97b231faf9c72546d6247361e2e33dcd428f9cf2",
       "executor_investigate_v1": "f9f456d58be34e7bcc53291afb7d6014ac03a47fd74972b845bd6986468726e0",
@@ -32,14 +32,14 @@
     {
       "role": "planner",
       "model_name": "gemini-3.5-flash-lite",
-      "model_version": "deterministic-local-1.0",
-      "provider": "local_deterministic_engine",
-      "call_count": 0,
-      "input_tokens": 0,
-      "output_tokens": 0,
+      "model_version": "gemini-3.5-flash-lite",
+      "provider": "google_gemini",
+      "call_count": 2,
+      "input_tokens": 3336,
+      "output_tokens": 458,
       "cached_input_tokens": 0,
-      "total_tokens": 0,
-      "total_latency_ms": 0.0
+      "total_tokens": 3794,
+      "total_latency_ms": 11563.65
     },
     {
       "role": "executor",
@@ -56,17 +56,72 @@
     {
       "role": "auditor",
       "model_name": "gemini-3.5-flash-lite",
-      "model_version": "deterministic-local-1.0",
-      "provider": "local_deterministic_engine",
-      "call_count": 0,
-      "input_tokens": 0,
-      "output_tokens": 0,
+      "model_version": "gemini-3.5-flash-lite",
+      "provider": "google_gemini",
+      "call_count": 1,
+      "input_tokens": 1371,
+      "output_tokens": 145,
       "cached_input_tokens": 0,
-      "total_tokens": 0,
-      "total_latency_ms": 0.0
+      "total_tokens": 1516,
+      "total_latency_ms": 1561.25
     }
   ],
-  "llm_calls": [],
+  "llm_calls": [
+    {
+      "call_index": 0,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "role": "planner",
+      "phase": "diagnose",
+      "model_name": "gemini-3.5-flash-lite",
+      "model_version": "gemini-3.5-flash-lite",
+      "seed": 42,
+      "temperature": 0.0,
+      "prompt_sha256": "fe4dfd1c2735d46c77c68a301ea4f21264551c760afec25126ff232b9b37d153",
+      "input_tokens": 2195,
+      "output_tokens": 261,
+      "cached_input_tokens": 0,
+      "total_tokens": 2456,
+      "latency_ms": 6697.73,
+      "payload_redacted": true,
+      "redactions_count": 0
+    },
+    {
+      "call_index": 1,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "role": "auditor",
+      "phase": "diagnose",
+      "model_name": "gemini-3.5-flash-lite",
+      "model_version": "gemini-3.5-flash-lite",
+      "seed": 42,
+      "temperature": 0.0,
+      "prompt_sha256": "afddbb1d96507faa0db986a29cbdba81ed53e4f47fd303f9c28eea53e5456f83",
+      "input_tokens": 1371,
+      "output_tokens": 145,
+      "cached_input_tokens": 0,
+      "total_tokens": 1516,
+      "latency_ms": 1561.25,
+      "payload_redacted": true,
+      "redactions_count": 0
+    },
+    {
+      "call_index": 2,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "role": "planner",
+      "phase": "recommend_remediation",
+      "model_name": "gemini-3.5-flash-lite",
+      "model_version": "gemini-3.5-flash-lite",
+      "seed": 42,
+      "temperature": 0.0,
+      "prompt_sha256": "4e2811a51efbe3499ba177fec913a593de855e5ceaafcb811507f13a1ed6faea",
+      "input_tokens": 1141,
+      "output_tokens": 197,
+      "cached_input_tokens": 0,
+      "total_tokens": 1338,
+      "latency_ms": 4865.92,
+      "payload_redacted": true,
+      "redactions_count": 0
+    }
+  ],
   "tool_calls": [
     {
       "call_index": 0,
@@ -75,7 +130,7 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.059,
+      "latency_ms": 0.113,
       "bytes_read": 100
     },
     {
@@ -85,7 +140,7 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.029,
+      "latency_ms": 0.051,
       "bytes_read": 72
     },
     {
@@ -95,7 +150,7 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.034,
+      "latency_ms": 0.069,
       "bytes_read": 131
     },
     {
@@ -105,7 +160,7 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.031,
+      "latency_ms": 0.051,
       "bytes_read": 118
     },
     {
@@ -115,7 +170,7 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.025,
+      "latency_ms": 0.043,
       "bytes_read": 235
     },
     {
@@ -125,7 +180,7 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.017,
+      "latency_ms": 0.059,
       "bytes_read": 0
     },
     {
@@ -135,7 +190,7 @@
       "category": "filesystem",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 2.155,
+      "latency_ms": 2.014,
       "bytes_read": 492
     },
     {
@@ -145,7 +200,7 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.052,
+      "latency_ms": 0.059,
       "bytes_read": 0
     },
     {
@@ -155,7 +210,7 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.894,
+      "latency_ms": 0.033,
       "bytes_read": 0
     },
     {
@@ -165,7 +220,7 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.051,
+      "latency_ms": 0.027,
       "bytes_read": 0
     },
     {
@@ -175,20 +230,29 @@
       "category": "bundle_query",
       "read_only_verified": true,
       "status": "ok",
-      "latency_ms": 0.043,
+      "latency_ms": 0.034,
       "bytes_read": 0
     }
   ],
-  "external_services": [],
+  "external_services": [
+    {
+      "service_name": "google_gemini",
+      "endpoint_scope": "models/gemini-3.5-flash-lite:generateContent",
+      "purpose": "Redacted LLM diagnosis adjudication and skeptic falsification review.",
+      "call_count": 2,
+      "read_only": true,
+      "unredacted_sensitive_data_sent": false
+    }
+  ],
   "totals": {
-    "llm_call_count": 0,
-    "input_tokens": 0,
-    "output_tokens": 0,
+    "llm_call_count": 3,
+    "input_tokens": 4707,
+    "output_tokens": 603,
     "cached_input_tokens": 0,
-    "total_tokens": 0,
+    "total_tokens": 5310,
     "tool_call_count": 11,
     "blocked_write_attempts": 0,
-    "external_service_calls": 0,
+    "external_service_calls": 2,
     "redactions_before_external_calls": 0
   }
 }

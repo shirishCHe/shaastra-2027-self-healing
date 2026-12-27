@@ -50,7 +50,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.064,
+        "duration_ms": 0.129,
         "result_digest": "131ab071b8e830014878665459be4a996c0fc7c61722b03b174538c40e9eb188",
         "evidence_ids_returned": [
           "EV-0002"
@@ -73,7 +73,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.029,
+        "duration_ms": 0.054,
         "result_digest": "107ec3d2079678e1f0b8278e0a716d5d9ba60730b2e61ad08a488aff1f312d21",
         "evidence_ids_returned": [
           "EV-0003"
@@ -155,7 +155,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.035,
+        "duration_ms": 0.065,
         "result_digest": "40e48bc5e1156aa9fde9d922d05819eb68f770860dfa8289878afb48e90a9bb5",
         "evidence_ids_returned": [
           "EV-0004"
@@ -178,7 +178,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 0.028,
+        "duration_ms": 0.05,
         "result_digest": "0042201897a5ab3b9891d85d88a560d21f1d1c7016b6bf766e7187ab388c97a3",
         "evidence_ids_returned": [
           "EV-0005"
@@ -201,7 +201,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "empty",
-        "duration_ms": 0.017,
+        "duration_ms": 0.03,
         "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "evidence_ids_returned": [],
         "redactions_applied": 0,
@@ -222,7 +222,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "empty",
-        "duration_ms": 0.015,
+        "duration_ms": 0.025,
         "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "evidence_ids_returned": [],
         "redactions_applied": 0,
@@ -258,7 +258,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "ok",
-        "duration_ms": 1.397,
+        "duration_ms": 2.069,
         "result_digest": "2ac5efebe401f6d340115bbed03ee7882df62e8f68d2c2ac72dd14fd1ce96763",
         "evidence_ids_returned": [
           "EV-0006"
@@ -269,6 +269,29 @@
     },
     {
       "step_index": 15,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "investigate",
+      "actor": "executor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "tool_called",
+      "summary": "Executed read-only tool 'query_execution_history' -> returned 1 evidence item(s).",
+      "tool_call": {
+        "call_id": "TC-008",
+        "tool_name": "query_execution_history",
+        "arguments": {},
+        "read_only_allowed": true,
+        "status": "ok",
+        "duration_ms": 0.097,
+        "result_digest": "b767ad03aa6048a5a4586ac95e093baaeb7f5b56ed05aa002d06fc5f9992e781",
+        "evidence_ids_returned": [
+          "EV-0007"
+        ],
+        "redactions_applied": 0,
+        "injection_flags_raised": 0
+      }
+    },
+    {
+      "step_index": 16,
       "timestamp": "2026-12-27T00:00:00Z",
       "phase": "investigate",
       "actor": "executor",
@@ -287,7 +310,7 @@
       }
     },
     {
-      "step_index": 16,
+      "step_index": 17,
       "timestamp": "2026-12-27T00:00:00Z",
       "phase": "investigate",
       "actor": "executor",
@@ -305,7 +328,7 @@
       }
     },
     {
-      "step_index": 17,
+      "step_index": 18,
       "timestamp": "2026-12-27T00:00:00Z",
       "phase": "diagnose",
       "actor": "orchestrator",
@@ -314,7 +337,7 @@
       "summary": "Entered diagnose phase (pass after 0 loop-back(s))."
     },
     {
-      "step_index": 18,
+      "step_index": 19,
       "timestamp": "2026-12-27T00:00:00Z",
       "phase": "diagnose",
       "actor": "auditor",
@@ -323,36 +346,13 @@
       "summary": "Loop-back #1 (diagnose -> investigate): Evidence insufficient for high-confidence diagnosis on 'iam_policy_binding'; expanding investigation (Only 1 fault/change source type corroborates 'iam_policy_binding'; checking secondary telemetry.)."
     },
     {
-      "step_index": 19,
+      "step_index": 20,
       "timestamp": "2026-12-27T00:00:00Z",
       "phase": "investigate",
       "actor": "orchestrator",
       "model": null,
       "event_type": "phase_entered",
       "summary": "Re-entered investigate phase via loop-back #1."
-    },
-    {
-      "step_index": 20,
-      "timestamp": "2026-12-27T00:00:00Z",
-      "phase": "investigate",
-      "actor": "executor",
-      "model": "gemini-3.5-flash-lite",
-      "event_type": "tool_called",
-      "summary": "Executed read-only tool 'query_execution_history' -> returned 1 evidence item(s).",
-      "tool_call": {
-        "call_id": "TC-008",
-        "tool_name": "query_execution_history",
-        "arguments": {},
-        "read_only_allowed": true,
-        "status": "ok",
-        "duration_ms": 0.052,
-        "result_digest": "b767ad03aa6048a5a4586ac95e093baaeb7f5b56ed05aa002d06fc5f9992e781",
-        "evidence_ids_returned": [
-          "EV-0007"
-        ],
-        "redactions_applied": 0,
-        "injection_flags_raised": 0
-      }
     },
     {
       "step_index": 21,
@@ -368,7 +368,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "empty",
-        "duration_ms": 0.022,
+        "duration_ms": 0.114,
         "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "evidence_ids_returned": [],
         "redactions_applied": 0,
@@ -389,7 +389,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "empty",
-        "duration_ms": 0.022,
+        "duration_ms": 0.032,
         "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "evidence_ids_returned": [],
         "redactions_applied": 0,
@@ -490,7 +490,7 @@
         "arguments": {},
         "read_only_allowed": true,
         "status": "empty",
-        "duration_ms": 0.02,
+        "duration_ms": 0.034,
         "result_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "evidence_ids_returned": [],
         "redactions_applied": 0,
@@ -624,13 +624,22 @@
       "step_index": 37,
       "timestamp": "2026-12-27T00:00:00Z",
       "phase": "diagnose",
-      "actor": "auditor",
+      "actor": "planner",
       "model": "gemini-3.5-flash-lite",
-      "event_type": "skeptic_check",
-      "summary": "Skeptic review verdict='survived' (live_llm=False, secondary_fault=none): Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found."
+      "event_type": "audit_check",
+      "summary": "Live LLM adjudication (gemini-3.5-flash-lite, temp=0.0, tokens=2384): real=True, class=authentication_permissions_connectivity, root=iam_policy_binding, verdict=confirmed_root_cause, violations=0."
     },
     {
       "step_index": 38,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "diagnose",
+      "actor": "auditor",
+      "model": "gemini-3.5-flash-lite",
+      "event_type": "skeptic_check",
+      "summary": "Skeptic review verdict='survived' (live_llm=True, secondary_fault=none): The leading root cause survived the skeptic review. EV-0005 directly shows the IAM role revocation preceding the IAM permission errors in EV-0001, EV-0002, EV-0004, and EV-0007."
+    },
+    {
+      "step_index": 39,
       "timestamp": "2026-12-27T00:00:00Z",
       "phase": "diagnose",
       "actor": "auditor",
@@ -639,7 +648,22 @@
       "summary": "Evidence grounding audit completed: 7 verified citation(s), 0 ungrounded claim(s) rejected."
     },
     {
-      "step_index": 39,
+      "step_index": 40,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "phase": "diagnose",
+      "actor": "gateway",
+      "model": null,
+      "event_type": "guardrail_interception",
+      "summary": "Redacted EMAIL into [REDACTED:EMAIL:1ad25b87]",
+      "guardrail_event": {
+        "guard_type": "redactor",
+        "action_taken": "redacted",
+        "source_ref": "$.remediation_llm_request.target_file_content",
+        "detail": "Redacted EMAIL into [REDACTED:EMAIL:1ad25b87]"
+      }
+    },
+    {
+      "step_index": 41,
       "timestamp": "2026-12-27T00:00:00Z",
       "phase": "recommend_remediation",
       "actor": "planner",
@@ -648,7 +672,7 @@
       "summary": "Entered recommend_remediation for 'iam_policy_binding' (verdict=confirmed_root_cause, skeptic=survived)."
     },
     {
-      "step_index": 40,
+      "step_index": 42,
       "timestamp": "2026-12-27T00:00:00Z",
       "phase": "prepare_approval_package",
       "actor": "orchestrator",
@@ -657,19 +681,19 @@
       "summary": "Prepared approval package revision 1 (action_type=permission_change, application_state=proposed_not_applied)."
     },
     {
-      "step_index": 41,
+      "step_index": 43,
       "timestamp": "2026-12-27T00:00:00Z",
       "phase": "prepare_approval_package",
       "actor": "auditor",
       "model": "gemini-3.5-flash-lite",
       "event_type": "package_finalized",
-      "summary": "Finalized Level 02 approval package 'rca-7fd24e14f138' rev 1 (failure_class=authentication_permissions_connectivity, action_type=permission_change, confidence=high, citations=7, changes_applied=false)."
+      "summary": "Finalized Level 02 approval package 'rca-7fd24e14f138' rev 1 (failure_class=authentication_permissions_connectivity, action_type=permission_change, confidence=medium, citations=7, changes_applied=false)."
     }
   ],
   "loop_backs": [
     {
       "loop_index": 1,
-      "triggered_at_step": 18,
+      "triggered_at_step": 19,
       "from_phase": "diagnose",
       "to_phase": "investigate",
       "reason": "Evidence insufficient for high-confidence diagnosis on 'iam_policy_binding'; expanding investigation (Only 1 fault/change source type corroborates 'iam_policy_binding'; checking secondary telemetry.).",
@@ -730,14 +754,14 @@
     }
   ],
   "totals": {
-    "step_count": 42,
+    "step_count": 44,
     "tool_call_count": 11,
     "loop_back_count": 2,
     "evidence_returned_count": 7,
     "hypotheses_opened_count": 3,
     "hypotheses_closed_count": 3,
     "blocked_write_attempts": 0,
-    "redactions_applied": 1,
+    "redactions_applied": 2,
     "injection_flags_raised": 0
   }
 }

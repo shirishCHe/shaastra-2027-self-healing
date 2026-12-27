@@ -174,7 +174,7 @@
       "file_or_resource": "dags/daily_rollup_dag.py",
       "revision_or_change_id": "rev-pipe-104"
     },
-    "why": "Correlated change (EV-0009): change_type=deployment component=daily_rollup_pipeline repo=fixtures/target-repo rev=rev-pipe-104 files=['dags/daily_rollup_dag.py']: Expanded backfill schedule window on daily rollup DAG without increasing worker memory. Direct fault evidence (EV-0007): run=run-fx01-fail component=daily_rollup_pipeline status=stalled duration_s=6290 rows=0 revision=None error=Pipeline worker stalled on DAG task after OOM kill during scheduled run.",
+    "why": "Expanded backfill schedule window on daily rollup DAG without increasing worker memory as shown in EV-0009 caused an OOM kill during execution EV-0007 and EV-0008, stalling the pipeline EV-0003 and breaching the SLA EV-0001 and EV-0002. Correlated change (EV-0009): change_type=deployment component=daily_rollup_pipeline repo=fixtures/target-repo rev=rev-pipe-104 files=['dags/daily_rollup_dag.py']: Expanded backfill schedule window on daily rollup DAG without increasing worker memory. Direct fault evidence (EV-0007): run=run-fx01-fail component=daily_rollup_pipeline status=stalled duration_s=6290 rows=0 revision=None error=Pipeline worker stalled on DAG task after OOM kill during scheduled run.",
     "symptom_vs_cause": {
       "observed_symptom": "[executive_kpi_dashboard] [sla_breach] component=executive_kpi_dashboard: Daily rollup freshness SLA breached; downstream dashboard data is stale",
       "underlying_root_cause": "[daily_rollup_pipeline] change_type=deployment component=daily_rollup_pipeline repo=fixtures/target-repo rev=rev-pipe-104 files=['dags/daily_rollup_dag.py']: Expanded backfill schedule window on daily rollup DAG without increasing worker memory"
@@ -259,8 +259,14 @@
           "rationale": "Matched domain playbook within tool budget (0 penalty)."
         },
         {
+          "name": "llm_adjudication_adjustment",
+          "contribution": 0.1,
+          "max_contribution": 0.1,
+          "rationale": "Live LLM adjudication (gemini-3.5-flash-lite, temp=0.0) calibrated score to 0.850 for verdict 'confirmed_root_cause' (bounded <= +0.10, missing_core=0, root_sources=3)."
+        },
+        {
           "name": "skeptic_falsification_penalty",
-          "contribution": -0.03,
+          "contribution": -0.13,
           "max_contribution": 0.0,
           "rationale": "Skeptic falsification weakened leading root cause; confidence capped to 0.72 (medium)."
         }
@@ -279,14 +285,16 @@
       "counter_hypotheses_tested": [
         "H-01:data_pipeline_failure (confirmed)",
         "H-03:framework_or_application_code_defect (inconclusive)",
-        "H-04:unseen_or_composite_failure (inconclusive)"
+        "H-04:unseen_or_composite_failure (inconclusive)",
+        "framework_or_application_code_defect",
+        "unseen_or_composite_failure"
       ],
       "contradicting_evidence_ids": [],
       "verdict": "weakened",
-      "rationale": "Competing failure class shares identical retrieved supporting evidence with zero direct refutations.",
+      "rationale": "Competing failure class shares identical retrieved supporting evidence with zero direct refutations. The leading root cause survived scrutiny. Evidence EV-0007, EV-0008, and EV-0009 confirm worker OOM and deployment changes on daily_rollup_pipeline.",
       "secondary_fault_component": null,
       "secondary_fault_evidence_ids": [],
-      "used_live_llm": false
+      "used_live_llm": true
     }
   },
   "remediation": {
@@ -297,23 +305,23 @@
       "repository": "fixtures/target-repo",
       "file_or_resource": "dags/daily_rollup_dag.py"
     },
-    "summary": "PROPOSED – NOT APPLIED: Minimal code change targeting 'dags/daily_rollup_dag.py' to resolve 'data_pipeline_failure'.",
-    "proposed_change": "# PROPOSED – NOT APPLIED\n# Component: daily_rollup_pipeline (fixtures/target-repo)\n# Failure Class: data_pipeline_failure\n# Evidence Citations: EV-0009, EV-0007, EV-0008, EV-0004\n# Rationale: Correlated change (EV-0009): change_type=deployment component=daily_rollup_pipeline repo=fixtures/target-repo rev=rev-pipe-104 files=['dags/daily_rollup_dag.py']: Expanded backfill\n--- a/dags/daily_rollup_dag.py\n+++ b/dags/daily_rollup_dag.py\n@@ -1,1 +1,2 @@\n # Review target resource 'dags/daily_rollup_dag.py' for 'data_pipeline_failure'\n+# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0009, EV-0007, EV-0008, EV-0004) after human review.",
+    "summary": "PROPOSED – NOT APPLIED: Written code change recommendation for 'dags/daily_rollup_dag.py' (no patch file generated).",
+    "proposed_change": "PROPOSED – NOT APPLIED: As cited in EV-0009, EV-0007, and EV-0008, the daily_rollup_pipeline experienced an OOM kill due to an expanded backfill schedule window without a corresponding increase in worker memory. Since the exact code line for the backfill window expansion is not present in target_file_content, a concrete minimal patch cannot be generated without inventing configuration values. Revert the backfill schedule window expansion or increase worker_memory_mb in dags/daily_rollup_dag.py.",
     "risks": [
-      "Modifying 'dags/daily_rollup_dag.py' may affect downstream consumers listed in impacted_components.",
-      "Validate compatibility in staging before any manual production rollout."
+      "Applying an unverified change to 'dags/daily_rollup_dag.py' may affect downstream consumers listed in impacted_components.",
+      "Confirm exact target revision and values in staging before making any manual change."
     ],
     "impacted_components": [
       "daily_rollup_pipeline",
       "executive_kpi_dashboard"
     ],
     "validation_approach": [
-      "Execute unit/contract checks covering 'dags/daily_rollup_dag.py' in staging.",
-      "Verify error logs and SLA metrics on 'daily_rollup_pipeline' return to baseline after manual deployment.",
+      "Review cited evidence and target resource 'dags/daily_rollup_dag.py' with the owning team.",
+      "Verify error logs and SLA metrics on 'daily_rollup_pipeline' return to baseline after manual remediation.",
       "Confirm zero regressions across downstream dependent components."
     ],
     "rollback_considerations": "Revert the manual code change on 'dags/daily_rollup_dag.py' to the prior known-good revision and re-run validation checks if errors persist.",
-    "patch_ref": "proposed_fix.patch"
+    "patch_ref": null
   },
   "evidence_citations": [
     {
@@ -438,7 +446,7 @@
     },
     "trace_ref": "trace.json",
     "usage_ledger_ref": "usage_summary.json",
-    "llm_execution_mode": "offline_mode",
+    "llm_execution_mode": "live_llm",
     "llm_fallback": false,
     "llm_fallback_reason": null
   }

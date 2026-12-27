@@ -141,7 +141,7 @@
       "file_or_resource": "infra/service_config.yaml",
       "revision_or_change_id": "rev-iam-502"
     },
-    "why": "Correlated change (EV-0005): change_type=permission component=iam_policy_binding repo=fixtures/target-repo rev=rev-iam-502 files=['infra/service_config.yaml']: Revoked RBAC IAM role binding from analytics service account during access audit. Direct fault evidence (EV-0004): [ERROR] component=feature_export_service: Authentication and IAM permission check failed: unauthorized forbidden access on dataset read.",
+    "why": "Revoked RBAC IAM role binding in EV-0005 caused authentication and permission errors in feature_export_service as evidenced by EV-0001, EV-0002, EV-0004, and EV-0007. Correlated change (EV-0005): change_type=permission component=iam_policy_binding repo=fixtures/target-repo rev=rev-iam-502 files=['infra/service_config.yaml']: Revoked RBAC IAM role binding from analytics service account during access audit. Direct fault evidence (EV-0004): [ERROR] component=feature_export_service: Authentication and IAM permission check failed: unauthorized forbidden access on dataset read.",
     "symptom_vs_cause": {
       "observed_symptom": "[feature_export_service] [log_pattern] component=feature_export_service: Spiking IAM permission denied and unauthorized authentication errors",
       "underlying_root_cause": "[iam_policy_binding] change_type=permission component=iam_policy_binding repo=fixtures/target-repo rev=rev-iam-502 files=['infra/service_config.yaml']: Revoked RBAC IAM role binding from analytics service account during access audit"
@@ -183,8 +183,8 @@
       }
     ],
     "confidence": {
-      "score": 0.87,
-      "level": "high",
+      "score": 0.74,
+      "level": "medium",
       "justification": "Calibrated from 5 substantive evidence item(s) across 5 source type(s) (alert, change_record, code_or_config, execution_run, log); root corroboration=yes; missing categories=0; hypothesis margin=0.15.",
       "factors": [
         {
@@ -222,6 +222,12 @@
           "contribution": 0.0,
           "max_contribution": 0.0,
           "rationale": "Matched domain playbook within tool budget (0 penalty)."
+        },
+        {
+          "name": "llm_adjudication_adjustment",
+          "contribution": -0.13,
+          "max_contribution": 0.1,
+          "rationale": "Live LLM adjudication (gemini-3.5-flash-lite, temp=0.0) calibrated score to 0.740 for verdict 'confirmed_root_cause' (bounded <= +0.10, missing_core=0, root_sources=1)."
         }
       ]
     },
@@ -237,14 +243,16 @@
       "challenged_claim": "Root cause 'authentication_permissions_connectivity' originating on 'iam_policy_binding' (verdict=confirmed_root_cause).",
       "counter_hypotheses_tested": [
         "H-02:cloud_service_degradation_or_misconfiguration (rejected)",
-        "H-03:unseen_or_composite_failure (rejected)"
+        "H-03:unseen_or_composite_failure (rejected)",
+        "cloud_service_degradation_or_misconfiguration",
+        "unseen_or_composite_failure"
       ],
       "contradicting_evidence_ids": [],
       "verdict": "survived",
-      "rationale": "Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.",
+      "rationale": "The leading root cause survived the skeptic review. EV-0005 directly shows the IAM role revocation preceding the IAM permission errors in EV-0001, EV-0002, EV-0004, and EV-0007.",
       "secondary_fault_component": null,
       "secondary_fault_evidence_ids": [],
-      "used_live_llm": false
+      "used_live_llm": true
     }
   },
   "remediation": {
@@ -255,23 +263,23 @@
       "repository": "fixtures/target-repo",
       "file_or_resource": "infra/service_config.yaml"
     },
-    "summary": "PROPOSED – NOT APPLIED: Minimal permission change targeting 'infra/service_config.yaml' to resolve 'authentication_permissions_connectivity'.",
-    "proposed_change": "# PROPOSED – NOT APPLIED\n# Component: iam_policy_binding (fixtures/target-repo)\n# Failure Class: authentication_permissions_connectivity\n# Evidence Citations: EV-0005, EV-0004, EV-0007, EV-0003\n# Rationale: Correlated change (EV-0005): change_type=permission component=iam_policy_binding repo=fixtures/target-repo rev=rev-iam-502 files=['infra/service_config.yaml']: Revoked RBAC IAM rol\n--- a/infra/service_config.yaml\n+++ b/infra/service_config.yaml\n@@ -1,1 +1,2 @@\n # Review target resource 'infra/service_config.yaml' for 'authentication_permissions_connectivity'\n+# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0005, EV-0004, EV-0007, EV-0003) after human review.",
+    "summary": "PROPOSED – NOT APPLIED: Written permission change recommendation for 'infra/service_config.yaml' (no patch file generated).",
+    "proposed_change": "PROPOSED – NOT APPLIED: The feature_export_service is experiencing IAM permission forbidden errors (EV-0004, EV-0007) due to a revoked RBAC IAM role binding in infra/service_config.yaml during an access audit (EV-0005). Because the exact IAM roles or bindings that were revoked are not fully specified in the provided target file content beyond what is already listed under required_roles, a concrete minimal patch cannot be reliably generated without inventing configuration values. Restore the necessary IAM role bindings in the access management configuration as referenced by EV-0005.",
     "risks": [
-      "Modifying 'infra/service_config.yaml' may affect downstream consumers listed in impacted_components.",
-      "Validate compatibility in staging before any manual production rollout."
+      "Applying an unverified change to 'infra/service_config.yaml' may affect downstream consumers listed in impacted_components.",
+      "Confirm exact target revision and values in staging before making any manual change."
     ],
     "impacted_components": [
       "feature_export_service",
       "iam_policy_binding"
     ],
     "validation_approach": [
-      "Execute unit/contract checks covering 'infra/service_config.yaml' in staging.",
-      "Verify error logs and SLA metrics on 'iam_policy_binding' return to baseline after manual deployment.",
+      "Review cited evidence and target resource 'infra/service_config.yaml' with the owning team.",
+      "Verify error logs and SLA metrics on 'iam_policy_binding' return to baseline after manual remediation.",
       "Confirm zero regressions across downstream dependent components."
     ],
     "rollback_considerations": "Revert the manual permission change on 'infra/service_config.yaml' to the prior known-good revision and re-run validation checks if errors persist.",
-    "patch_ref": "proposed_fix.patch"
+    "patch_ref": null
   },
   "evidence_citations": [
     {
@@ -341,9 +349,9 @@
   "security_and_guardrails": {
     "read_only_enforced": true,
     "blocked_write_attempts": 0,
-    "redactions_applied": 1,
+    "redactions_applied": 2,
     "redaction_categories": {
-      "EMAIL": 1
+      "EMAIL": 2
     },
     "untrusted_injection_flags": []
   },
@@ -371,7 +379,7 @@
     },
     "trace_ref": "trace.json",
     "usage_ledger_ref": "usage_summary.json",
-    "llm_execution_mode": "offline_mode",
+    "llm_execution_mode": "live_llm",
     "llm_fallback": false,
     "llm_fallback_reason": null
   }

@@ -9,24 +9,24 @@
 | **Failure Class** | `authentication_permissions_connectivity` |
 | **Severity** | `HIGH` (SLA breach: `False`) |
 | **First Affected Component** | `iam_policy_binding` (symptom on `feature_export_service`) |
-| **Confidence** | `high` (`0.87`) — evidence sufficient: `True` |
-| **LLM Execution Mode** | `offline_mode` (fallback: `False`) |
+| **Confidence** | `medium` (`0.74`) — evidence sufficient: `True` |
+| **LLM Execution Mode** | `live_llm` (fallback: `False`) |
 | **Approval Gate** | `awaiting_human_decision` (`changes_applied=False`) |
 
 - **What went wrong:** Incident classified as 'authentication_permissions_connectivity' originating on 'iam_policy_binding' and manifesting as a symptom on 'feature_export_service'.
 - **Where:** component=`iam_policy_binding`, repo=`fixtures/target-repo`, file/resource=`infra/service_config.yaml`, rev=`rev-iam-502`
-- **Why:** Correlated change (EV-0005): change_type=permission component=iam_policy_binding repo=fixtures/target-repo rev=rev-iam-502 files=['infra/service_config.yaml']: Revoked RBAC IAM role binding from analytics service account during access audit. Direct fault evidence (EV-0004): [ERROR] component=feature_export_service: Authentication and IAM permission check failed: unauthorized forbidden access on dataset read.
+- **Why:** Revoked RBAC IAM role binding in EV-0005 caused authentication and permission errors in feature_export_service as evidenced by EV-0001, EV-0002, EV-0004, and EV-0007. Correlated change (EV-0005): change_type=permission component=iam_policy_binding repo=fixtures/target-repo rev=rev-iam-502 files=['infra/service_config.yaml']: Revoked RBAC IAM role binding from analytics service account during access audit. Direct fault evidence (EV-0004): [ERROR] component=feature_export_service: Authentication and IAM permission check failed: unauthorized forbidden access on dataset read.
 - **Observed Symptom:** [feature_export_service] [log_pattern] component=feature_export_service: Spiking IAM permission denied and unauthorized authentication errors
 - **Underlying Root Cause:** [iam_policy_binding] change_type=permission component=iam_policy_binding repo=fixtures/target-repo rev=rev-iam-502 files=['infra/service_config.yaml']: Revoked RBAC IAM role binding from analytics service account during access audit
 
 ### Guardrails & Uncertainty
 - **Read-Only Enforced:** `True` (blocked write attempts: `0`)
-- **Redactions Applied:** `1` (`{'EMAIL': 1}`)
+- **Redactions Applied:** `2` (`{'EMAIL': 2}`)
 - **Untrusted Prompt-Injection Flags:** `0`
 - **Loop-Backs / Tool Calls:** `2` loop-back(s), `11` tool call(s)
 
 <details>
-<summary><strong>Confidence Factors (0.87 / high)</strong></summary>
+<summary><strong>Confidence Factors (0.74 / medium)</strong></summary>
 
 | Factor | Contribution | Max | Rationale |
 |---|---:|---:|---|
@@ -36,6 +36,7 @@
 | `hypothesis_clarity` | `+0.250` | `+0.25` | Leading hypothesis H-01 confirmed with clear evidence-backed margin (0.15). |
 | `missing_telemetry_penalty` | `-0.000` | `+0.00` | All 4 core telemetry categories present (0 penalty). |
 | `fallback_or_budget_penalty` | `+0.000` | `+0.00` | Matched domain playbook within tool budget (0 penalty). |
+| `llm_adjudication_adjustment` | `-0.130` | `+0.10` | Live LLM adjudication (gemini-3.5-flash-lite, temp=0.0) calibrated score to 0.740 for verdict 'confirmed_root_cause' (bounded <= +0.10, missing_core=0, root_sources=1). |
 
 </details>
 
@@ -53,11 +54,11 @@
 <summary><strong>Skeptic / Falsification Review (survived)</strong></summary>
 
 - **Challenged Claim:** Root cause 'authentication_permissions_connectivity' originating on 'iam_policy_binding' (verdict=confirmed_root_cause).
-- **Verdict:** `survived` (live LLM: `False`)
-- **Counter-Hypotheses Tested:** `H-02:cloud_service_degradation_or_misconfiguration (rejected)`, `H-03:unseen_or_composite_failure (rejected)`
+- **Verdict:** `survived` (live LLM: `True`)
+- **Counter-Hypotheses Tested:** `H-02:cloud_service_degradation_or_misconfiguration (rejected)`, `H-03:unseen_or_composite_failure (rejected)`, `cloud_service_degradation_or_misconfiguration`, `unseen_or_composite_failure`
 - **Contradicting Evidence:** none
 - **Secondary Simultaneous Fault:** `none`
-- **Rationale:** Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.
+- **Rationale:** The leading root cause survived the skeptic review. EV-0005 directly shows the IAM role revocation preceding the IAM permission errors in EV-0001, EV-0002, EV-0004, and EV-0007.
 
 </details>
 

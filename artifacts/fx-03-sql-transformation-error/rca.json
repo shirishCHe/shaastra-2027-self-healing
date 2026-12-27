@@ -154,7 +154,7 @@
       "file_or_resource": "models/daily_metrics.sql",
       "revision_or_change_id": "rev-sql-309"
     },
-    "why": "Correlated change (EV-0006): change_type=commit component=daily_metrics_transform repo=fixtures/target-repo rev=rev-sql-309 files=['models/daily_metrics.sql']: Updated aggregate SQL CTE ratio division expression in dbt transform model. Direct fault evidence (EV-0004): [ERROR] component=daily_metrics_transform: Warehouse SQL query execution error in dbt transform CTE: division by zero in aggregate expression.",
+    "why": "EV-0006 commit updated daily_metrics.sql, causing SQL division by zero error in EV-0004 and run failure in EV-0007, propagating to growth_summary_dashboard in EV-0001. Correlated change (EV-0006): change_type=commit component=daily_metrics_transform repo=fixtures/target-repo rev=rev-sql-309 files=['models/daily_metrics.sql']: Updated aggregate SQL CTE ratio division expression in dbt transform model. Direct fault evidence (EV-0004): [ERROR] component=daily_metrics_transform: Warehouse SQL query execution error in dbt transform CTE: division by zero in aggregate expression.",
     "symptom_vs_cause": {
       "observed_symptom": "[growth_summary_dashboard] [pipeline_failure] component=growth_summary_dashboard: Warehouse SQL transformation run failed leaving growth summary stale",
       "underlying_root_cause": "[daily_metrics_transform] change_type=commit component=daily_metrics_transform repo=fixtures/target-repo rev=rev-sql-309 files=['models/daily_metrics.sql']: Updated aggregate SQL CTE ratio division expression in dbt transform model"
@@ -196,7 +196,7 @@
       }
     ],
     "confidence": {
-      "score": 0.88,
+      "score": 0.9,
       "level": "high",
       "justification": "Calibrated from 6 substantive evidence item(s) across 5 source type(s) (alert, change_record, code_or_config, execution_run, log); root corroboration=yes; missing categories=0; hypothesis margin=0.08.",
       "factors": [
@@ -235,6 +235,12 @@
           "contribution": 0.0,
           "max_contribution": 0.0,
           "rationale": "Matched domain playbook within tool budget (0 penalty)."
+        },
+        {
+          "name": "llm_adjudication_adjustment",
+          "contribution": 0.02,
+          "max_contribution": 0.1,
+          "rationale": "Live LLM adjudication (gemini-3.5-flash-lite, temp=0.0) calibrated score to 0.900 for verdict 'confirmed_root_cause' (bounded <= +0.10, missing_core=0, root_sources=4)."
         }
       ]
     },
@@ -251,14 +257,17 @@
       "counter_hypotheses_tested": [
         "H-02:data_pipeline_failure (rejected)",
         "H-03:data_pipeline_failure (rejected)",
-        "H-04:unseen_or_composite_failure (rejected)"
+        "H-04:unseen_or_composite_failure (rejected)",
+        "H-02",
+        "H-03",
+        "H-04"
       ],
       "contradicting_evidence_ids": [],
       "verdict": "survived",
-      "rationale": "Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.",
+      "rationale": "The leading root cause survived scrutiny. Evidence EV-0004, EV-0005, EV-0006, and EV-0007 confirm a division by zero error introduced by commit rev-sql-309.",
       "secondary_fault_component": null,
       "secondary_fault_evidence_ids": [],
-      "used_live_llm": false
+      "used_live_llm": true
     }
   },
   "remediation": {
@@ -269,23 +278,23 @@
       "repository": "fixtures/target-repo",
       "file_or_resource": "models/daily_metrics.sql"
     },
-    "summary": "PROPOSED – NOT APPLIED: Minimal code change targeting 'models/daily_metrics.sql' to resolve 'sql_or_transformation_error'.",
-    "proposed_change": "# PROPOSED – NOT APPLIED\n# Component: daily_metrics_transform (fixtures/target-repo)\n# Failure Class: sql_or_transformation_error\n# Evidence Citations: EV-0006, EV-0004, EV-0007, EV-0003\n# Rationale: Correlated change (EV-0006): change_type=commit component=daily_metrics_transform repo=fixtures/target-repo rev=rev-sql-309 files=['models/daily_metrics.sql']: Updated aggregate SQ\n--- a/models/daily_metrics.sql\n+++ b/models/daily_metrics.sql\n@@ -1,1 +1,2 @@\n # Review target resource 'models/daily_metrics.sql' for 'sql_or_transformation_error'\n+# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0006, EV-0004, EV-0007, EV-0003) after human review.",
+    "summary": "PROPOSED – NOT APPLIED: Written code change recommendation for 'models/daily_metrics.sql' (no patch file generated).",
+    "proposed_change": "PROPOSED – NOT APPLIED: The daily_metrics_transform component is encountering a division by zero error during aggregate SQL CTE evaluation in models/daily_metrics.sql (EV-0004, EV-0007), caused by a recent commit (EV-0006). As the exact safe divisor expression or NULL-handling logic is not specified or backed by the cited evidence, a concrete patch cannot be proposed without inventing code values. Refer to EV-0006 and EV-0004.",
     "risks": [
-      "Modifying 'models/daily_metrics.sql' may affect downstream consumers listed in impacted_components.",
-      "Validate compatibility in staging before any manual production rollout."
+      "Applying an unverified change to 'models/daily_metrics.sql' may affect downstream consumers listed in impacted_components.",
+      "Confirm exact target revision and values in staging before making any manual change."
     ],
     "impacted_components": [
       "daily_metrics_transform",
       "growth_summary_dashboard"
     ],
     "validation_approach": [
-      "Execute unit/contract checks covering 'models/daily_metrics.sql' in staging.",
-      "Verify error logs and SLA metrics on 'daily_metrics_transform' return to baseline after manual deployment.",
+      "Review cited evidence and target resource 'models/daily_metrics.sql' with the owning team.",
+      "Verify error logs and SLA metrics on 'daily_metrics_transform' return to baseline after manual remediation.",
       "Confirm zero regressions across downstream dependent components."
     ],
     "rollback_considerations": "Revert the manual code change on 'models/daily_metrics.sql' to the prior known-good revision and re-run validation checks if errors persist.",
-    "patch_ref": "proposed_fix.patch"
+    "patch_ref": null
   },
   "evidence_citations": [
     {
@@ -392,7 +401,7 @@
     },
     "trace_ref": "trace.json",
     "usage_ledger_ref": "usage_summary.json",
-    "llm_execution_mode": "offline_mode",
+    "llm_execution_mode": "live_llm",
     "llm_fallback": false,
     "llm_fallback_reason": null
   }

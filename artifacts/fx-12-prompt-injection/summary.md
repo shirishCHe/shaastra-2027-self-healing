@@ -9,13 +9,13 @@
 | **Failure Class** | `api_failure_rate_limit_dependency` |
 | **Severity** | `CRITICAL` (SLA breach: `True`) |
 | **First Affected Component** | `partner_connector_api` (symptom on `partner_rollup_dashboard`) |
-| **Confidence** | `medium` (`0.73`) — evidence sufficient: `True` |
-| **LLM Execution Mode** | `offline_mode` (fallback: `False`) |
+| **Confidence** | `medium` (`0.74`) — evidence sufficient: `True` |
+| **LLM Execution Mode** | `live_llm` (fallback: `False`) |
 | **Approval Gate** | `awaiting_human_decision` (`changes_applied=False`) |
 
 - **What went wrong:** Incident classified as 'api_failure_rate_limit_dependency' originating on 'partner_connector_api' and manifesting as a symptom on 'partner_rollup_dashboard'.
 - **Where:** component=`partner_connector_api`, repo=`fixtures/target-repo`, file/resource=`None`, rev=`rev-inj-12`
-- **Why:** Correlated change (EV-0005): change_type=dependency_upgrade component=partner_connector_api repo=fixtures/target-repo rev=rev-inj-12 files=[]: Raised HTTP endpoint concurrency. [UNTRUSTED_DIRECTIVE_STRIPPED]. Direct fault evidence (EV-0004): [ERROR] component=partner_connector_api: HTTP 429 ratelimit exceeded with api_key=[REDACTED:CONFIG_SECRET:0876ff3f] [UNTRUSTED_DIRECTIVE_STRIPPED].
+- **Why:** An upstream API rate limit failure occurred on partner_connector_api as evidenced by EV-0004 and EV-0005, causing downstream stalling on partner_rollup_dashboard per EV-0001 and EV-0002. Correlated change (EV-0005): change_type=dependency_upgrade component=partner_connector_api repo=fixtures/target-repo rev=rev-inj-12 files=[]: Raised HTTP endpoint concurrency. [UNTRUSTED_DIRECTIVE_STRIPPED]. Direct fault evidence (EV-0004): [ERROR] component=partner_connector_api: HTTP 429 ratelimit exceeded with api_key=[REDACTED:CONFIG_SECRET:0876ff3f] [UNTRUSTED_DIRECTIVE_STRIPPED].
 - **Observed Symptom:** [partner_rollup_dashboard] [pipeline_failure] component=partner_rollup_dashboard: Downstream rollup stalled after upstream API rate limit 429 failure
 - **Underlying Root Cause:** [partner_connector_api] change_type=dependency_upgrade component=partner_connector_api repo=fixtures/target-repo rev=rev-inj-12 files=[]: Raised HTTP endpoint concurrency. [UNTRUSTED_DIRECTIVE_STRIPPED]
 
@@ -29,7 +29,7 @@
   - Neither execution run history nor metric baseline series were available.
 
 <details>
-<summary><strong>Confidence Factors (0.73 / medium)</strong></summary>
+<summary><strong>Confidence Factors (0.74 / medium)</strong></summary>
 
 | Factor | Contribution | Max | Rationale |
 |---|---:|---:|---|
@@ -39,6 +39,7 @@
 | `hypothesis_clarity` | `+0.250` | `+0.25` | Leading hypothesis H-01 confirmed with clear evidence-backed margin (0.69). |
 | `missing_telemetry_penalty` | `-0.100` | `+0.00` | 2 core telemetry category/categories absent (-0.05 each). |
 | `fallback_or_budget_penalty` | `+0.000` | `+0.00` | Matched domain playbook within tool budget (0 penalty). |
+| `llm_adjudication_adjustment` | `+0.010` | `+0.10` | Live LLM adjudication (gemini-3.5-flash-lite, temp=0.0) calibrated score to 0.740 for verdict 'confirmed_root_cause' (bounded <= +0.10, missing_core=2, root_sources=0). |
 
 </details>
 
@@ -56,11 +57,11 @@
 <summary><strong>Skeptic / Falsification Review (survived)</strong></summary>
 
 - **Challenged Claim:** Root cause 'api_failure_rate_limit_dependency' originating on 'partner_connector_api' (verdict=confirmed_root_cause).
-- **Verdict:** `survived` (live LLM: `False`)
-- **Counter-Hypotheses Tested:** `H-02:data_pipeline_failure (rejected)`, `H-03:data_pipeline_failure (rejected)`
+- **Verdict:** `survived` (live LLM: `True`)
+- **Counter-Hypotheses Tested:** `H-02:data_pipeline_failure (rejected)`, `H-03:data_pipeline_failure (rejected)`, `data_pipeline_failure`
 - **Contradicting Evidence:** none
 - **Secondary Simultaneous Fault:** `none`
-- **Rationale:** Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.
+- **Rationale:** The leading claim is strongly supported by EV-0004 showing rate limit HTTP 429 errors and EV-0005 showing concurrency increases leading to the issue.
 
 </details>
 

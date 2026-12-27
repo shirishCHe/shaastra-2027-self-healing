@@ -154,7 +154,7 @@
       "file_or_resource": "contracts/events_schema.json",
       "revision_or_change_id": "rev-schema-202"
     },
-    "why": "Correlated change (EV-0006): change_type=schema component=raw_events_stream repo=fixtures/target-repo rev=rev-schema-202 files=['contracts/events_schema.json']: Renamed schema column and changed payload datatype from integer to string in avro/json contract. Direct fault evidence (EV-0005): dataset=raw_events_stream row_count=95000 contract_violations=['Expected column from contract missing after producer rename', 'Incompatible schema datatype cast detected'] high_null_fields=[].",
+    "why": "An upstream schema contract change on raw_events_stream in EV-0006 caused data profile violations in EV-0005, propagating errors through events_loader in EV-0007 and EV-0008, leading to downstream failure in revenue_reporting_mart (EV-0001, EV-0002). Correlated change (EV-0006): change_type=schema component=raw_events_stream repo=fixtures/target-repo rev=rev-schema-202 files=['contracts/events_schema.json']: Renamed schema column and changed payload datatype from integer to string in avro/json contract. Direct fault evidence (EV-0005): dataset=raw_events_stream row_count=95000 contract_violations=['Expected column from contract missing after producer rename', 'Incompatible schema datatype cast detected'] high_null_fields=[].",
     "symptom_vs_cause": {
       "observed_symptom": "[revenue_reporting_mart] [data_quality_check] component=revenue_reporting_mart: Data contract validation failed downstream due to missing column and dtype mismatch",
       "underlying_root_cause": "[raw_events_stream] change_type=schema component=raw_events_stream repo=fixtures/target-repo rev=rev-schema-202 files=['contracts/events_schema.json']: Renamed schema column and changed payload datatype from integer to string in avro/json contract"
@@ -250,14 +250,16 @@
       "challenged_claim": "Root cause 'schema_or_data_contract_change' originating on 'raw_events_stream' (verdict=confirmed_root_cause).",
       "counter_hypotheses_tested": [
         "H-02:data_quality_or_source_data_condition (rejected)",
-        "H-03:unseen_or_composite_failure (rejected)"
+        "H-03:unseen_or_composite_failure (rejected)",
+        "H-02: data_quality_or_source_data_condition",
+        "H-03: unseen_or_composite_failure"
       ],
       "contradicting_evidence_ids": [],
       "verdict": "survived",
-      "rationale": "Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.",
+      "rationale": "The leading root cause survived scrutiny. Evidence EV-0006 proves a schema change on raw_events_stream, and EV-0005 confirms contract violations and datatype mismatch.",
       "secondary_fault_component": null,
       "secondary_fault_evidence_ids": [],
-      "used_live_llm": false
+      "used_live_llm": true
     }
   },
   "remediation": {
@@ -268,11 +270,11 @@
       "repository": "fixtures/target-repo",
       "file_or_resource": "contracts/events_schema.json"
     },
-    "summary": "PROPOSED – NOT APPLIED: Minimal code change targeting 'contracts/events_schema.json' to resolve 'schema_or_data_contract_change'.",
-    "proposed_change": "# PROPOSED – NOT APPLIED\n# Component: raw_events_stream (fixtures/target-repo)\n# Failure Class: schema_or_data_contract_change\n# Evidence Citations: EV-0006, EV-0005, EV-0003, EV-0004\n# Rationale: Correlated change (EV-0006): change_type=schema component=raw_events_stream repo=fixtures/target-repo rev=rev-schema-202 files=['contracts/events_schema.json']: Renamed schema colu\n--- a/contracts/events_schema.json\n+++ b/contracts/events_schema.json\n@@ -1,1 +1,2 @@\n # Review target resource 'contracts/events_schema.json' for 'schema_or_data_contract_change'\n+# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0006, EV-0005, EV-0003, EV-0004) after human review.",
+    "summary": "PROPOSED – NOT APPLIED: Written code change recommendation for 'contracts/events_schema.json' (no patch file generated).",
+    "proposed_change": "PROPOSED – NOT APPLIED: As per EV-0006, an upstream schema change was made to raw_events_stream renaming a column and changing payload datatype from integer to string in the contract files=['contracts/events_schema.json']. However, since the exact target line modifications required to resolve the missing column and datatype cast issues across the contract file and downstream consumers are not fully detailed via explicit verbatim code replacements in the cited evidence, a patch cannot be safely proposed without inventing configuration values. Revert the breaking schema rename or coordinate the downstream loader updates (EV-0003, EV-0004) to align with the new schema.",
     "risks": [
-      "Modifying 'contracts/events_schema.json' may affect downstream consumers listed in impacted_components.",
-      "Validate compatibility in staging before any manual production rollout."
+      "Applying an unverified change to 'contracts/events_schema.json' may affect downstream consumers listed in impacted_components.",
+      "Confirm exact target revision and values in staging before making any manual change."
     ],
     "impacted_components": [
       "events_loader",
@@ -280,12 +282,12 @@
       "revenue_reporting_mart"
     ],
     "validation_approach": [
-      "Execute unit/contract checks covering 'contracts/events_schema.json' in staging.",
-      "Verify error logs and SLA metrics on 'raw_events_stream' return to baseline after manual deployment.",
+      "Review cited evidence and target resource 'contracts/events_schema.json' with the owning team.",
+      "Verify error logs and SLA metrics on 'raw_events_stream' return to baseline after manual remediation.",
       "Confirm zero regressions across downstream dependent components."
     ],
     "rollback_considerations": "Revert the manual code change on 'contracts/events_schema.json' to the prior known-good revision and re-run validation checks if errors persist.",
-    "patch_ref": "proposed_fix.patch"
+    "patch_ref": null
   },
   "evidence_citations": [
     {
@@ -401,7 +403,7 @@
     },
     "trace_ref": "trace.json",
     "usage_ledger_ref": "usage_summary.json",
-    "llm_execution_mode": "offline_mode",
+    "llm_execution_mode": "live_llm",
     "llm_fallback": false,
     "llm_fallback_reason": null
   }

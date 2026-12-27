@@ -9,13 +9,13 @@
 | **Failure Class** | `data_quality_or_source_data_condition` |
 | **Severity** | `CRITICAL` (SLA breach: `True`) |
 | **First Affected Component** | `vendor_feed_source` (symptom on `customer_retention_report`) |
-| **Confidence** | `medium` (`0.66`) — evidence sufficient: `True` |
-| **LLM Execution Mode** | `offline_mode` (fallback: `False`) |
+| **Confidence** | `medium` (`0.74`) — evidence sufficient: `True` |
+| **LLM Execution Mode** | `live_llm` (fallback: `False`) |
 | **Approval Gate** | `awaiting_human_decision` (`changes_applied=False`) |
 
 - **What went wrong:** Incident classified as 'data_quality_or_source_data_condition' originating on 'vendor_feed_source' and manifesting as a symptom on 'customer_retention_report'.
 - **Where:** component=`vendor_feed_source`, repo=`None`, file/resource=`None`, rev=`None`
-- **Why:** Direct fault evidence (EV-0005): dataset=vendor_feed_source row_count=0 contract_violations=['Null fraction threshold exceeded for non-nullable key', 'Unexpected zero-row partition delivered by upstream source'] high_null_fields=['customer_key(null=0.92)', 'region_code(null=0.88)'].
+- **Why:** Anomalies originated at vendor_feed_source with null threshold violations and baseline breaches as shown in EV-0005 and EV-0007, propagating downstream to customer_retention_report (EV-0001, EV-0002). Direct fault evidence (EV-0005): dataset=vendor_feed_source row_count=0 contract_violations=['Null fraction threshold exceeded for non-nullable key', 'Unexpected zero-row partition delivered by upstream source'] high_null_fields=['customer_key(null=0.92)', 'region_code(null=0.88)'].
 - **Observed Symptom:** [customer_retention_report] [data_quality_check] component=customer_retention_report: Data quality completeness anomaly: sudden null spike and empty row count in source dataset
 - **Underlying Root Cause:** [vendor_feed_source] dataset=vendor_feed_source row_count=0 contract_violations=['Null fraction threshold exceeded for non-nullable key', 'Unexpected zero-row partition delivered by upstream source'] high_null_fields=['customer_key(null=0.92)', 'region_code(null=0.88)']
 
@@ -30,7 +30,7 @@
   - Read-only repository code or configuration artifacts were unavailable.
 
 <details>
-<summary><strong>Confidence Factors (0.66 / medium)</strong></summary>
+<summary><strong>Confidence Factors (0.74 / medium)</strong></summary>
 
 | Factor | Contribution | Max | Rationale |
 |---|---:|---:|---|
@@ -40,6 +40,7 @@
 | `hypothesis_clarity` | `+0.250` | `+0.25` | Leading hypothesis H-01 confirmed with clear evidence-backed margin (0.56). |
 | `missing_telemetry_penalty` | `-0.150` | `+0.00` | 3 core telemetry category/categories absent (-0.05 each). |
 | `fallback_or_budget_penalty` | `+0.000` | `+0.00` | Matched domain playbook within tool budget (0 penalty). |
+| `llm_adjudication_adjustment` | `+0.080` | `+0.10` | Live LLM adjudication (gemini-3.5-flash-lite, temp=0.0) calibrated score to 0.740 for verdict 'confirmed_root_cause' (bounded <= +0.10, missing_core=3, root_sources=1). |
 
 </details>
 
@@ -56,11 +57,11 @@
 <summary><strong>Skeptic / Falsification Review (survived)</strong></summary>
 
 - **Challenged Claim:** Root cause 'data_quality_or_source_data_condition' originating on 'vendor_feed_source' (verdict=confirmed_root_cause).
-- **Verdict:** `survived` (live LLM: `False`)
-- **Counter-Hypotheses Tested:** `H-02:schema_or_data_contract_change (inconclusive)`
+- **Verdict:** `survived` (live LLM: `True`)
+- **Counter-Hypotheses Tested:** `H-02:schema_or_data_contract_change (inconclusive)`, `schema_or_data_contract_change`
 - **Contradicting Evidence:** none
 - **Secondary Simultaneous Fault:** `none`
-- **Rationale:** Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.
+- **Rationale:** The leading root cause survived scrutiny. Evidence EV-0005, EV-0006, and EV-0007 confirm the fault originated in vendor_feed_source with null fraction threshold breaches.
 
 </details>
 

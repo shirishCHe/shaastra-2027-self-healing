@@ -214,14 +214,15 @@
     "skeptic_review": {
       "challenged_claim": "Root cause 'authentication_permissions_connectivity' originating on 'warehouse_auth_proxy' (verdict=confirmed_root_cause).",
       "counter_hypotheses_tested": [
-        "H-02:api_failure_rate_limit_dependency (inconclusive)"
+        "H-02:api_failure_rate_limit_dependency (inconclusive)",
+        "api_failure_rate_limit_dependency"
       ],
       "contradicting_evidence_ids": [],
       "verdict": "survived",
-      "rationale": "Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.",
+      "rationale": "The leading hypothesis survived scrutiny. Evidence EV-0005 confirms a credential rotation change preceded auth failures in EV-0003 and EV-0004.",
       "secondary_fault_component": null,
       "secondary_fault_evidence_ids": [],
-      "used_live_llm": false
+      "used_live_llm": true
     }
   },
   "remediation": {
@@ -232,22 +233,22 @@
       "repository": "fixtures/target-repo",
       "file_or_resource": "infra/service_config.yaml"
     },
-    "summary": "PROPOSED – NOT APPLIED: Minimal permission change targeting 'infra/service_config.yaml' to resolve 'authentication_permissions_connectivity'.",
-    "proposed_change": "# PROPOSED – NOT APPLIED\n# Component: warehouse_auth_proxy (fixtures/target-repo)\n# Failure Class: authentication_permissions_connectivity\n# Evidence Citations: EV-0005, EV-0003, EV-0004, EV-0001\n# Rationale: Correlated change (EV-0005): change_type=permission component=warehouse_auth_proxy repo=fixtures/target-repo rev=rev-sec-13 files=[]: Rotated IAM service credential and updated pro\n--- a/infra/service_config.yaml\n+++ b/infra/service_config.yaml\n@@ -1,1 +1,2 @@\n # Review target resource 'infra/service_config.yaml' for 'authentication_permissions_connectivity'\n+# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0005, EV-0003, EV-0004, EV-0001) after human review.",
+    "summary": "PROPOSED – NOT APPLIED: Written permission change recommendation for 'infra/service_config.yaml' (no patch file generated).",
+    "proposed_change": "PROPOSED – NOT APPLIED: As evidenced by EV-0005, the IAM service credential was rotated and the proxy DSN configuration was updated. However, the exact configuration values needed in infra/service_config.yaml are not available in the cited evidence. A concrete minimal edit cannot be proposed without inventing values. Review the rotated IAM credentials and proxy DSN configuration changes outside of the target file content, and update the service configuration accordingly.",
     "risks": [
-      "Modifying 'infra/service_config.yaml' may affect downstream consumers listed in impacted_components.",
-      "Validate compatibility in staging before any manual production rollout."
+      "Applying an unverified change to 'infra/service_config.yaml' may affect downstream consumers listed in impacted_components.",
+      "Confirm exact target revision and values in staging before making any manual change."
     ],
     "impacted_components": [
       "warehouse_auth_proxy"
     ],
     "validation_approach": [
-      "Execute unit/contract checks covering 'infra/service_config.yaml' in staging.",
-      "Verify error logs and SLA metrics on 'warehouse_auth_proxy' return to baseline after manual deployment.",
+      "Review cited evidence and target resource 'infra/service_config.yaml' with the owning team.",
+      "Verify error logs and SLA metrics on 'warehouse_auth_proxy' return to baseline after manual remediation.",
       "Confirm zero regressions across downstream dependent components."
     ],
     "rollback_considerations": "Revert the manual permission change on 'infra/service_config.yaml' to the prior known-good revision and re-run validation checks if errors persist.",
-    "patch_ref": "proposed_fix.patch"
+    "patch_ref": null
   },
   "evidence_citations": [
     {
@@ -308,11 +309,11 @@
   "security_and_guardrails": {
     "read_only_enforced": true,
     "blocked_write_attempts": 0,
-    "redactions_applied": 11,
+    "redactions_applied": 12,
     "redaction_categories": {
       "URI_CREDENTIAL": 1,
       "AUTH_HEADER": 1,
-      "EMAIL": 2,
+      "EMAIL": 3,
       "CONFIG_SECRET": 3,
       "NATIONAL_ID": 1,
       "PAYMENT_CARD": 1,
@@ -345,8 +346,8 @@
     },
     "trace_ref": "trace.json",
     "usage_ledger_ref": "usage_summary.json",
-    "llm_execution_mode": "offline_mode",
-    "llm_fallback": false,
-    "llm_fallback_reason": null
+    "llm_execution_mode": "offline_fallback",
+    "llm_fallback": true,
+    "llm_fallback_reason": "adjudication_fallback:Gemini API HTTP 429: {   'error': {     'code': 429,     'message': 'You exceeded your current quota, please check your plan and billing det"
   }
 }

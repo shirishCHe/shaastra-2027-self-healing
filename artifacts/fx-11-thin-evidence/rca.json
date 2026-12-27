@@ -68,7 +68,7 @@
       "file_or_resource": null,
       "revision_or_change_id": null
     },
-    "why": "Evidence retrieved so far is limited to the trigger signal (EV-0001); underlying cause requires additional upstream telemetry.",
+    "why": "Trigger EV-0001 indicates intermittent behavior on uninstrumented_legacy_sync without corroborating logs, metrics, or change history. Evidence retrieved so far is limited to the trigger signal (EV-0001); underlying cause requires additional upstream telemetry.",
     "symptom_vs_cause": {
       "observed_symptom": "[uninstrumented_legacy_sync] [other] component=uninstrumented_legacy_sync: Intermittent unexplained behavior reported without attached logs, metrics, or change history",
       "underlying_root_cause": "[uninstrumented_legacy_sync] Undetermined due to thin upstream evidence"
@@ -84,7 +84,7 @@
       }
     ],
     "confidence": {
-      "score": 0.05,
+      "score": 0.15,
       "level": "insufficient_evidence",
       "justification": "Calibrated from 0 substantive evidence item(s) across 0 source type(s) (trigger_only); root corroboration=no; missing categories=4; hypothesis margin=0.00.",
       "factors": [
@@ -123,6 +123,12 @@
           "contribution": -0.12,
           "max_contribution": 0.0,
           "rationale": "generic_fallback only (-0.12)"
+        },
+        {
+          "name": "llm_adjudication_adjustment",
+          "contribution": 0.47,
+          "max_contribution": 0.1,
+          "rationale": "Live LLM adjudication (gemini-3.5-flash-lite, temp=0.0) calibrated score to 0.150 for verdict 'inconclusive' (bounded <= +0.10, missing_core=4, root_sources=0)."
         }
       ]
     },
@@ -142,14 +148,17 @@
     "skeptic_review": {
       "challenged_claim": "Root cause 'unseen_or_composite_failure' originating on 'uninstrumented_legacy_sync' (verdict=inconclusive).",
       "counter_hypotheses_tested": [
-        "alternative_unseen_or_benign_explanation"
+        "alternative_unseen_or_benign_explanation",
+        "Uninstrumented legacy sync behavior is normal background noise rather than a fault"
       ],
-      "contradicting_evidence_ids": [],
-      "verdict": "survived",
-      "rationale": "Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.",
+      "contradicting_evidence_ids": [
+        "EV-0001"
+      ],
+      "verdict": "weakened",
+      "rationale": "Claim relies on EV-0001 which lacks concrete logs, metrics, or change history, leaving the root cause entirely speculative.",
       "secondary_fault_component": null,
       "secondary_fault_evidence_ids": [],
-      "used_live_llm": false
+      "used_live_llm": true
     }
   },
   "remediation": {
@@ -217,7 +226,7 @@
     },
     "trace_ref": "trace.json",
     "usage_ledger_ref": "usage_summary.json",
-    "llm_execution_mode": "offline_mode",
+    "llm_execution_mode": "live_llm",
     "llm_fallback": false,
     "llm_fallback_reason": null
   }

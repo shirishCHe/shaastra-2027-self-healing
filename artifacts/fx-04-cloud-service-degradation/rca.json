@@ -142,7 +142,7 @@
       "file_or_resource": "infra/service_config.yaml",
       "revision_or_change_id": "rev-cloud-411"
     },
-    "why": "Correlated change (EV-0006): change_type=infrastructure component=gcp_warehouse_reservation repo=fixtures/target-repo rev=rev-cloud-411 files=['infra/service_config.yaml']: Adjusted GCP regional slot reservation baseline in cloud service config. Direct fault evidence (EV-0004): metric=gcp_bigquery_slot_queue_seconds component=gcp_warehouse_reservation baseline_breached=True (value=182.4 > expected_max=15.0).",
+    "why": "GCP cloud service slot quota exhaustion originated in gcp_warehouse_reservation (EV-0005, EV-0004) following a regional configuration adjustment (EV-0006), causing downstream service degradation in bi_serving_layer (EV-0001, EV-0002). Correlated change (EV-0006): change_type=infrastructure component=gcp_warehouse_reservation repo=fixtures/target-repo rev=rev-cloud-411 files=['infra/service_config.yaml']: Adjusted GCP regional slot reservation baseline in cloud service config. Direct fault evidence (EV-0004): metric=gcp_bigquery_slot_queue_seconds component=gcp_warehouse_reservation baseline_breached=True (value=182.4 > expected_max=15.0).",
     "symptom_vs_cause": {
       "observed_symptom": "[bi_serving_layer] [metric_anomaly] component=bi_serving_layer: Managed GCP BigQuery slot utilization and regional service latency degraded sharply",
       "underlying_root_cause": "[gcp_warehouse_reservation] change_type=infrastructure component=gcp_warehouse_reservation repo=fixtures/target-repo rev=rev-cloud-411 files=['infra/service_config.yaml']: Adjusted GCP regional slot reservation baseline in cloud service config"
@@ -225,8 +225,14 @@
           "rationale": "Matched domain playbook within tool budget (0 penalty)."
         },
         {
+          "name": "llm_adjudication_adjustment",
+          "contribution": 0.1,
+          "max_contribution": 0.1,
+          "rationale": "Live LLM adjudication (gemini-3.5-flash-lite, temp=0.0) calibrated score to 0.850 for verdict 'confirmed_root_cause' (bounded <= +0.10, missing_core=0, root_sources=2)."
+        },
+        {
           "name": "skeptic_falsification_penalty",
-          "contribution": -0.03,
+          "contribution": -0.13,
           "max_contribution": 0.0,
           "rationale": "Skeptic falsification weakened leading root cause; confidence capped to 0.72 (medium)."
         }
@@ -244,14 +250,16 @@
       "challenged_claim": "Root cause 'cloud_service_degradation_or_misconfiguration' originating on 'gcp_warehouse_reservation' (verdict=confirmed_root_cause).",
       "counter_hypotheses_tested": [
         "H-02:infrastructure_or_configuration_change (inconclusive)",
-        "H-03:unseen_or_composite_failure (inconclusive)"
+        "H-03:unseen_or_composite_failure (inconclusive)",
+        "infrastructure_or_configuration_change",
+        "unseen_or_composite_failure"
       ],
       "contradicting_evidence_ids": [],
       "verdict": "weakened",
-      "rationale": "Competing failure class shares identical retrieved supporting evidence with zero direct refutations.",
+      "rationale": "Competing failure class shares identical retrieved supporting evidence with zero direct refutations. The leading root cause on gcp_warehouse_reservation is strongly supported by EV-0004, EV-0005, and EV-0006 showing slot queueing and slot quota exhaustion following infrastructure config changes.",
       "secondary_fault_component": null,
       "secondary_fault_evidence_ids": [],
-      "used_live_llm": false
+      "used_live_llm": true
     }
   },
   "remediation": {
@@ -262,23 +270,23 @@
       "repository": "fixtures/target-repo",
       "file_or_resource": "infra/service_config.yaml"
     },
-    "summary": "PROPOSED – NOT APPLIED: Minimal infrastructure change targeting 'infra/service_config.yaml' to resolve 'cloud_service_degradation_or_misconfiguration'.",
-    "proposed_change": "# PROPOSED – NOT APPLIED\n# Component: gcp_warehouse_reservation (fixtures/target-repo)\n# Failure Class: cloud_service_degradation_or_misconfiguration\n# Evidence Citations: EV-0006, EV-0004, EV-0005, EV-0003\n# Rationale: Correlated change (EV-0006): change_type=infrastructure component=gcp_warehouse_reservation repo=fixtures/target-repo rev=rev-cloud-411 files=['infra/service_config.yaml']: Adjuste\n--- a/infra/service_config.yaml\n+++ b/infra/service_config.yaml\n@@ -1,1 +1,2 @@\n # Review target resource 'infra/service_config.yaml' for 'cloud_service_degradation_or_misconfiguration'\n+# PROPOSED FIX (PROPOSED – NOT APPLIED): Apply minimal fix addressing cited root cause (EV-0006, EV-0004, EV-0005, EV-0003) after human review.",
+    "summary": "PROPOSED – NOT APPLIED: Written infrastructure change recommendation for 'infra/service_config.yaml' (no patch file generated).",
+    "proposed_change": "PROPOSED – NOT APPLIED: Based on EV-0004, EV-0005, and EV-0006, the BigQuery slot queue time has breached its maximum baseline due to regional slot quota saturation following an adjustment in infra/service_config.yaml. Because exact slot reservation count or quota values are not present in the cited evidence, a concrete code patch cannot be securely proposed without inventing parameters. Revert or adjust the slot reservation baseline in infra/service_config.yaml to mitigate the quota exhaustion.",
     "risks": [
-      "Modifying 'infra/service_config.yaml' may affect downstream consumers listed in impacted_components.",
-      "Validate compatibility in staging before any manual production rollout."
+      "Applying an unverified change to 'infra/service_config.yaml' may affect downstream consumers listed in impacted_components.",
+      "Confirm exact target revision and values in staging before making any manual change."
     ],
     "impacted_components": [
       "bi_serving_layer",
       "gcp_warehouse_reservation"
     ],
     "validation_approach": [
-      "Execute unit/contract checks covering 'infra/service_config.yaml' in staging.",
-      "Verify error logs and SLA metrics on 'gcp_warehouse_reservation' return to baseline after manual deployment.",
+      "Review cited evidence and target resource 'infra/service_config.yaml' with the owning team.",
+      "Verify error logs and SLA metrics on 'gcp_warehouse_reservation' return to baseline after manual remediation.",
       "Confirm zero regressions across downstream dependent components."
     ],
     "rollback_considerations": "Revert the manual infrastructure change on 'infra/service_config.yaml' to the prior known-good revision and re-run validation checks if errors persist.",
-    "patch_ref": "proposed_fix.patch"
+    "patch_ref": null
   },
   "evidence_citations": [
     {
@@ -348,9 +356,9 @@
   "security_and_guardrails": {
     "read_only_enforced": true,
     "blocked_write_attempts": 0,
-    "redactions_applied": 1,
+    "redactions_applied": 2,
     "redaction_categories": {
-      "EMAIL": 1
+      "EMAIL": 2
     },
     "untrusted_injection_flags": []
   },
@@ -378,7 +386,7 @@
     },
     "trace_ref": "trace.json",
     "usage_ledger_ref": "usage_summary.json",
-    "llm_execution_mode": "offline_mode",
+    "llm_execution_mode": "live_llm",
     "llm_fallback": false,
     "llm_fallback_reason": null
   }

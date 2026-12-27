@@ -10,7 +10,7 @@
 | **Severity** | `HIGH` (SLA breach: `False`) |
 | **First Affected Component** | `warehouse_auth_proxy` (symptom on `warehouse_auth_proxy`) |
 | **Confidence** | `high` (`0.84`) — evidence sufficient: `True` |
-| **LLM Execution Mode** | `offline_mode` (fallback: `False`) |
+| **LLM Execution Mode** | `offline_fallback` (fallback: `True`) |
 | **Approval Gate** | `awaiting_human_decision` (`changes_applied=False`) |
 
 - **What went wrong:** Incident classified as 'authentication_permissions_connectivity' originating on 'warehouse_auth_proxy' and manifesting as a symptom on 'warehouse_auth_proxy'.
@@ -21,7 +21,7 @@
 
 ### Guardrails & Uncertainty
 - **Read-Only Enforced:** `True` (blocked write attempts: `0`)
-- **Redactions Applied:** `11` (`{'URI_CREDENTIAL': 1, 'AUTH_HEADER': 1, 'EMAIL': 2, 'CONFIG_SECRET': 3, 'NATIONAL_ID': 1, 'PAYMENT_CARD': 1, 'PHONE': 1, 'API_SECRET': 1}`)
+- **Redactions Applied:** `12` (`{'URI_CREDENTIAL': 1, 'AUTH_HEADER': 1, 'EMAIL': 3, 'CONFIG_SECRET': 3, 'NATIONAL_ID': 1, 'PAYMENT_CARD': 1, 'PHONE': 1, 'API_SECRET': 1}`)
 - **Untrusted Prompt-Injection Flags:** `0`
 - **Loop-Backs / Tool Calls:** `0` loop-back(s), `6` tool call(s)
 - **Missing Evidence (Honest Uncertainty):**
@@ -54,11 +54,11 @@
 <summary><strong>Skeptic / Falsification Review (survived)</strong></summary>
 
 - **Challenged Claim:** Root cause 'authentication_permissions_connectivity' originating on 'warehouse_auth_proxy' (verdict=confirmed_root_cause).
-- **Verdict:** `survived` (live LLM: `False`)
-- **Counter-Hypotheses Tested:** `H-02:api_failure_rate_limit_dependency (inconclusive)`
+- **Verdict:** `survived` (live LLM: `True`)
+- **Counter-Hypotheses Tested:** `H-02:api_failure_rate_limit_dependency (inconclusive)`, `api_failure_rate_limit_dependency`
 - **Contradicting Evidence:** none
 - **Secondary Simultaneous Fault:** `none`
-- **Rationale:** Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.
+- **Rationale:** The leading hypothesis survived scrutiny. Evidence EV-0005 confirms a credential rotation change preceded auth failures in EV-0003 and EV-0004.
 
 </details>
 

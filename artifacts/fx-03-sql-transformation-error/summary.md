@@ -9,13 +9,13 @@
 | **Failure Class** | `sql_or_transformation_error` |
 | **Severity** | `HIGH` (SLA breach: `False`) |
 | **First Affected Component** | `daily_metrics_transform` (symptom on `growth_summary_dashboard`) |
-| **Confidence** | `high` (`0.88`) — evidence sufficient: `True` |
-| **LLM Execution Mode** | `offline_mode` (fallback: `False`) |
+| **Confidence** | `high` (`0.90`) — evidence sufficient: `True` |
+| **LLM Execution Mode** | `live_llm` (fallback: `False`) |
 | **Approval Gate** | `awaiting_human_decision` (`changes_applied=False`) |
 
 - **What went wrong:** Incident classified as 'sql_or_transformation_error' originating on 'daily_metrics_transform' and manifesting as a symptom on 'growth_summary_dashboard'.
 - **Where:** component=`daily_metrics_transform`, repo=`fixtures/target-repo`, file/resource=`models/daily_metrics.sql`, rev=`rev-sql-309`
-- **Why:** Correlated change (EV-0006): change_type=commit component=daily_metrics_transform repo=fixtures/target-repo rev=rev-sql-309 files=['models/daily_metrics.sql']: Updated aggregate SQL CTE ratio division expression in dbt transform model. Direct fault evidence (EV-0004): [ERROR] component=daily_metrics_transform: Warehouse SQL query execution error in dbt transform CTE: division by zero in aggregate expression.
+- **Why:** EV-0006 commit updated daily_metrics.sql, causing SQL division by zero error in EV-0004 and run failure in EV-0007, propagating to growth_summary_dashboard in EV-0001. Correlated change (EV-0006): change_type=commit component=daily_metrics_transform repo=fixtures/target-repo rev=rev-sql-309 files=['models/daily_metrics.sql']: Updated aggregate SQL CTE ratio division expression in dbt transform model. Direct fault evidence (EV-0004): [ERROR] component=daily_metrics_transform: Warehouse SQL query execution error in dbt transform CTE: division by zero in aggregate expression.
 - **Observed Symptom:** [growth_summary_dashboard] [pipeline_failure] component=growth_summary_dashboard: Warehouse SQL transformation run failed leaving growth summary stale
 - **Underlying Root Cause:** [daily_metrics_transform] change_type=commit component=daily_metrics_transform repo=fixtures/target-repo rev=rev-sql-309 files=['models/daily_metrics.sql']: Updated aggregate SQL CTE ratio division expression in dbt transform model
 
@@ -26,7 +26,7 @@
 - **Loop-Backs / Tool Calls:** `2` loop-back(s), `11` tool call(s)
 
 <details>
-<summary><strong>Confidence Factors (0.88 / high)</strong></summary>
+<summary><strong>Confidence Factors (0.90 / high)</strong></summary>
 
 | Factor | Contribution | Max | Rationale |
 |---|---:|---:|---|
@@ -36,6 +36,7 @@
 | `hypothesis_clarity` | `+0.180` | `+0.25` | Leading hypothesis H-01 confirmed with moderate evidence-backed margin (0.08). |
 | `missing_telemetry_penalty` | `-0.000` | `+0.00` | All 4 core telemetry categories present (0 penalty). |
 | `fallback_or_budget_penalty` | `+0.000` | `+0.00` | Matched domain playbook within tool budget (0 penalty). |
+| `llm_adjudication_adjustment` | `+0.020` | `+0.10` | Live LLM adjudication (gemini-3.5-flash-lite, temp=0.0) calibrated score to 0.900 for verdict 'confirmed_root_cause' (bounded <= +0.10, missing_core=0, root_sources=4). |
 
 </details>
 
@@ -53,11 +54,11 @@
 <summary><strong>Skeptic / Falsification Review (survived)</strong></summary>
 
 - **Challenged Claim:** Root cause 'sql_or_transformation_error' originating on 'daily_metrics_transform' (verdict=confirmed_root_cause).
-- **Verdict:** `survived` (live LLM: `False`)
-- **Counter-Hypotheses Tested:** `H-02:data_pipeline_failure (rejected)`, `H-03:data_pipeline_failure (rejected)`, `H-04:unseen_or_composite_failure (rejected)`
+- **Verdict:** `survived` (live LLM: `True`)
+- **Counter-Hypotheses Tested:** `H-02:data_pipeline_failure (rejected)`, `H-03:data_pipeline_failure (rejected)`, `H-04:unseen_or_composite_failure (rejected)`, `H-02`, `H-03`, `H-04`
 - **Contradicting Evidence:** none
 - **Secondary Simultaneous Fault:** `none`
-- **Rationale:** Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.
+- **Rationale:** The leading root cause survived scrutiny. Evidence EV-0004, EV-0005, EV-0006, and EV-0007 confirm a division by zero error introduced by commit rev-sql-309.
 
 </details>
 

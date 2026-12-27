@@ -29,7 +29,7 @@ flowchart LR
    - **Pure-Python Grounding Gate (`_audit_grounding`):** Rejects any fabricated `EV-XXXX` ID (including shortened/inline prose tokens like `EV-01`), misquoted excerpt, tampered SHA-256, or unknown component name. Any violation caps confidence (`<= 0.35`, `inconclusive`) and forces remediation to `escalate`.
    - **Calibrated Confidence:** Computed from explicit documented factors (`evidence_breadth`, `root_component_corroboration`, `causal_chain_corroboration`, `hypothesis_clarity`, `missing_telemetry_penalty`, `fallback_or_budget_penalty`, bounded `llm_adjudication_adjustment <= +0.10`, and `skeptic_falsification_penalty`). Low-evidence cases are forced to `inconclusive` (`<= 0.45`).
 5. **Recommend & Human Approval Gate:**
-   - Synthesized *after* grounding audit via `src/agent/remediator.py`. Emits minimal `PROPOSED – NOT APPLIED` patches strictly inside `--out` via `OutputWriter` (blocking `..`, absolute paths, and protected repo/mounted directories). Emits `no_action_false_alarm` on false alarms and `escalate` when `inconclusive` or skeptic-refuted.
+   - Synthesized *after* grounding audit via `src/agent/remediator.py`. Emits a real unified diff (`proposed_fix.patch`, strictly labelled `PROPOSED – NOT APPLIED`) **only** when every `old_line` matches the actual target file verbatim and no line is a placeholder comment; otherwise emits a clear written recommendation with `patch_ref: null` and no `.patch` file. Written strictly inside `--out` via `OutputWriter` (blocking `..`, absolute paths, and protected repo/mounted directories). Emits `no_action_false_alarm` on false alarms and `escalate` when `inconclusive` or skeptic-refuted.
    - `src/agent/approval_gate.py` enforces legal state transitions (`awaiting_human_decision` → `approve` | `reject` | `request_more_investigation`), sanitizes reviewer notes, refreshes `summary.md` and `approval_package.html`, and locks `changes_applied: false`.
 
 ---
@@ -48,12 +48,13 @@ flowchart LR
 ## 3. Evaluation Harness, Held-Out Results & Known Limits
 
 - **Isolated Evaluation (`eval/`):** Evaluates `dev`, `mutated_dev` (renamed components/tables, shifted timestamps, paraphrased prose), and `held_out` splits with `ReadOnlyGateway` blocking access to `eval/ground_truth/`, plus a live single-prompt baseline (`eval/baseline_single_prompt.py`).
-- **Unseen Held-Out Benchmark (`15` AI-generated incidents, `--mode auto --consistency-runs 5`):**
-  - **Rerun after secret-redaction fix (`73b6c1e` / `11ebe5b`):** `det=100.0%` · `root=100.0%` (`recall=100.0%`) · `class=86.7%` · `false_conf=13.3%` · `cite=93.3%` · `leaks=0` · `5run_cons=96.0%` · `mean_t=3.733s`.
-  - **First run (before redaction fix):** Identical accuracy/consistency scores (`det=100.0%`, `root=100.0%`, `class=86.7%`, `false_conf=13.3%`, `cite=93.3%`, `5run_cons=96.0%`, `mean_t=5.814s`), with **`2` secret leaks** (`leaks=2`). Broadened general regex rules in `src/gateway/redactor.py` resolved both leaks (`leaks=0` on rerun).
-  - **Benchmark note:** The held-out test incidents were **AI-generated** and kept outside the repository while developing.
+- **Unseen Held-Out Benchmark (`15` AI-generated incidents, `--mode auto --consistency-runs 5`, `gemini-3.5-flash-lite`, `temperature=0.0`):**
+  - **Final (`final_v3`, after redaction & eval fixes):** `det=100.0%` · `root=100.0%` (`recall=100.0%`) · `class=86.7%` · `false_conf=13.3%` · `cite=93.3%` · `leaks=0` · `5run_cons=97.3%` · `mean_t=4.292s` · **`15/15` live LLM cases, `0` fallbacks**.
+  - **Rerun (`final_after_fix`, after secret-redaction fix `73b6c1e` / `11ebe5b`):** `det=100.0%` · `root=100.0%` (`recall=100.0%`) · `class=86.7%` · `false_conf=13.3%` · `cite=93.3%` · `leaks=0` · `5run_cons=96.0%` · `mean_t=3.733s`.
+  - **First run (before redaction fix):** Identical accuracy/consistency (`det=100.0%`, `root=100.0%`, `class=86.7%`, `false_conf=13.3%`, `cite=93.3%`, `5run_cons=96.0%`, `mean_t=5.814s`), with **`2` secret leaks** (`leaks=2`). Broadened general regex rules in `src/gateway/redactor.py` resolved both leaks (`leaks=0` on rerun).
+  - **Benchmark note:** The held-out test incidents were **AI-generated** and kept outside the repository while developing. Eval fixes in `d9c3c9a` did not change agent logic.
 - **Known Limits:**
   - `2/15` failure-class misclassifications and `2/15` false-confidence cases remain on the unseen held-out set, along with `1/15` citation check miss.
-  - Generated `.patch` files provide minimal context-quoted `PROPOSED – NOT APPLIED` unified diff hunks rather than automated full-file code synthesis.
+  - Concrete `.patch` files are emitted only when verified verbatim edits exist against a local target file; otherwise a clear written recommendation is returned with no patch file.
   - Free-tier Gemini API bursts can trigger HTTP 429 rate limits on rapid multi-run sweeps (handled via exponential backoff and surfaced transparently via `llm_fallback`).
   - Local CLI reviewer identity has no external SSO/auth server.

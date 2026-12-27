@@ -9,13 +9,13 @@
 | **Failure Class** | `unseen_or_composite_failure` |
 | **Severity** | `MEDIUM` (SLA breach: `False`) |
 | **First Affected Component** | `uninstrumented_legacy_sync` (symptom on `uninstrumented_legacy_sync`) |
-| **Confidence** | `insufficient_evidence` (`0.05`) — evidence sufficient: `False` |
-| **LLM Execution Mode** | `offline_mode` (fallback: `False`) |
+| **Confidence** | `insufficient_evidence` (`0.15`) — evidence sufficient: `False` |
+| **LLM Execution Mode** | `live_llm` (fallback: `False`) |
 | **Approval Gate** | `awaiting_human_decision` (`changes_applied=False`) |
 
 - **What went wrong:** Inconclusive diagnosis for 'uninstrumented_legacy_sync' (symptom on 'uninstrumented_legacy_sync'): retrieved evidence is insufficient to confirm a root cause.
 - **Where:** component=`uninstrumented_legacy_sync`, repo=`None`, file/resource=`None`, rev=`None`
-- **Why:** Evidence retrieved so far is limited to the trigger signal (EV-0001); underlying cause requires additional upstream telemetry.
+- **Why:** Trigger EV-0001 indicates intermittent behavior on uninstrumented_legacy_sync without corroborating logs, metrics, or change history. Evidence retrieved so far is limited to the trigger signal (EV-0001); underlying cause requires additional upstream telemetry.
 - **Observed Symptom:** [uninstrumented_legacy_sync] [other] component=uninstrumented_legacy_sync: Intermittent unexplained behavior reported without attached logs, metrics, or change history
 - **Underlying Root Cause:** [uninstrumented_legacy_sync] Undetermined due to thin upstream evidence
 
@@ -31,7 +31,7 @@
   - Neither execution run history nor metric baseline series were available.
 
 <details>
-<summary><strong>Confidence Factors (0.05 / insufficient_evidence)</strong></summary>
+<summary><strong>Confidence Factors (0.15 / insufficient_evidence)</strong></summary>
 
 | Factor | Contribution | Max | Rationale |
 |---|---:|---:|---|
@@ -41,6 +41,7 @@
 | `hypothesis_clarity` | `+0.000` | `+0.25` | No hypothesis achieved confirmation; competing causes remain inconclusive. |
 | `missing_telemetry_penalty` | `-0.200` | `+0.00` | 4 core telemetry category/categories absent (-0.05 each). |
 | `fallback_or_budget_penalty` | `-0.120` | `+0.00` | generic_fallback only (-0.12) |
+| `llm_adjudication_adjustment` | `+0.470` | `+0.10` | Live LLM adjudication (gemini-3.5-flash-lite, temp=0.0) calibrated score to 0.150 for verdict 'inconclusive' (bounded <= +0.10, missing_core=4, root_sources=0). |
 
 </details>
 
@@ -52,14 +53,14 @@
 </details>
 
 <details>
-<summary><strong>Skeptic / Falsification Review (survived)</strong></summary>
+<summary><strong>Skeptic / Falsification Review (weakened)</strong></summary>
 
 - **Challenged Claim:** Root cause 'unseen_or_composite_failure' originating on 'uninstrumented_legacy_sync' (verdict=inconclusive).
-- **Verdict:** `survived` (live LLM: `False`)
-- **Counter-Hypotheses Tested:** `alternative_unseen_or_benign_explanation`
-- **Contradicting Evidence:** none
+- **Verdict:** `weakened` (live LLM: `True`)
+- **Counter-Hypotheses Tested:** `alternative_unseen_or_benign_explanation`, `Uninstrumented legacy sync behavior is normal background noise rather than a fault`
+- **Contradicting Evidence:** `EV-0001`
 - **Secondary Simultaneous Fault:** `none`
-- **Rationale:** Leading root cause survived skeptic falsification: pre-fault causality holds, no contradicting telemetry or unexplained concurrent fault found.
+- **Rationale:** Claim relies on EV-0001 which lacks concrete logs, metrics, or change history, leaving the root cause entirely speculative.
 
 </details>
 
