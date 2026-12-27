@@ -29,17 +29,17 @@
   }
 
   @page {
-    size: 1280px 720px landscape;
+    size: 13.333in 7.5in;
     margin: 0;
   }
 
   .slide {
     position: relative;
-    width: 1280px;
-    height: 720px;
+    width: 13.333in;
+    height: 7.5in;
     background: var(--bg);
-    margin: 24px auto;
-    padding: 56px 190px 52px 72px;
+    margin: 20px auto;
+    padding: 52px 84px 44px 84px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -47,12 +47,15 @@
     box-shadow: 0 8px 30px rgba(21, 41, 75, 0.08);
   }
 
-  .slide.title-slide {
-    padding: 80px 96px 64px 96px;
+  .slide.has-tracker {
+    padding-right: 192px;
   }
 
   @media print {
-    html, body { background: #ffffff; }
+    html, body {
+      background: #ffffff;
+      width: 13.333in;
+    }
     .slide {
       margin: 0;
       box-shadow: none;
@@ -65,11 +68,12 @@
     }
   }
 
-  /* Side stage tracker */
+  /* Compact side tracker strictly inside slide bounds */
   .tracker {
     position: absolute;
-    top: 64px;
-    right: 44px;
+    top: 50%;
+    right: 40px;
+    transform: translateY(-50%);
     width: 112px;
     display: flex;
     flex-direction: column;
@@ -109,41 +113,41 @@
     color: var(--accent);
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    margin: 0 0 12px 0;
+    margin: 0 0 10px 0;
   }
 
   h1.takeaway {
-    font-size: 32px;
+    font-size: 31px;
     font-weight: 700;
     line-height: 1.22;
     color: var(--navy);
     letter-spacing: -0.02em;
-    margin: 0 0 28px 0;
-    max-width: 920px;
+    margin: 0;
+    max-width: 960px;
   }
 
   .title-main {
-    font-size: 48px;
+    font-size: 50px;
     font-weight: 700;
-    line-height: 1.15;
+    line-height: 1.14;
     color: var(--navy);
     letter-spacing: -0.025em;
-    margin: 0 0 20px 0;
-    max-width: 900px;
+    margin: 0 0 22px 0;
+    max-width: 960px;
   }
 
   .title-sub {
-    font-size: 20px;
+    font-size: 21px;
     font-weight: 400;
     line-height: 1.5;
     color: var(--muted);
     margin: 0;
-    max-width: 720px;
+    max-width: 760px;
   }
 
   .body-copy {
     font-size: 16px;
-    line-height: 1.55;
+    line-height: 1.5;
     color: var(--ink);
     margin: 0;
   }
@@ -154,11 +158,12 @@
     line-height: 1.45;
   }
 
-  .content {
+  .slide-center {
     flex: 1;
     display: flex;
     flex-direction: column;
     justify-content: center;
+    padding: 18px 0;
   }
 
   .footer {
@@ -166,23 +171,16 @@
     justify-content: space-between;
     align-items: center;
     border-top: 1px solid var(--rule);
-    padding-top: 14px;
+    padding-top: 12px;
     font-size: 12px;
     color: var(--muted);
   }
 
   /* Layouts */
-  .cols-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 56px;
-    align-items: start;
-  }
-
   .cols-2-div {
     display: grid;
     grid-template-columns: 1fr 1px 1fr;
-    gap: 40px;
+    gap: 44px;
     align-items: start;
   }
 
@@ -202,7 +200,7 @@
   .grid-2x2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 34px 52px;
+    gap: 34px 56px;
   }
 
   .rule-block {
@@ -227,11 +225,11 @@
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
   }
 
   .clean-list li {
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.45;
     padding-left: 16px;
     position: relative;
@@ -241,46 +239,47 @@
     content: "";
     position: absolute;
     left: 0;
-    top: 8px;
+    top: 9px;
     width: 6px;
     height: 2px;
     background: var(--accent);
   }
 
-  /* Screenshot layout */
+  /* Screenshot layout (large & readable) */
   .shot-grid {
     display: grid;
-    grid-template-columns: 1.35fr 0.85fr;
-    gap: 40px;
+    grid-template-columns: 1.65fr 0.75fr;
+    gap: 34px;
     align-items: center;
   }
 
   .shot-frame {
-    border: 1px solid var(--rule);
-    background: var(--tint);
-    padding: 6px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    padding: 4px;
+    box-shadow: 0 4px 16px rgba(21, 41, 75, 0.06);
   }
 
   .shot-frame img {
     display: block;
     width: 100%;
-    height: 390px;
-    object-fit: cover;
-    object-position: top left;
+    height: auto;
+    max-height: 440px;
+    object-fit: contain;
   }
 
   /* Metrics */
   .metrics-row {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 28px;
-    margin-bottom: 32px;
+    gap: 32px;
+    margin-bottom: 30px;
   }
 
   .metrics-row-3 {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 28px;
+    gap: 32px;
     margin-bottom: 24px;
   }
 
@@ -294,7 +293,7 @@
   }
 
   .metric-val {
-    font-size: 46px;
+    font-size: 48px;
     font-weight: 700;
     color: var(--navy);
     letter-spacing: -0.03em;
@@ -307,7 +306,7 @@
   }
 
   .metric-label {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
     color: var(--ink);
   }
@@ -320,10 +319,17 @@
 
   .note-strip {
     border-left: 3px solid var(--accent);
-    padding: 8px 0 8px 16px;
-    font-size: 14px;
+    padding: 10px 0 10px 18px;
+    font-size: 15px;
     color: var(--ink);
-    line-height: 1.45;
+    line-height: 1.5;
+    background: var(--tint);
+  }
+
+  svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
   }
 
   svg text {
@@ -333,23 +339,13 @@
 </head>
 <body>
 
-<!-- SLIDE 1: TITLE -->
-<section class="slide title-slide">
-  <div>
+<!-- SLIDE 1: TITLE (no tracker, no unlabelled line) -->
+<section class="slide">
+  <div class="slide-center">
     <p class="kicker">SHAASTRA 2027 · Self-Healing Platform · Level 2</p>
     <h1 class="title-main">Evidence-grounded incident diagnosis that stops at a human gate.</h1>
     <p class="title-sub">From one abnormal signal to a verified root cause, a proposed non-applied remediation plan, and an auditable approval package.</p>
   </div>
-
-  <svg viewBox="0 0 1088 54" width="1088" height="54" role="img" aria-label="Pipeline accent line">
-    <line x1="0" y1="27" x2="1088" y2="27" stroke="#e2e8f0" stroke-width="2"/>
-    <line x1="0" y1="27" x2="240" y2="27" stroke="#1f7a70" stroke-width="3"/>
-    <circle cx="0" cy="27" r="4" fill="#15294b"/>
-    <circle cx="240" cy="27" r="4" fill="#1f7a70"/>
-    <circle cx="544" cy="27" r="4" fill="#15294b"/>
-    <circle cx="816" cy="27" r="4" fill="#15294b"/>
-    <circle cx="1088" cy="27" r="4" fill="#15294b"/>
-  </svg>
 
   <div class="footer">
     <span><strong>Team Logix</strong> — Shirish Chaturvedi (Lead) &amp; Thikkavaram Hema Shourya</span>
@@ -358,7 +354,7 @@
 </section>
 
 <!-- SLIDE 2: PROBLEM (ILLUSTRATIVE) -->
-<section class="slide">
+<section class="slide has-tracker">
   <aside class="tracker" aria-label="Workflow stages">
     <div class="tracker-item active">Detect</div>
     <div class="tracker-item">Investigate</div>
@@ -372,36 +368,35 @@
     <h1 class="takeaway">One on-call engineer loses hours chasing symptoms across disconnected tools.</h1>
   </div>
 
-  <div class="content">
-    <svg viewBox="0 0 980 230" width="980" height="230" role="img" aria-label="Illustrative 2:14 AM incident timeline">
-      <line x1="50" y1="88" x2="930" y2="88" stroke="#cbd5e1" stroke-width="2"/>
-      <!-- Node 1 -->
-      <circle cx="90" cy="88" r="9" fill="#15294b"/>
-      <text x="90" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="#1f7a70">02:14 AM</text>
-      <text x="90" y="128" text-anchor="middle" font-size="15" font-weight="600" fill="#15294b">Downstream alert</text>
-      <text x="90" y="152" text-anchor="middle" font-size="13" fill="#64748b">Reporting SLA fires</text>
-      <text x="90" y="170" text-anchor="middle" font-size="13" fill="#64748b">with no root context.</text>
-      <!-- Node 2 -->
-      <circle cx="360" cy="88" r="9" fill="#15294b"/>
-      <text x="360" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="#1f7a70">02:48 AM</text>
-      <text x="360" y="128" text-anchor="middle" font-size="15" font-weight="600" fill="#15294b">Manual log hops</text>
-      <text x="360" y="152" text-anchor="middle" font-size="13" fill="#64748b">Logs, metrics, and</text>
-      <text x="360" y="170" text-anchor="middle" font-size="13" fill="#64748b">commits live apart.</text>
-      <!-- Node 3 -->
-      <circle cx="630" cy="88" r="9" fill="#15294b"/>
-      <text x="630" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="#1f7a70">03:25 AM</text>
-      <text x="630" y="128" text-anchor="middle" font-size="15" font-weight="600" fill="#15294b">Decoy change</text>
-      <text x="630" y="152" text-anchor="middle" font-size="13" fill="#64748b">An unrelated deploy</text>
-      <text x="630" y="170" text-anchor="middle" font-size="13" fill="#64748b">draws false blame.</text>
-      <!-- Node 4 -->
-      <circle cx="900" cy="88" r="9" fill="#1f7a70"/>
-      <text x="900" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="#1f7a70">04:10 AM</text>
-      <text x="900" y="128" text-anchor="middle" font-size="15" font-weight="600" fill="#15294b">Risky hotfix</text>
-      <text x="900" y="152" text-anchor="middle" font-size="13" fill="#64748b">Unverified edits risk</text>
-      <text x="900" y="170" text-anchor="middle" font-size="13" fill="#64748b">a second outage.</text>
+  <div class="slide-center">
+    <svg viewBox="0 0 980 215" width="980" height="215" role="img" aria-label="Illustrative 2:14 AM incident timeline">
+      <line x1="60" y1="84" x2="920" y2="84" stroke="#cbd5e1" stroke-width="2"/>
+      <circle cx="90" cy="84" r="9" fill="#15294b"/>
+      <text x="90" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="#1f7a70">02:14 AM</text>
+      <text x="90" y="124" text-anchor="middle" font-size="15" font-weight="600" fill="#15294b">Downstream alert</text>
+      <text x="90" y="148" text-anchor="middle" font-size="13" fill="#64748b">Reporting SLA fires</text>
+      <text x="90" y="166" text-anchor="middle" font-size="13" fill="#64748b">with no root context.</text>
+
+      <circle cx="360" cy="84" r="9" fill="#15294b"/>
+      <text x="360" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="#1f7a70">02:48 AM</text>
+      <text x="360" y="124" text-anchor="middle" font-size="15" font-weight="600" fill="#15294b">Manual log hops</text>
+      <text x="360" y="148" text-anchor="middle" font-size="13" fill="#64748b">Logs, metrics, and</text>
+      <text x="360" y="166" text-anchor="middle" font-size="13" fill="#64748b">commits live apart.</text>
+
+      <circle cx="630" cy="84" r="9" fill="#15294b"/>
+      <text x="630" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="#1f7a70">03:25 AM</text>
+      <text x="630" y="124" text-anchor="middle" font-size="15" font-weight="600" fill="#15294b">Decoy change</text>
+      <text x="630" y="148" text-anchor="middle" font-size="13" fill="#64748b">An unrelated deploy</text>
+      <text x="630" y="166" text-anchor="middle" font-size="13" fill="#64748b">draws false blame.</text>
+
+      <circle cx="900" cy="84" r="9" fill="#1f7a70"/>
+      <text x="900" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="#1f7a70">04:10 AM</text>
+      <text x="900" y="124" text-anchor="middle" font-size="15" font-weight="600" fill="#15294b">Risky hotfix</text>
+      <text x="900" y="148" text-anchor="middle" font-size="13" fill="#64748b">Unverified edits risk</text>
+      <text x="900" y="166" text-anchor="middle" font-size="13" fill="#64748b">a second outage.</text>
     </svg>
 
-    <p class="note-strip" style="margin-top: 28px;">Teams need fast root-cause triage without granting autonomous write access to production systems.</p>
+    <p class="note-strip" style="margin-top: 24px;">Teams need fast root-cause triage without granting autonomous write access to production.</p>
   </div>
 
   <div class="footer">
@@ -411,13 +406,13 @@
 </section>
 
 <!-- SLIDE 3: SOLUTION IN ONE FLOW -->
-<section class="slide">
+<section class="slide has-tracker">
   <aside class="tracker" aria-label="Workflow stages">
-    <div class="tracker-item active">Detect</div>
+    <div class="tracker-item">Detect</div>
     <div class="tracker-item active">Investigate</div>
-    <div class="tracker-item active">Diagnose</div>
-    <div class="tracker-item active">Recommend</div>
-    <div class="tracker-item active">Approve</div>
+    <div class="tracker-item">Diagnose</div>
+    <div class="tracker-item">Recommend</div>
+    <div class="tracker-item">Approve</div>
   </aside>
 
   <div>
@@ -425,8 +420,8 @@
     <h1 class="takeaway">Five structured stages turn one abnormal signal into a reviewable decision.</h1>
   </div>
 
-  <div class="content">
-    <svg viewBox="0 0 980 280" width="980" height="280" role="img" aria-label="Five-stage workflow diagram">
+  <div class="slide-center">
+    <svg viewBox="0 0 980 265" width="980" height="265" role="img" aria-label="Five-stage workflow diagram">
       <defs>
         <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
           <path d="M0,0 L8,4 L0,8 Z" fill="#15294b"/>
@@ -436,106 +431,134 @@
         </marker>
       </defs>
 
-      <!-- Boxes -->
-      <rect x="10" y="76" width="166" height="92" rx="4" fill="#ffffff" stroke="#15294b" stroke-width="1.8"/>
-      <text x="93" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="#15294b">1. Detect</text>
-      <text x="93" y="138" text-anchor="middle" font-size="12.5" fill="#64748b">Real vs false alarm</text>
-      <text x="93" y="155" text-anchor="middle" font-size="12.5" fill="#64748b">Blast radius &amp; SLA</text>
+      <rect x="8" y="72" width="166" height="90" rx="4" fill="#ffffff" stroke="#15294b" stroke-width="1.8"/>
+      <text x="91" y="110" text-anchor="middle" font-size="16" font-weight="700" fill="#15294b">1. Detect</text>
+      <text x="91" y="133" text-anchor="middle" font-size="12.5" fill="#64748b">Real vs false alarm</text>
+      <text x="91" y="150" text-anchor="middle" font-size="12.5" fill="#64748b">Blast radius &amp; SLA</text>
 
-      <rect x="208" y="76" width="166" height="92" rx="4" fill="#ffffff" stroke="#15294b" stroke-width="1.8"/>
-      <text x="291" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="#15294b">2. Investigate</text>
-      <text x="291" y="138" text-anchor="middle" font-size="12.5" fill="#64748b">YAML playbooks</text>
-      <text x="291" y="155" text-anchor="middle" font-size="12.5" fill="#64748b">Competing hypotheses</text>
+      <rect x="206" y="72" width="166" height="90" rx="4" fill="#ffffff" stroke="#15294b" stroke-width="1.8"/>
+      <text x="289" y="110" text-anchor="middle" font-size="16" font-weight="700" fill="#15294b">2. Investigate</text>
+      <text x="289" y="133" text-anchor="middle" font-size="12.5" fill="#64748b">YAML playbooks</text>
+      <text x="289" y="150" text-anchor="middle" font-size="12.5" fill="#64748b">Competing hypotheses</text>
 
-      <rect x="406" y="76" width="166" height="92" rx="4" fill="#ffffff" stroke="#15294b" stroke-width="1.8"/>
-      <text x="489" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="#15294b">3. Diagnose</text>
-      <text x="489" y="138" text-anchor="middle" font-size="12.5" fill="#64748b">Skeptic falsification</text>
-      <text x="489" y="155" text-anchor="middle" font-size="12.5" fill="#64748b">Code citation audit</text>
+      <rect x="404" y="72" width="166" height="90" rx="4" fill="#ffffff" stroke="#15294b" stroke-width="1.8"/>
+      <text x="487" y="110" text-anchor="middle" font-size="16" font-weight="700" fill="#15294b">3. Diagnose</text>
+      <text x="487" y="133" text-anchor="middle" font-size="12.5" fill="#64748b">Skeptic falsification</text>
+      <text x="487" y="150" text-anchor="middle" font-size="12.5" fill="#64748b">Code citation audit</text>
 
-      <rect x="604" y="76" width="166" height="92" rx="4" fill="#ffffff" stroke="#15294b" stroke-width="1.8"/>
-      <text x="687" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="#15294b">4. Recommend</text>
-      <text x="687" y="138" text-anchor="middle" font-size="12.5" fill="#64748b">Proposed, not applied</text>
-      <text x="687" y="155" text-anchor="middle" font-size="12.5" fill="#64748b">Risks &amp; rollback</text>
+      <rect x="602" y="72" width="166" height="90" rx="4" fill="#ffffff" stroke="#15294b" stroke-width="1.8"/>
+      <text x="685" y="110" text-anchor="middle" font-size="16" font-weight="700" fill="#15294b">4. Recommend</text>
+      <text x="685" y="133" text-anchor="middle" font-size="12.5" fill="#64748b">Proposed, not applied</text>
+      <text x="685" y="150" text-anchor="middle" font-size="12.5" fill="#64748b">Risks &amp; rollback</text>
 
-      <rect x="802" y="76" width="166" height="92" rx="4" fill="#f0fdfa" stroke="#1f7a70" stroke-width="2.2"/>
-      <text x="885" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="#1f7a70">5. Approve</text>
-      <text x="885" y="138" text-anchor="middle" font-size="12.5" fill="#15294b">Human decision only</text>
-      <text x="885" y="155" text-anchor="middle" font-size="12.5" fill="#15294b">Zero auto-execution</text>
+      <rect x="800" y="72" width="168" height="90" rx="4" fill="#f0fdfa" stroke="#1f7a70" stroke-width="2.2"/>
+      <text x="884" y="110" text-anchor="middle" font-size="16" font-weight="700" fill="#1f7a70">5. Approve</text>
+      <text x="884" y="133" text-anchor="middle" font-size="12.5" fill="#15294b">Human decision only</text>
+      <text x="884" y="150" text-anchor="middle" font-size="12.5" fill="#15294b">Zero auto-execution</text>
 
-      <!-- Forward arrows -->
-      <line x1="176" y1="122" x2="205" y2="122" stroke="#15294b" stroke-width="1.8" marker-end="url(#arrow)"/>
-      <line x1="374" y1="122" x2="403" y2="122" stroke="#15294b" stroke-width="1.8" marker-end="url(#arrow)"/>
-      <line x1="572" y1="122" x2="601" y2="122" stroke="#15294b" stroke-width="1.8" marker-end="url(#arrow)"/>
-      <line x1="770" y1="122" x2="799" y2="122" stroke="#15294b" stroke-width="1.8" marker-end="url(#arrow)"/>
+      <line x1="174" y1="117" x2="203" y2="117" stroke="#15294b" stroke-width="1.8" marker-end="url(#arrow)"/>
+      <line x1="372" y1="117" x2="401" y2="117" stroke="#15294b" stroke-width="1.8" marker-end="url(#arrow)"/>
+      <line x1="570" y1="117" x2="599" y2="117" stroke="#15294b" stroke-width="1.8" marker-end="url(#arrow)"/>
+      <line x1="768" y1="117" x2="797" y2="117" stroke="#15294b" stroke-width="1.8" marker-end="url(#arrow)"/>
 
-      <!-- Bounded loop-back -->
-      <path d="M489,76 L489,34 L291,34 L291,72" fill="none" stroke="#1f7a70" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
-      <text x="390" y="24" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f7a70">Bounded loop-back on thin evidence</text>
+      <path d="M487,72 L487,32 L289,32 L289,68" fill="none" stroke="#1f7a70" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+      <text x="388" y="22" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f7a70">Bounded loop-back on thin evidence</text>
 
-      <!-- Human review loop -->
-      <path d="M885,168 L885,228 L291,228 L291,172" fill="none" stroke="#15294b" stroke-width="1.5" stroke-dasharray="4,4" marker-end="url(#arrow)"/>
-      <text x="588" y="250" text-anchor="middle" font-size="12.5" fill="#64748b">Human reviewer note triggers a new recorded investigation loop</text>
+      <path d="M884,162 L884,220 L289,220 L289,166" fill="none" stroke="#15294b" stroke-width="1.5" stroke-dasharray="4,4" marker-end="url(#arrow)"/>
+      <text x="586" y="242" text-anchor="middle" font-size="12.5" fill="#64748b">Human reviewer note triggers a new recorded investigation loop</text>
     </svg>
 
-    <p class="body-copy" style="margin-top: 12px;">Ten declarative YAML playbooks cover all nine failure classes plus a generic fallback; adding a new class requires zero agent code changes.</p>
+    <p class="body-copy" style="margin-top: 14px;">Ten declarative YAML playbooks cover all nine failure classes plus fallback; adding a class needs zero agent code changes.</p>
   </div>
 
   <div class="footer">
-    <span>End-to-end Level 2 workflow · Every step logged in reasoning trace</span>
+    <span>End-to-end Level 2 workflow · Every step recorded in reasoning trace</span>
     <span>3 / 10</span>
   </div>
 </section>
 
-<!-- SLIDE 4: ARCHITECTURE (GEMINI VS CODE CHECKS) -->
-<section class="slide">
+<!-- SLIDE 4: ARCHITECTURE FLOW DIAGRAM (GEMINI VS CODE CHECKS) -->
+<section class="slide has-tracker">
   <aside class="tracker" aria-label="Workflow stages">
     <div class="tracker-item">Detect</div>
-    <div class="tracker-item active">Investigate</div>
+    <div class="tracker-item">Investigate</div>
     <div class="tracker-item active">Diagnose</div>
     <div class="tracker-item">Recommend</div>
     <div class="tracker-item">Approve</div>
   </aside>
 
   <div>
-    <p class="kicker">Architecture</p>
-    <h1 class="takeaway">Gemini handles reasoning while deterministic Python enforces every safety invariant.</h1>
+    <p class="kicker">Architecture · Reasoning vs Code Enforcement</p>
+    <h1 class="takeaway">Gemini reasons inside strict deterministic Python boundaries on both sides.</h1>
   </div>
 
-  <div class="content">
-    <div class="cols-2-div">
-      <div class="rule-block accent">
-        <h2 class="block-title">Gemini (gemini-3.5-flash-lite, temp 0)</h2>
-        <ul class="clean-list">
-          <li>Adjudicates failure class, root component, and dual faults.</li>
-          <li>Runs skeptic falsification before finalizing.</li>
-          <li>Drafts minimal edits or a written plan.</li>
-        </ul>
-      </div>
+  <div class="slide-center">
+    <svg viewBox="0 0 980 340" width="980" height="340" role="img" aria-label="Architecture flow showing Python guardrails before and after Gemini">
+      <defs>
+        <marker id="arr4" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="#15294b"/>
+        </marker>
+        <marker id="arr4t" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="#1f7a70"/>
+        </marker>
+      </defs>
 
-      <div class="v-rule"></div>
+      <!-- Swimlane bands -->
+      <rect x="0" y="16" width="980" height="140" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+      <text x="20" y="42" font-size="12" font-weight="700" fill="#15294b" letter-spacing="0.06em">DETERMINISTIC PYTHON CHECKS (ZERO TRUST)</text>
 
-      <div class="rule-block">
-        <h2 class="block-title">Deterministic Python Checks</h2>
-        <ul class="clean-list">
-          <li>Enforces read-only tools and masks secrets before calls.</li>
-          <li>Rejects fabricated citations, quotes, or unknown components.</li>
-          <li>Forces weak evidence to inconclusive; locks changes applied false.</li>
-        </ul>
-      </div>
-    </div>
+      <rect x="0" y="184" width="980" height="140" rx="6" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1"/>
+      <text x="20" y="210" font-size="12" font-weight="700" fill="#1f7a70" letter-spacing="0.06em">GEMINI REASONING (gemini-3.5-flash-lite · temp 0 · offline fallback)</text>
+
+      <!-- Python Node 1 -->
+      <rect x="24" y="60" width="210" height="76" rx="4" fill="#ffffff" stroke="#15294b" stroke-width="1.8"/>
+      <text x="129" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#15294b">1. Security Gateway</text>
+      <text x="129" y="108" text-anchor="middle" font-size="12" fill="#475569">Read-only tools · Redact</text>
+      <text x="129" y="124" text-anchor="middle" font-size="12" fill="#475569">secrets · Flag injections</text>
+
+      <!-- Gemini Node 2 -->
+      <rect x="278" y="228" width="210" height="76" rx="4" fill="#ffffff" stroke="#1f7a70" stroke-width="2"/>
+      <text x="383" y="256" text-anchor="middle" font-size="14" font-weight="700" fill="#1f7a70">2. Adjudication &amp; Skeptic</text>
+      <text x="383" y="276" text-anchor="middle" font-size="12" fill="#334155">Rank class, root &amp; dual</text>
+      <text x="383" y="292" text-anchor="middle" font-size="12" fill="#334155">faults · Try to disprove</text>
+
+      <!-- Python Node 3 -->
+      <rect x="526" y="60" width="210" height="76" rx="4" fill="#ffffff" stroke="#15294b" stroke-width="1.8"/>
+      <text x="631" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#15294b">3. Code Grounding Gate</text>
+      <text x="631" y="108" text-anchor="middle" font-size="12" fill="#475569">Verify citations, quotes &amp;</text>
+      <text x="631" y="124" text-anchor="middle" font-size="12" fill="#475569">components · Cap weak runs</text>
+
+      <!-- Gemini Node 4 -->
+      <rect x="526" y="228" width="210" height="76" rx="4" fill="#ffffff" stroke="#1f7a70" stroke-width="2"/>
+      <text x="631" y="256" text-anchor="middle" font-size="14" font-weight="700" fill="#1f7a70">4. Patch / Plan Draft</text>
+      <text x="631" y="276" text-anchor="middle" font-size="12" fill="#334155">Minimal edits or written</text>
+      <text x="631" y="292" text-anchor="middle" font-size="12" fill="#334155">plan (never invent values)</text>
+
+      <!-- Python Node 5 -->
+      <rect x="768" y="60" width="192" height="76" rx="4" fill="#ffffff" stroke="#15294b" stroke-width="1.8"/>
+      <text x="864" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#15294b">5. Output &amp; Gate Lock</text>
+      <text x="864" y="108" text-anchor="middle" font-size="12" fill="#475569">Verify diff verbatim · Output</text>
+      <text x="864" y="124" text-anchor="middle" font-size="12" fill="#475569">only · changes applied false</text>
+
+      <!-- Connectors -->
+      <path d="M129,136 L129,266 L274,266" fill="none" stroke="#15294b" stroke-width="1.7" marker-end="url(#arr4)"/>
+      <path d="M488,266 L508,266 L508,98 L522,98" fill="none" stroke="#1f7a70" stroke-width="1.7" marker-end="url(#arr4t)"/>
+      <line x1="631" y1="136" x2="631" y2="224" stroke="#15294b" stroke-width="1.7" marker-end="url(#arr4)"/>
+      <path d="M736,266 L864,266 L864,140" fill="none" stroke="#1f7a70" stroke-width="1.7" marker-end="url(#arr4t)"/>
+    </svg>
   </div>
 
   <div class="footer">
-    <span>Clear separation of probabilistic reasoning and deterministic enforcement</span>
+    <span>Probabilistic reasoning enclosed by deterministic Python verification</span>
     <span>4 / 10</span>
   </div>
 </section>
 
 <!-- SLIDE 5: ONE REAL INCIDENT FROM SIGNAL TO ROOT CAUSE -->
-<section class="slide">
+<section class="slide has-tracker">
   <aside class="tracker" aria-label="Workflow stages">
-    <div class="tracker-item active">Detect</div>
-    <div class="tracker-item active">Investigate</div>
+    <div class="tracker-item">Detect</div>
+    <div class="tracker-item">Investigate</div>
     <div class="tracker-item active">Diagnose</div>
     <div class="tracker-item">Recommend</div>
     <div class="tracker-item">Approve</div>
@@ -546,48 +569,44 @@
     <h1 class="takeaway">Tracing a downstream revenue alert pinpointed an upstream schema rename.</h1>
   </div>
 
-  <div class="content">
-    <svg viewBox="0 0 980 220" width="980" height="220" role="img" aria-label="Causal timeline from schema rename to SLA breach">
+  <div class="slide-center">
+    <svg viewBox="0 0 980 210" width="980" height="210" role="img" aria-label="Causal timeline from schema rename to SLA breach">
       <defs>
         <marker id="arr5" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
           <path d="M0,0 L8,4 L0,8 Z" fill="#15294b"/>
         </marker>
       </defs>
 
-      <!-- Step 1: Root -->
-      <rect x="8" y="42" width="212" height="122" rx="4" fill="#f0fdfa" stroke="#1f7a70" stroke-width="2.2"/>
-      <text x="24" y="68" font-size="12" font-weight="700" fill="#1f7a70">05:00 UTC · ROOT CAUSE</text>
-      <text x="24" y="94" font-size="15" font-weight="700" fill="#15294b">Raw events stream</text>
-      <text x="24" y="118" font-size="13" fill="#334155">Column renamed and type</text>
-      <text x="24" y="136" font-size="13" fill="#334155">changed integer to string.</text>
+      <rect x="6" y="38" width="212" height="122" rx="4" fill="#f0fdfa" stroke="#1f7a70" stroke-width="2.2"/>
+      <text x="22" y="64" font-size="12" font-weight="700" fill="#1f7a70">05:00 UTC · ROOT CAUSE</text>
+      <text x="22" y="90" font-size="15" font-weight="700" fill="#15294b">Raw events stream</text>
+      <text x="22" y="114" font-size="13" fill="#334155">Column renamed and type</text>
+      <text x="22" y="132" font-size="13" fill="#334155">changed integer to string.</text>
 
-      <!-- Step 2 -->
-      <rect x="260" y="42" width="212" height="122" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
-      <text x="276" y="68" font-size="12" font-weight="700" fill="#64748b">05:10 UTC · ONSET</text>
-      <text x="276" y="94" font-size="15" font-weight="700" fill="#15294b">Contract violation</text>
-      <text x="276" y="118" font-size="13" fill="#334155">95,000 rows flagged for</text>
-      <text x="276" y="136" font-size="13" fill="#334155">missing column &amp; bad cast.</text>
+      <rect x="258" y="38" width="212" height="122" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+      <text x="274" y="64" font-size="12" font-weight="700" fill="#64748b">05:10 UTC · ONSET</text>
+      <text x="274" y="90" font-size="15" font-weight="700" fill="#15294b">Contract violation</text>
+      <text x="274" y="114" font-size="13" fill="#334155">95,000 rows flagged for</text>
+      <text x="274" y="132" font-size="13" fill="#334155">missing column &amp; bad cast.</text>
 
-      <!-- Step 3 -->
-      <rect x="512" y="42" width="212" height="122" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
-      <text x="528" y="68" font-size="12" font-weight="700" fill="#64748b">05:12 UTC · PROPAGATION</text>
-      <text x="528" y="94" font-size="15" font-weight="700" fill="#15294b">Events loader fails</text>
-      <text x="528" y="118" font-size="13" fill="#334155">Ingestion aborted with</text>
-      <text x="528" y="136" font-size="13" fill="#334155">zero rows loaded.</text>
+      <rect x="510" y="38" width="212" height="122" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+      <text x="526" y="64" font-size="12" font-weight="700" fill="#64748b">05:12 UTC · PROPAGATION</text>
+      <text x="526" y="90" font-size="15" font-weight="700" fill="#15294b">Events loader fails</text>
+      <text x="526" y="114" font-size="13" fill="#334155">Ingestion aborted with</text>
+      <text x="526" y="132" font-size="13" fill="#334155">zero rows loaded.</text>
 
-      <!-- Step 4: Symptom -->
-      <rect x="764" y="42" width="208" height="122" rx="4" fill="#ffffff" stroke="#15294b" stroke-width="1.8"/>
-      <text x="780" y="68" font-size="12" font-weight="700" fill="#15294b">05:25 UTC · SYMPTOM</text>
-      <text x="780" y="94" font-size="15" font-weight="700" fill="#15294b">Revenue mart SLA</text>
-      <text x="780" y="118" font-size="13" fill="#334155">Critical downstream alert</text>
-      <text x="780" y="136" font-size="13" fill="#334155">triggers investigation.</text>
+      <rect x="762" y="38" width="210" height="122" rx="4" fill="#ffffff" stroke="#15294b" stroke-width="1.8"/>
+      <text x="778" y="64" font-size="12" font-weight="700" fill="#15294b">05:25 UTC · SYMPTOM</text>
+      <text x="778" y="90" font-size="15" font-weight="700" fill="#15294b">Revenue mart SLA</text>
+      <text x="778" y="114" font-size="13" fill="#334155">Critical downstream alert</text>
+      <text x="778" y="132" font-size="13" fill="#334155">triggers investigation.</text>
 
-      <line x1="220" y1="103" x2="257" y2="103" stroke="#15294b" stroke-width="1.6" marker-end="url(#arr5)"/>
-      <line x1="472" y1="103" x2="509" y2="103" stroke="#15294b" stroke-width="1.6" marker-end="url(#arr5)"/>
-      <line x1="724" y1="103" x2="761" y2="103" stroke="#15294b" stroke-width="1.6" marker-end="url(#arr5)"/>
+      <line x1="218" y1="99" x2="255" y2="99" stroke="#15294b" stroke-width="1.6" marker-end="url(#arr5)"/>
+      <line x1="470" y1="99" x2="507" y2="99" stroke="#15294b" stroke-width="1.6" marker-end="url(#arr5)"/>
+      <line x1="722" y1="99" x2="759" y2="99" stroke="#15294b" stroke-width="1.6" marker-end="url(#arr5)"/>
     </svg>
 
-    <div class="cols-3" style="margin-top: 24px;">
+    <div class="cols-3" style="margin-top: 22px;">
       <div>
         <div class="muted">Competing hypotheses</div>
         <div class="body-copy"><strong>Schema change confirmed</strong>; source-data and unseen hypotheses rejected.</div>
@@ -604,13 +623,13 @@
   </div>
 
   <div class="footer">
-    <span>Grounded in regenerated practice artifact · Zero fabricated citations</span>
+    <span>Grounded in regenerated practice artifact · Schema contract walkthrough</span>
     <span>5 / 10</span>
   </div>
 </section>
 
-<!-- SLIDE 6: REMEDIATION WITH RISKS, VALIDATION AND ROLLBACK -->
-<section class="slide">
+<!-- SLIDE 6: REMEDIATION WITH ACTUAL RECOMMENDATION + IMPACT + RISKS/VALIDATION/ROLLBACK -->
+<section class="slide has-tracker">
   <aside class="tracker" aria-label="Workflow stages">
     <div class="tracker-item">Detect</div>
     <div class="tracker-item">Investigate</div>
@@ -624,35 +643,36 @@
     <h1 class="takeaway">Patches emit only when exact file lines verify; otherwise a written plan is given.</h1>
   </div>
 
-  <div class="content">
-    <p class="note-strip" style="margin-bottom: 34px;">
-      Without verbatim target-line replacements in telemetry, the agent refuses to invent values and outputs a written plan.
-    </p>
+  <div class="slide-center">
+    <div class="note-strip" style="margin-bottom: 32px;">
+      <strong>Case study recommendation (no patch emitted):</strong> Revert the breaking column rename on raw events stream or align downstream loaders; exact line replacements were absent from telemetry, so no values were invented.<br>
+      <span class="muted"><strong>Impact:</strong> Raw events stream, events loader, and revenue reporting mart.</span>
+    </div>
 
     <div class="cols-3">
       <div class="rule-block accent">
         <h2 class="block-title">Risks</h2>
-        <p class="body-copy">Contract edits affect stream, loader, and revenue mart.</p>
+        <p class="body-copy">Unverified contract edits can break coupled downstream loaders and reporting.</p>
       </div>
       <div class="rule-block">
         <h2 class="block-title">Validation</h2>
-        <p class="body-copy">Pass staging contract checks and confirm zero loader errors.</p>
+        <p class="body-copy">Pass staging contract checks and confirm loader errors clear.</p>
       </div>
       <div class="rule-block">
         <h2 class="block-title">Rollback</h2>
-        <p class="body-copy">Revert to the prior schema revision and re-validate.</p>
+        <p class="body-copy">Revert to the prior schema revision and re-run validation checks.</p>
       </div>
     </div>
   </div>
 
   <div class="footer">
-    <span>Every recommendation stays labelled PROPOSED – NOT APPLIED · Written only inside output folder</span>
+    <span>Marked PROPOSED – NOT APPLIED · False alarms take no action; inconclusive cases escalate</span>
     <span>6 / 10</span>
   </div>
 </section>
 
-<!-- SLIDE 7: HUMAN GATE WITH REAL REPORT SCREENSHOT -->
-<section class="slide">
+<!-- SLIDE 7: HUMAN GATE WITH CROPPED READABLE SCREENSHOT -->
+<section class="slide has-tracker">
   <aside class="tracker" aria-label="Workflow stages">
     <div class="tracker-item">Detect</div>
     <div class="tracker-item">Investigate</div>
@@ -666,24 +686,24 @@
     <h1 class="takeaway">Engineers review one offline HTML report and control every next action.</h1>
   </div>
 
-  <div class="content">
+  <div class="slide-center">
     <div class="shot-grid">
       <div class="shot-frame">
-        <img src="assets/approval-package-view.png" alt="Generated HTML approval package showing what broke, why, what to change, confidence bars, and dependency graph">
+        <img src="assets/approval-package-view.png" alt="Cropped view of generated HTML approval package showing what broke, where and why, what to change, and confidence bars">
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 22px;">
         <div class="rule-block accent">
           <h2 class="block-title">Approve</h2>
-          <p class="body-copy">Records reviewer, timestamp, and note. Changes applied remains strictly false.</p>
+          <p class="body-copy">Records decision only; changes applied remains false.</p>
         </div>
         <div class="rule-block">
           <h2 class="block-title">Reject</h2>
-          <p class="body-copy">Closes the package and blocks further transitions to prevent silent overrides.</p>
+          <p class="body-copy">Closes the package and blocks further transitions.</p>
         </div>
         <div class="rule-block">
-          <h2 class="block-title">Request more investigation</h2>
-          <p class="body-copy">Sanitizes the reviewer note, runs a new recorded loop, and increments package revision.</p>
+          <h2 class="block-title">Investigate more</h2>
+          <p class="body-copy">Sanitizes note, runs a new loop, increments revision.</p>
         </div>
       </div>
     </div>
@@ -695,26 +715,18 @@
   </div>
 </section>
 
-<!-- SLIDE 8: SAFETY -->
+<!-- SLIDE 8: SAFETY (no tracker) -->
 <section class="slide">
-  <aside class="tracker" aria-label="Workflow stages">
-    <div class="tracker-item active">Detect</div>
-    <div class="tracker-item active">Investigate</div>
-    <div class="tracker-item active">Diagnose</div>
-    <div class="tracker-item active">Recommend</div>
-    <div class="tracker-item active">Approve</div>
-  </aside>
-
   <div>
     <p class="kicker">Safety &amp; Guardrails</p>
     <h1 class="takeaway">Four code-enforced boundaries stop untrusted telemetry from touching production.</h1>
   </div>
 
-  <div class="content">
+  <div class="slide-center">
     <div class="grid-2x2">
       <div class="rule-block accent">
         <h2 class="block-title">Read-Only &amp; Output Confinement</h2>
-        <p class="body-copy">Blocks file, HTTP, and SQL writes; confines outputs to one folder.</p>
+        <p class="body-copy">Blocks file, HTTP, and SQL writes; confines outputs strictly to one folder.</p>
       </div>
       <div class="rule-block accent">
         <h2 class="block-title">Secret &amp; Health-Data Redaction</h2>
@@ -737,22 +749,14 @@
   </div>
 </section>
 
-<!-- SLIDE 9: RESULTS AS LARGE NUMBERS INCLUDING MISSES -->
+<!-- SLIDE 9: RESULTS AS LARGE NUMBERS INCLUDING MISSES (no tracker) -->
 <section class="slide">
-  <aside class="tracker" aria-label="Workflow stages">
-    <div class="tracker-item">Detect</div>
-    <div class="tracker-item">Investigate</div>
-    <div class="tracker-item active">Diagnose</div>
-    <div class="tracker-item">Recommend</div>
-    <div class="tracker-item">Approve</div>
-  </aside>
-
   <div>
     <p class="kicker">Evaluation · 15 AI-Generated Unseen Held-Out Cases</p>
     <h1 class="takeaway">Unseen held-out testing reached 100% root accuracy and zero secret leaks.</h1>
   </div>
 
-  <div class="content">
+  <div class="slide-center">
     <div class="metrics-row">
       <div class="metric strong">
         <div class="metric-val">100%</div>
@@ -803,22 +807,14 @@
   </div>
 </section>
 
-<!-- SLIDE 10: LIMITS AND NEXT STEPS -->
+<!-- SLIDE 10: LIMITS AND NEXT STEPS (no tracker) -->
 <section class="slide">
-  <aside class="tracker" aria-label="Workflow stages">
-    <div class="tracker-item">Detect</div>
-    <div class="tracker-item">Investigate</div>
-    <div class="tracker-item">Diagnose</div>
-    <div class="tracker-item active">Recommend</div>
-    <div class="tracker-item active">Approve</div>
-  </aside>
-
   <div>
     <p class="kicker">Limits &amp; Next Steps</p>
-    <h1 class="takeaway">Honest remaining limits define clear next engineering milestones.</h1>
+    <h1 class="takeaway">Two weak spots remain, and we know what to fix next.</h1>
   </div>
 
-  <div class="content">
+  <div class="slide-center">
     <div class="cols-2-div">
       <div class="rule-block">
         <h2 class="block-title">Current Limits</h2>
