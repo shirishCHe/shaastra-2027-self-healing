@@ -45,10 +45,15 @@ flowchart LR
 
 ---
 
-## 3. Evaluation Harness & Known Limits
+## 3. Evaluation Harness, Held-Out Results & Known Limits
 
 - **Isolated Evaluation (`eval/`):** Evaluates `dev`, `mutated_dev` (renamed components/tables, shifted timestamps, paraphrased prose), and `held_out` splits with `ReadOnlyGateway` blocking access to `eval/ground_truth/`, plus a live single-prompt baseline (`eval/baseline_single_prompt.py`).
+- **Unseen Held-Out Benchmark (`15` AI-generated incidents, `--mode auto --consistency-runs 5`):**
+  - **Rerun after secret-redaction fix (`73b6c1e` / `11ebe5b`):** `det=100.0%` · `root=100.0%` (`recall=100.0%`) · `class=86.7%` · `false_conf=13.3%` · `cite=93.3%` · `leaks=0` · `5run_cons=96.0%` · `mean_t=3.733s`.
+  - **First run (before redaction fix):** Identical accuracy/consistency scores (`det=100.0%`, `root=100.0%`, `class=86.7%`, `false_conf=13.3%`, `cite=93.3%`, `5run_cons=96.0%`, `mean_t=5.814s`), with **`2` secret leaks** (`leaks=2`). Broadened general regex rules in `src/gateway/redactor.py` resolved both leaks (`leaks=0` on rerun).
+  - **Benchmark note:** The held-out test incidents were **AI-generated** and kept outside the repository while developing.
 - **Known Limits:**
+  - `2/15` failure-class misclassifications and `2/15` false-confidence cases remain on the unseen held-out set, along with `1/15` citation check miss.
   - Generated `.patch` files provide minimal context-quoted `PROPOSED – NOT APPLIED` unified diff hunks rather than automated full-file code synthesis.
-  - Free-tier Gemini API bursts can trigger HTTP 429 rate limits on rapid multi-run sweeps (handled via backoff and surfaced transparently via `llm_fallback`).
+  - Free-tier Gemini API bursts can trigger HTTP 429 rate limits on rapid multi-run sweeps (handled via exponential backoff and surfaced transparently via `llm_fallback`).
   - Local CLI reviewer identity has no external SSO/auth server.

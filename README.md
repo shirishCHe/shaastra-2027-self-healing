@@ -67,7 +67,27 @@ python -m eval.runner --splits dev mutated_dev held_out --mode offline --consist
 
 ---
 
-## 5. Key Deliverables & Attribution
+## 5. Evaluation Results (Unseen Held-Out Set)
+
+Scores from running `eval/runner.py` (`--mode auto --consistency-runs 5`) on a separate **15-case AI-generated unseen held-out set**:
+
+| Metric | First Run | Rerun (After Redaction Fix) |
+|---|---:|---:|
+| **Detection (`det`)** | `100.0%` | **`100.0%`** |
+| **Root component (`root` / `recall`)** | `100.0%` / `100.0%` | **`100.0%` / `100.0%`** |
+| **Failure class (`class`)** | `86.7%` | **`86.7%`** |
+| **False confidence (`false_conf`)** | `13.3%` | **`13.3%`** |
+| **Citations (`cite`)** | `93.3%` | **`93.3%`** |
+| **Secret leaks (`leaks`)** | `2` | **`0`** |
+| **5-run consistency (`5run_cons`)** | `96.0%` | **`96.0%`** |
+| **Mean latency (`mean_t`)** | `5.814s` | **`3.733s`** |
+
+- *Disclosure:* This is a **rerun after a secret-redaction fix** (`73b6c1e` / `11ebe5b`) covering Stripe underscore keys (`sk_live_`, `sk_test_`, `whsec_`), extended AWS/GCP key lengths, and additional common SaaS/cloud token formats; the **first run had `2` secret leaks**. The test incidents were **AI-generated**.
+- *Known limits:* 2/15 failure-class misclassifications with 2/15 false confidence; 1/15 citation check miss; proposed `.patch` files are minimal context-quoted unified diff hunks (`PROPOSED – NOT APPLIED`) rather than full automated code rewriting; free-tier Gemini API bursts can hit HTTP 429 (handled with backoff and surfaced via `llm_fallback`); CLI-local reviewer identity has no external SSO/auth server.
+
+---
+
+## 6. Key Deliverables & Attribution
 - **Design Document:** [`docs/architecture.md`](docs/architecture.md)
 - **Usage Declaration:** [`docs/USAGE_DECLARATION.md`](docs/USAGE_DECLARATION.md)
 - **5-Minute Demo Script:** [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)
