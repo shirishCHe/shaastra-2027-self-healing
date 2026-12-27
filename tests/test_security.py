@@ -398,6 +398,27 @@ class TestRedactorAndInjectionSecurity(unittest.TestCase):
         self.assertIn("run_date=2026-12-26", serialized)
         self.assertGreaterEqual(res.redaction_count, 10)
 
+    def test_redactor_masks_stripe_underscore_keys_webhook_secrets_and_extended_aws_keys(self) -> None:
+        """Stripe sk_live_/sk_test_/whsec_ keys and extended AWS access key lengths must be masked."""
+        redactor = SecretAndPiiRedactor(hmac_salt="unit-test-salt")
+        sample = (
+            "Stripe live key sk_live_51AbCdEfGhIjKlMnOpQrStUvWxYz0123456789 "
+            "and test key sk_test_99ZyXwVuTsRqPoNmLkJiHgFeDcBa9876543210 "
+            "and webhook whsec_1234567890abcdefABCDEF1234567890 "
+            "and extended AWS key AKIAIOSFODNN7EXAMPLE99 "
+            "and GitHub token ghp_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+        )
+        res = redactor.redact_text(sample, source_path="$.provider_keys")
+        for raw_secret in (
+            "sk_live_51AbCdEfGhIjKlMnOpQrStUvWxYz0123456789",
+            "sk_test_99ZyXwVuTsRqPoNmLkJiHgFeDcBa9876543210",
+            "whsec_1234567890abcdefABCDEF1234567890",
+            "AKIAIOSFODNN7EXAMPLE99",
+            "ghp_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789",
+        ):
+            self.assertNotIn(raw_secret, res.value, f"Provider secret leaked: {raw_secret}")
+        self.assertGreaterEqual(res.redaction_count, 5)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -286,11 +286,11 @@ class SecretAndPiiRedactor:
             # 5. Cloud & SaaS provider tokens
             _PatternRule(
                 category="AWS_ACCESS_KEY",
-                pattern=re.compile(r"\b(?:AKIA|ASIA|ABIA|ACCA|AIDA)[0-9A-Z]{16}\b"),
+                pattern=re.compile(r"\b(?:AKIA|ASIA|ABIA|ACCA|AIDA|AROA)[0-9A-Z]{16,24}\b"),
             ),
             _PatternRule(
                 category="GCP_API_KEY",
-                pattern=re.compile(r"\bAIza[0-9A-Za-z\-_]{35}\b"),
+                pattern=re.compile(r"\bAIza[0-9A-Za-z\-_]{30,}\b"),
             ),
             _PatternRule(
                 category="GCP_OAUTH_TOKEN",
@@ -309,7 +309,7 @@ class SecretAndPiiRedactor:
             _PatternRule(
                 category="API_SECRET",
                 pattern=re.compile(
-                    r"\b(?:sk-(?:proj-|ant-|live-|test-)?[A-Za-z0-9_\-]{20,}|rk_(?:live|test)_[A-Za-z0-9]{20,})\b"
+                    r"\b(?:sk[-_](?:proj[-_]|ant[-_]|live[-_]|test[-_])?[A-Za-z0-9_\-]{20,}|[pr]k_(?:live|test)_[A-Za-z0-9]{20,}|whsec_[A-Za-z0-9]{20,})\b"
                 ),
             ),
             # 6. Inline key=value / key: value / --flag=value assignments in logs, CLI args, YAML, .env
