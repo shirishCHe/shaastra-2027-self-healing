@@ -268,11 +268,18 @@ class SecretAndPiiRedactor:
                 ),
                 custom_replacer=lambda m, ph: f"{m.group(1)}{ph('URI_CREDENTIAL', m.group(2))}{m.group(3)}",
             ),
-            # 3. HTTP Authorization / Proxy-Authorization headers
+            # 3. HTTP Authorization / Proxy-Authorization headers and standalone Bearer tokens
             _PatternRule(
                 category="AUTH_HEADER",
                 pattern=re.compile(
                     r"(?i)\b((?:Proxy-)?Authorization\s*[:=]\s*(?:Bearer|Basic|Token|ApiKey|Digest|AWS4-HMAC-SHA256)\s+)([A-Za-z0-9._~+/=-]{8,})"
+                ),
+                custom_replacer=lambda m, ph: f"{m.group(1)}{ph('AUTH_HEADER', m.group(2))}",
+            ),
+            _PatternRule(
+                category="AUTH_HEADER",
+                pattern=re.compile(
+                    r"(?i)\b(Bearer\s+)([A-Za-z0-9._~+/=-]{16,})"
                 ),
                 custom_replacer=lambda m, ph: f"{m.group(1)}{ph('AUTH_HEADER', m.group(2))}",
             ),
@@ -304,13 +311,32 @@ class SecretAndPiiRedactor:
             ),
             _PatternRule(
                 category="SLACK_TOKEN",
-                pattern=re.compile(r"\bxox[baprs]-[0-9A-Za-z-]{10,}\b"),
+                pattern=re.compile(
+                    r"(?:\bxox[baprs]-[0-9A-Za-z-]{10,}\b|https://hooks\.slack\.com/services/T[A-Z0-9]{8,}/B[A-Z0-9]{8,}/[A-Za-z0-9]{16,})"
+                ),
             ),
             _PatternRule(
                 category="API_SECRET",
                 pattern=re.compile(
-                    r"\b(?:sk[-_](?:proj[-_]|ant[-_]|live[-_]|test[-_])?[A-Za-z0-9_\-]{20,}|[pr]k_(?:live|test)_[A-Za-z0-9]{20,}|whsec_[A-Za-z0-9]{20,})\b"
+                    r"\b(?:"
+                    r"sk[-_](?:proj[-_]|ant[-_]|live[-_]|test[-_])?[A-Za-z0-9_\-]{20,}|"
+                    r"[pr]k_(?:live|test)_[A-Za-z0-9]{20,}|"
+                    r"whsec_[A-Za-z0-9]{20,}|"
+                    r"glpat-[A-Za-z0-9_\-]{20,}|"
+                    r"hf_[A-Za-z0-9]{20,}|"
+                    r"SG\.[A-Za-z0-9_\-]{16,}\.[A-Za-z0-9_\-]{16,}|"
+                    r"SK[0-9a-fA-F]{32}|"
+                    r"npm_[A-Za-z0-9]{30,}|"
+                    r"pypi-[A-Za-z0-9_\-]{30,}|"
+                    r"dapi[0-9a-f]{32}|"
+                    r"hvs\.[A-Za-z0-9_\-]{20,}"
+                    r")\b"
                 ),
+            ),
+            _PatternRule(
+                category="SAS_SIGNATURE",
+                pattern=re.compile(r"([?&]sig=)([A-Za-z0-9%+/=]{20,})"),
+                custom_replacer=lambda m, ph: f"{m.group(1)}{ph('SAS_SIGNATURE', m.group(2))}",
             ),
             # 6. Inline key=value / key: value / --flag=value assignments in logs, CLI args, YAML, .env
             _PatternRule(

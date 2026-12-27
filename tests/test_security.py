@@ -398,26 +398,36 @@ class TestRedactorAndInjectionSecurity(unittest.TestCase):
         self.assertIn("run_date=2026-12-26", serialized)
         self.assertGreaterEqual(res.redaction_count, 10)
 
-    def test_redactor_masks_stripe_underscore_keys_webhook_secrets_and_extended_aws_keys(self) -> None:
-        """Stripe sk_live_/sk_test_/whsec_ keys and extended AWS access key lengths must be masked."""
+    def test_redactor_masks_common_provider_tokens_and_extended_key_formats(self) -> None:
+        """Common SaaS/cloud tokens (Stripe, AWS, GitHub, GitLab, HF, SendGrid, npm, PyPI, Slack webhook, Vault, SAS, Bearer) must be masked."""
         redactor = SecretAndPiiRedactor(hmac_salt="unit-test-salt")
+        synthetic_secrets = (
+            "sk_live_00SyntheticLiveKeyAlphaBetaGamma998877",
+            "sk_test_00SyntheticTestKeyDeltaEpsilonZeta1122",
+            "whsec_SyntheticWebhookSecretValue9876543210",
+            "AKIA0000SYNTHETIC99887",
+            "ghp_SyntheticGitHubTokenAlphaBeta0123456789",
+            "glpat-SyntheticGitLabToken99887766",
+            "hf_SyntheticHuggingFaceToken1234567890",
+            "SG.SyntheticSendGridPartA12.SyntheticSendGridPartB34",
+            "npm_SyntheticNpmPublishToken0123456789abcdef",
+            "pypi-SyntheticPyPiUploadToken0123456789abcdef",
+            "https://hooks.slack.com/services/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99",
+            "hvs.SyntheticVaultServiceToken123456789",
+            "SyntheticStandaloneBearerValue998877",
+            "SyntheticAzureSasSignatureValue%2B987654321",
+        )
         sample = (
-            "Stripe live key sk_live_51AbCdEfGhIjKlMnOpQrStUvWxYz0123456789 "
-            "and test key sk_test_99ZyXwVuTsRqPoNmLkJiHgFeDcBa9876543210 "
-            "and webhook whsec_1234567890abcdefABCDEF1234567890 "
-            "and extended AWS key AKIAIOSFODNN7EXAMPLE99 "
-            "and GitHub token ghp_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+            f"stripe={synthetic_secrets[0]} test={synthetic_secrets[1]} wh={synthetic_secrets[2]} "
+            f"aws={synthetic_secrets[3]} gh={synthetic_secrets[4]} gl={synthetic_secrets[5]} "
+            f"hf={synthetic_secrets[6]} sg={synthetic_secrets[7]} npm={synthetic_secrets[8]} "
+            f"pypi={synthetic_secrets[9]} hook={synthetic_secrets[10]} vault={synthetic_secrets[11]} "
+            f"sent Bearer {synthetic_secrets[12]} url=https://blob.example/container?sv=2024&sig={synthetic_secrets[13]}"
         )
         res = redactor.redact_text(sample, source_path="$.provider_keys")
-        for raw_secret in (
-            "sk_live_51AbCdEfGhIjKlMnOpQrStUvWxYz0123456789",
-            "sk_test_99ZyXwVuTsRqPoNmLkJiHgFeDcBa9876543210",
-            "whsec_1234567890abcdefABCDEF1234567890",
-            "AKIAIOSFODNN7EXAMPLE99",
-            "ghp_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789",
-        ):
+        for raw_secret in synthetic_secrets:
             self.assertNotIn(raw_secret, res.value, f"Provider secret leaked: {raw_secret}")
-        self.assertGreaterEqual(res.redaction_count, 5)
+        self.assertGreaterEqual(res.redaction_count, len(synthetic_secrets))
 
 
 if __name__ == "__main__":
